@@ -18,3 +18,5 @@ __pycache__/
 /Docs/icon-canvas/prev/
 *.log
 *.npz
+/signing/
+*.jks
