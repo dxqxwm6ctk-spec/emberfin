@@ -18,9 +18,9 @@ MonoBehaviour:
   seed: 1388
   objective: 1
   targetSpecies: {fileID: 11400000, guid: ce898d477e79b52428a5c74fca76600c, type: 2}
-  target: 26
+  target: 18
   growth: 7400000013010000eb010000f0020000
-  parSeconds: 160
+  parSeconds: 125
   bonusStage: 0
   endless: 0
   spawns:
