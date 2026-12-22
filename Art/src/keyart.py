@@ -14,5 +14,5 @@ def art(out,W,H,k,y,sharkx,seed):
       ('key_ember',.50,y,.80*k,0,0,1.05),
       ('key_sprat',.665,y-.02*k,.16*k,0,0,1),('key_sprat',.715,y-.10*k,.15*k,.02,0,1),('key_sprat',.725,y+.03*k,.14*k,.02,0,1),('key_sprat',.785,y-.04*k,.13*k,.05,0,1),
       (E+'coral_fan',.99,1.30,.60*k,0,22,.2),(E+'coral_branch',.01,1.28,.56*k,0,22,.2)],[],.34,seed,(.60,.55))
-jobs={'header':lambda:art(O+'header_3840x1646.jpg',3840,1646,1.0,.92,.185,3),'search':lambda:art(O+'search_3840x2560.jpg',3840,2560,.80,.80,.165,5),'feature':lambda:art(O+'feature_art.jpg',2048,1000,1.0,.93,.17,8)}
+jobs={'header':lambda:art(O+'header_3840x1646.jpg',3840,1646,1.0,.92,.185,3),'search':lambda:art(O+'search_3840x2560.jpg',3840,2560,.80,.80,.165,5),'pc':lambda:art(O+'pc_feature.jpg',1920,1080,.62,1.0,.20,8),'feature':lambda:art(O+'feature_art.jpg',2048,1000,1.0,.93,.17,8)}
 for j in sys.argv[1:]: jobs[j]()

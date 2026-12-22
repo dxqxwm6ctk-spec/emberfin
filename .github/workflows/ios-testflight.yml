@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   upload:
-    runs-on: macos-26
+    runs-on: xcode-27 # GitHub's macOS 27 machine
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -26,7 +26,7 @@ jobs:
           tar -xzf xcode-project.tgz
           find iOS -name '*.sh' -exec chmod +x {} +
           find iOS -type f \( -name il2cpp -o -name bee_backend -o -name UnityLinker -o -name 'usymtool*' -o -name 'process_symbols*' \) -exec chmod +x {} +
-          xcodebuild -version
+          sw_vers; xcodebuild -version
       - name: Build number and export compliance
         run: |
           P=/usr/libexec/PlistBuddy
