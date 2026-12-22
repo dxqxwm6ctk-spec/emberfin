@@ -1,0 +1,24 @@
+using System;
+using System.IO;
+using UnityEditor;
+using UnityEditor.Build.Reporting;
+using UnityEngine;
+
+namespace Lumivore.EditorTools
+{
+    /// <summary>Command-line builds: Unity -batchmode -quit -projectPath . -executeMethod Lumivore.EditorTools.Builds.Playtest</summary>
+    public static class Builds
+    {
+        static readonly string[] Scenes = { "Assets/Lumivore/Scenes/Main.unity" };
+        static void Make(string path, BuildTarget t, BuildOptions o) { Directory.CreateDirectory(Path.GetDirectoryName(path)); var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = Scenes, locationPathName = path, target = t, options = o }); Debug.Log($"[Lumivore] build {r.summary.result} {r.summary.totalSize / 1048576} MB {r.summary.totalTime}"); if (r.summary.result != BuildResult.Succeeded) throw new Exception("Build failed"); }
+        [MenuItem("Lumivore/Build/Windows playtest")] public static void Playtest() => Make("Build/Playtest/Emberfin.exe", BuildTarget.StandaloneWindows64, BuildOptions.Development);
+        public static void Setup() => ProjectBuilder.Run();
+        public static void SetupAndPlaytest() { ProjectBuilder.Run(); Playtest(); }
+        static void NdkPath(string p) { var ty = Type.GetType("UnityEditor.Android.AndroidExternalToolsSettings, UnityEditor.Android.Extensions"); ty?.GetProperty("ndkRootPath")?.SetValue(null, p); }
+        static void Ndk() { string p = Environment.GetEnvironmentVariable("LUMIVORE_NDK"); if (!string.IsNullOrEmpty(p)) NdkPath(p); }
+        [MenuItem("Lumivore/Build/Android APK")] public static void Apk() { Ndk(); EditorUserBuildSettings.buildAppBundle = false; Make("Build/Android/Emberfin.apk", BuildTarget.Android, BuildOptions.None); }
+        /// <summary>Store bundle. Signing comes from the environment so no key ever sits in the project.</summary>
+        [MenuItem("Lumivore/Build/Android App Bundle")] public static void Aab() { Ndk(); string ks = Environment.GetEnvironmentVariable("LUMIVORE_KEYSTORE"); if (!string.IsNullOrEmpty(ks)) { PlayerSettings.Android.useCustomKeystore = true; PlayerSettings.Android.keystoreName = ks; PlayerSettings.Android.keystorePass = Environment.GetEnvironmentVariable("LUMIVORE_KEYSTORE_PASS"); PlayerSettings.Android.keyaliasName = Environment.GetEnvironmentVariable("LUMIVORE_KEY_ALIAS"); PlayerSettings.Android.keyaliasPass = Environment.GetEnvironmentVariable("LUMIVORE_KEY_PASS"); } EditorUserBuildSettings.buildAppBundle = true; Make("Build/Android/Emberfin.aab", BuildTarget.Android, BuildOptions.None); }
+        [MenuItem("Lumivore/Build/iOS Xcode project")] public static void Ios() => Make("Build/iOS/Emberfin", BuildTarget.iOS, BuildOptions.None);
+    }
+}

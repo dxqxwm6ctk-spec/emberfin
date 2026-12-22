@@ -1,0 +1,66 @@
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.UI;
+
+namespace Lumivore
+{
+    /// <summary>Composition root: starts services, builds screens and routes between them and the session.</summary>
+    [RequireComponent(typeof(GameSession))]
+    public sealed class App : MonoBehaviour
+    {
+        public GameSession Game { get; private set; } public HomeScreen Home { get; private set; } public MapScreen Map { get; private set; } public FishScreen Fish { get; private set; } public MissionScreen Missions { get; private set; } public SettingsScreen Settings { get; private set; } public Hud Hud { get; private set; } public DraftScreen Draft { get; private set; } public PauseScreen Pause { get; private set; } public ReviveScreen Revive { get; private set; } public ResultScreen Result { get; private set; } public Canvas Canvas { get; private set; }
+        Screen_[] all; Screen_ current; RectTransform safe; Rect lastSafe; Image veil; bool finished; LevelDef shownScene; string[] coach; int coachAt; float coachT;
+
+        void Awake()
+        {
+            Game = GetComponent<GameSession>(); PlaytestBot.Prepare(); Performance.Apply(); Screen.sleepTimeout = SleepTimeout.NeverSleep; Ui.Cat = Game.Catalog; Tweens.Create(transform); AudioDirector.Create(Ui.Cat, transform); Game.Boot();
+            var cg = new GameObject("Canvas"); cg.transform.SetParent(transform); Canvas = cg.AddComponent<Canvas>(); Canvas.renderMode = RenderMode.ScreenSpaceOverlay; Canvas.additionalShaderChannels = AdditionalCanvasShaderChannels.TexCoord1; var cs = cg.AddComponent<CanvasScaler>(); cs.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; cs.referenceResolution = new Vector2(1920, 1080); cs.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand; cg.AddComponent<GraphicRaycaster>();
+            if (!EventSystem.current) { var e = new GameObject("Events"); e.transform.SetParent(transform); e.AddComponent<EventSystem>(); e.AddComponent<InputSystemUIInputModule>().AssignDefaultActions(); }
+            safe = Ui.Fill(cg.transform, "Safe"); Canvas.ForceUpdateCanvases(); Hud = new Hud(this, safe, (RectTransform)cg.transform); Home = new HomeScreen(this, safe); Map = new MapScreen(this, safe); Fish = new FishScreen(this, safe); Missions = new MissionScreen(this, safe); Draft = new DraftScreen(this, safe); Pause = new PauseScreen(this, safe); Revive = new ReviveScreen(this, safe); Result = new ResultScreen(this, safe); Settings = new SettingsScreen(this, safe); all = new Screen_[] { Hud, Home, Map, Fish, Missions, Draft, Pause, Revive, Result, Settings };
+            veil = Ui.Fill(cg.transform, "Veil").Paint(Ui.Abyss); veil.raycastTarget = false; Lumivore.Missions.Roll();
+            Game.DraftReady += h => { Hud.Quiet(); Draft.Show(); Draft.Deal(h); }; Game.Died += () => { Hud.Quiet(); Revive.Show(); }; Game.Ended += Finished; Home_(); Tweens.Run(veil, .9f, k => veil.color = Ui.Abyss.A(1 - k)); PlaytestBot.Attach(this);
+        }
+        void Update()
+        {
+            if (Screen.safeArea != lastSafe) { lastSafe = Screen.safeArea; safe.anchorMin = new Vector2(lastSafe.xMin / Screen.width, 0); safe.anchorMax = new Vector2(lastSafe.xMax / Screen.width, 1); } foreach (var s in all) if (s.Open) s.Tick(); Coach(); var k = UnityEngine.InputSystem.Keyboard.current; if (k != null && k.escapeKey.wasPressedThisFrame) Back();
+        }
+        void Back() { if (Settings.Open) Settings.Hide(); else if (Game.State == SessionState.Playing) PauseGame(); else if (Pause.Open) { Pause.Hide(); Game.Pause(false); } else if (current is not HomeScreen && Game.State == SessionState.Attract) Home_(); }
+
+        public LevelDef NextLevel { get { var c = Ui.Cat; for (int i = 0; i < c.levels.Length; i++) if (SaveService.Data.StarsAt(i) == 0 && IsOpen(i)) return c.levels[i]; for (int i = 0; i < c.levels.Length; i++) if (SaveService.Data.StarsAt(i) < 3 && IsOpen(i)) return c.levels[i]; return c.levels[^1]; } }
+        public bool IsOpen(int i) => i == 0 || SaveService.Data.TotalStars >= Ui.Cat.biomes[i / 6].starsToUnlock && (i % 6 == 0 || SaveService.Data.StarsAt(i - 1) > 0);
+        public void Open(Screen_ s) { if (s == Settings) { s.Show(); return; } foreach (var x in all) if (x != s) x.Hide(); current = s; Game.ShowActors(s != Map && s != Missions); s.Show(); }
+        /// <summary>Menus always sit over a living scene; changing biome swaps the sea behind them.</summary>
+        public void Backdrop(LevelDef l) { if (Game.State == SessionState.Attract && shownScene && shownScene.biome == l.biome) return; shownScene = l; Game.Attract(l); }
+        public void Home_() { Backdrop(NextLevel); Game.ShowHero(Ui.Cat.heroes[SaveService.Data.hero], Ui.Cat.skins[SaveService.Data.skin]); AudioDirector.I.Music(Ui.Cat.menuMusic); Open(Home); }
+        void Fade(System.Action mid) { veil.raycastTarget = true; Tweens.Run(veil, .28f, k => veil.color = Ui.Abyss.A(k), 0, () => { mid(); Tweens.Run(veil, .45f, k => veil.color = Ui.Abyss.A(1 - k), .05f, () => veil.raycastTarget = false); }); }
+        public void Dive(LevelDef l) => Fade(() => { finished = false; shownScene = null; Game.Begin(l); Open(Hud); Hud.Banner(l.endless ? "Endless drift" : $"{l.biome.displayName}", l.Describe(), 1.9f); StartCoach(l); });
+        public void Leave(bool map = false) => Fade(() => { Game.Quit(); SaveService.Write(); Game.Attract(NextLevel); shownScene = NextLevel; if (map) { AudioDirector.I.Music(Ui.Cat.menuMusic); Open(Map); } else Home_(); });
+        public void PauseGame() { if (Game.State != SessionState.Playing) return; Game.Pause(true); Pause.Show(); }
+        void OnApplicationFocus(bool f) { if (!f && !PlaytestBot.Active && Game && Game.State == SessionState.Playing) PauseGame(); }
+
+        void Finished(bool won)
+        {
+            if (finished) return; finished = true; var g = Game; var s = SaveService.Data; int stars = Rules.Stars(won, g.HeartsLost, g.Elapsed, g.Level.parSeconds); int pearls = Rules.Pearls(g.Score, stars, g.Collected, 1 + .06f * s.upgrades[3]); bool best = g.Level.endless && g.Score >= s.bestEndless && g.Score > 0;
+            if (won) { s.AddStat("win"); if (g.HeartsLost == 0) s.AddStat("flawless"); s.SetStars(g.Level.index, stars); } s.pearls += pearls; SaveService.Write(); Hud.Quiet(); Tweens.Run("results", won ? 1.1f : .3f, _ => { }, 0, () => { Hud.Hide(); Result.Show(); Result.Fill(won, stars, pearls, best); });
+        }
+
+        // First dives teach by doing: one line at a time, each cleared by the action it asks for.
+        void StartCoach(LevelDef l) { coachAt = 0; coachT = 2.6f; bool pad = !Application.isMobilePlatform; coach = SaveService.Data.seenHints.Contains("coach") || l.index != 0 ? null : new[] { pad ? "Hold the mouse or use the arrow keys to swim" : "Drag your left thumb to swim", "Fish edged in teal are small enough to eat", "Anything edged in red can eat you", pad ? "Space to dash. It spends your light." : "Tap the right side to dash. It spends your light." }; }
+        void Coach() { if (coach == null || Game.State != SessionState.Playing) return; if ((coachT -= Time.unscaledDeltaTime) > 0) return; if (coachAt >= coach.Length) { SaveService.Data.seenHints.Add("coach"); coach = null; return; } Hud.Hint(null, coach[coachAt++], 4.6f); coachT = 6.5f; }
+    }
+
+    /// <summary>Picks a render scale and frame rate the device can hold, then keeps adjusting while playing.</summary>
+    public sealed class Performance : MonoBehaviour
+    {
+        static float scale = 1; float slow, fast; float avg = 16;
+        public static void Apply()
+        {
+            QualitySettings.vSyncCount = 0; Application.targetFrameRate = 60; if (Application.isMobilePlatform) { bool low = SystemInfo.systemMemorySize < 3500 || SystemInfo.graphicsMemorySize < 900; scale = Mathf.Min(1, (low ? 720f : 1080f) / Mathf.Min(Screen.width, Screen.height)); if (low) Asset.msaaSampleCount = 1; } Set(scale); DontDestroyOnLoad(new GameObject("Performance").AddComponent<Performance>().gameObject);
+        }
+        static UniversalRenderPipelineAsset Asset => (UniversalRenderPipelineAsset)GraphicsSettings.currentRenderPipeline; static void Set(float s) { scale = Mathf.Clamp(s, .55f, 1); Asset.renderScale = scale; }
+        void Update() { if (!Application.isMobilePlatform) return; avg = Mathf.Lerp(avg, Time.unscaledDeltaTime * 1000, .05f); slow = avg > 19.5f ? slow + Time.unscaledDeltaTime : 0; if (slow > 2) { slow = 0; Set(scale * .88f); } }
+    }
+}

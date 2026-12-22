@@ -1,0 +1,11 @@
+* text=auto
+*.unity text eol=lf
+*.asset -text
+*.meta text eol=lf
+*.sh text eol=lf
+*.png binary
+*.jpg binary
+*.ttf binary
+*.wav binary
+*.ogg binary
+*.bytes binary

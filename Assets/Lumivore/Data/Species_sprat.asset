@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2eb67eeba2081c4680add589a175467, type: 3}
+  m_Name: Species_sprat
+  m_EditorClassIdentifier: Lumivore::Lumivore.SpeciesDef
+  id: sprat
+  displayName: Sprat
+  lore: Travels in crowds and hopes you are full.
+  portrait: {fileID: 21300000, guid: bbd292d2c8221cf4da02ea5e6be384e5, type: 3}
+  mesh: {fileID: 4300000, guid: 75aced76449eb6d4b9ce6c5077b4d73b, type: 2}
+  material: {fileID: 2100000, guid: c1b6c208e7e09a245a19db206cda4d2a, type: 2}
+  brain: 0
+  sizeMin: 0.52
+  sizeMax: 0.68
+  bulk: 0.75
+  speed: 3.1
+  burst: 6.5
+  sense: 3.2
+  points: 6
+  waveFrequency: 5
+  baseHue: 0
+  glow: {r: 0.65882355, g: 0.95686275, b: 1, a: 1}
+  glowStrength: 0.6
+  lightRadius: 0

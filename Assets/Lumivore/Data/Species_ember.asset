@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2eb67eeba2081c4680add589a175467, type: 3}
+  m_Name: Species_ember
+  m_EditorClassIdentifier: Lumivore::Lumivore.SpeciesDef
+  id: ember
+  displayName: Emberfin
+  lore: The last warm light in the sea.
+  portrait: {fileID: 21300000, guid: 4bed6666917773d48b71927fc143732a, type: 3}
+  mesh: {fileID: 4300000, guid: 23275b253de65a14eb5843146fe03bcd, type: 2}
+  material: {fileID: 2100000, guid: d559245a2b0fcb046972ea1b127d4d21, type: 2}
+  brain: 1
+  sizeMin: 1
+  sizeMax: 1
+  bulk: 1
+  speed: 4
+  burst: 11
+  sense: 5
+  points: 10
+  waveFrequency: 4.2
+  baseHue: 24
+  glow: {r: 1, g: 0.7058824, b: 0.3529412, a: 1}
+  glowStrength: 0.7
+  lightRadius: 0

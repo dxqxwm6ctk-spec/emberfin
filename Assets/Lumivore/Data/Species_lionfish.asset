@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2eb67eeba2081c4680add589a175467, type: 3}
+  m_Name: Species_lionfish
+  m_EditorClassIdentifier: Lumivore::Lumivore.SpeciesDef
+  id: lionfish
+  displayName: Lionfish
+  lore: Its back is armed. Its face is not.
+  portrait: {fileID: 21300000, guid: 1a2f99c7973d64e40ae420a4244ed321, type: 3}
+  mesh: {fileID: 4300000, guid: 96d156cfe86bcf749a44d558dbb6c684, type: 2}
+  material: {fileID: 2100000, guid: fda30d7ce15629d40bc40f218d7fe149, type: 2}
+  brain: 7
+  sizeMin: 1.65
+  sizeMax: 1.85
+  bulk: 1.05
+  speed: 1.7
+  burst: 5
+  sense: 3
+  points: 36
+  waveFrequency: 3.6
+  baseHue: 0
+  glow: {r: 1, g: 0.6039216, b: 0.47843137, a: 1}
+  glowStrength: 0.7
+  lightRadius: 0

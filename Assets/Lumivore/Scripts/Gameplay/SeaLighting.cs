@@ -1,0 +1,27 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Lumivore
+{
+    /// <summary>Owns the global shader state: water colour, sun, the player's light and up to four creature lures.</summary>
+    public sealed class SeaLighting
+    {
+        static readonly int Top = Shader.PropertyToID("_SeaTop"), Mid = Shader.PropertyToID("_SeaMid"), Deep = Shader.PropertyToID("_SeaDeep"), Sun = Shader.PropertyToID("_SunColor"), Rim = Shader.PropertyToID("_SeaRim"), Bounds = Shader.PropertyToID("_SeaBounds"), LPos = Shader.PropertyToID("_LumiPos"), LCol = Shader.PropertyToID("_LumiColor"), LurePos = Shader.PropertyToID("_LurePos"), LureCol = Shader.PropertyToID("_LureColor"), Bloom = Shader.PropertyToID("_Bloom01");
+        readonly Vector4[] lp = new Vector4[4], lc = new Vector4[4]; int lures; BiomeDef biome; public float Bloom01;
+        public SeaLighting(GameCatalog c) => Shader.SetGlobalTexture("_CausticTex", c.caustics);
+        public void Apply(BiomeDef b) => biome = b;
+        public void AddLure(Vector3 p, float radius, Color c) { if (lures < 4) { lp[lures] = new Vector4(p.x, p.y, p.z, radius); lc[lures++] = c; } }
+        public void Commit(Vector3 player, float radius, Color light, float intensity)
+        {
+            if (!biome) return; float k = Bloom01; Color warm = new(1f, .72f, .38f);
+            Shader.SetGlobalColor(Top, Color.Lerp(biome.top, biome.top * .92f + warm * .05f, k)); Shader.SetGlobalColor(Mid, Color.Lerp(biome.mid, biome.mid * .95f + warm * .045f, k)); Shader.SetGlobalColor(Deep, Color.Lerp(biome.deep, biome.deep * 1.1f + warm * .03f, k));
+            Shader.SetGlobalColor(Sun, Color.Lerp(biome.sun, biome.sun * .95f + warm * .14f, k)); Shader.SetGlobalColor(Rim, biome.rim);
+            Shader.SetGlobalVector(Bounds, new Vector4(World.Bottom - 3, World.Top, biome.fog * (1 - .3f * k), biome.caustics)); Shader.SetGlobalVector(LPos, new Vector4(player.x, player.y, player.z, radius * (1 + k)));
+            var c = light; c.a = intensity * (1 + k * .8f); Shader.SetGlobalVector(LCol, c); Shader.SetGlobalFloat(Bloom, k);
+            for (int i = lures; i < 4; i++) { lp[i] = Vector4.zero; lc[i] = Vector4.zero; }
+            Shader.SetGlobalVectorArray(LurePos, lp); Shader.SetGlobalVectorArray(LureCol, lc); lures = 0;
+        }
+    }
+
+    public static class World { public const float HalfWidth = 37, Bottom = -12.6f, Top = 15f; public static Vector2 Clamp(Vector2 p, float pad) => new(Mathf.Clamp(p.x, -HalfWidth + pad, HalfWidth - pad), Mathf.Clamp(p.y, Bottom + pad * .5f, Top - pad * .5f)); }
+}

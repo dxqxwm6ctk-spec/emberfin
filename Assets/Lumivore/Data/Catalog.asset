@@ -1,0 +1,314 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa22e1efa63191e4b8a1b6f8159fa376, type: 3}
+  m_Name: Catalog
+  m_EditorClassIdentifier: Lumivore::Lumivore.GameCatalog
+  species:
+  - {fileID: 11400000, guid: d13b940a05fe0f14783f63f62bc09409, type: 2}
+  - {fileID: 11400000, guid: 112405dc3663ce748aaadf68096f6da4, type: 2}
+  - {fileID: 11400000, guid: ba65265ba0b8db84b984f301c4f259e2, type: 2}
+  - {fileID: 11400000, guid: ce898d477e79b52428a5c74fca76600c, type: 2}
+  - {fileID: 11400000, guid: 34e08537ae770d842a0fa40fa0b80ebf, type: 2}
+  - {fileID: 11400000, guid: fba4ced8065cbc043aef4c2b7dc04e2b, type: 2}
+  - {fileID: 11400000, guid: d6f4643baee3154448fd0716a9322576, type: 2}
+  - {fileID: 11400000, guid: 9a2c1c23db21ffc4a826665c30b113fa, type: 2}
+  - {fileID: 11400000, guid: 5038a2db8b0642c499407dcb71b49bff, type: 2}
+  - {fileID: 11400000, guid: 2d76414c5db839e4991a5a7a34ea145d, type: 2}
+  - {fileID: 11400000, guid: 89e9ad437c2940c48916bc71557f5a64, type: 2}
+  - {fileID: 11400000, guid: 65a1e0c0b92541f4f977de75fa49f5f6, type: 2}
+  - {fileID: 11400000, guid: a571cb57ba3b35d4c874f8e18d69daf8, type: 2}
+  heroes:
+  - {fileID: 11400000, guid: 21b0e139dd2d9e745a1fccf15c042b64, type: 2}
+  - {fileID: 11400000, guid: cc3b1b39e0c785e44ae60f54d0986f55, type: 2}
+  - {fileID: 11400000, guid: 3e9c0d2572cc44146becc5eba0c5fa8b, type: 2}
+  - {fileID: 11400000, guid: 46e3986ad9f3d7141afb513926dedda3, type: 2}
+  - {fileID: 11400000, guid: 7501e0c36f15900489e8647195a53ec3, type: 2}
+  biomes:
+  - {fileID: 11400000, guid: 242be86f92b22ec49a36c65f3466a2b7, type: 2}
+  - {fileID: 11400000, guid: 00ea1baa32a61ae4cab218ecc61ca8f3, type: 2}
+  - {fileID: 11400000, guid: ff8d43b33b9382b4589bbf3b76ca5cae, type: 2}
+  - {fileID: 11400000, guid: 6d3619dc608d56d46a0ff1d0ccc1763a, type: 2}
+  levels:
+  - {fileID: 11400000, guid: 6ca0303ea0900174eb13276624f76355, type: 2}
+  - {fileID: 11400000, guid: 5c720ce6522bc9345b2855ea2b367f88, type: 2}
+  - {fileID: 11400000, guid: 504936d13308727489a83dd61966722f, type: 2}
+  - {fileID: 11400000, guid: a02c5dc202ee33843af77f9217519923, type: 2}
+  - {fileID: 11400000, guid: ff1bbd140abe8e54b8b2949416be91f0, type: 2}
+  - {fileID: 11400000, guid: 785e0819f8abbee4080b87c11e7b31bc, type: 2}
+  - {fileID: 11400000, guid: 40ede9a0415549e4e98eb01a0befd1f9, type: 2}
+  - {fileID: 11400000, guid: fedce838079acd14c8c15cda6dca38ef, type: 2}
+  - {fileID: 11400000, guid: 8c5bd69d2a67e4940be57b64f442c5eb, type: 2}
+  - {fileID: 11400000, guid: 68f149273f2cb7d4687757de2970c70d, type: 2}
+  - {fileID: 11400000, guid: b1d3aad1b0122e8438e16dbf65d1bf0c, type: 2}
+  - {fileID: 11400000, guid: ed1cea998bdb2e4438a2da3efd8cc4cb, type: 2}
+  - {fileID: 11400000, guid: 58f24dce1ac03e344b79430f3fd7e280, type: 2}
+  - {fileID: 11400000, guid: 16f60c5674b21db4090e5b5cfc47ca6e, type: 2}
+  - {fileID: 11400000, guid: dc7106bb6e6c86f46b6e986e3533e519, type: 2}
+  - {fileID: 11400000, guid: c8ef2bf7296a7f543b749fac34a1a7ca, type: 2}
+  - {fileID: 11400000, guid: da0f97ee933d924449a1b20038b9f328, type: 2}
+  - {fileID: 11400000, guid: a1e07e1337923ad44b5dbb1e6cf89d1e, type: 2}
+  - {fileID: 11400000, guid: d7f3d0a234a00c742961e15c02ec6037, type: 2}
+  - {fileID: 11400000, guid: 203d711d056827347996945a2f24482a, type: 2}
+  - {fileID: 11400000, guid: c1a26f82b95c7ee4e8d290c7c10bfa35, type: 2}
+  - {fileID: 11400000, guid: 78b911562fa3d1e438e3f79fab41c92d, type: 2}
+  - {fileID: 11400000, guid: 189e23aafa117bc4ea85b852ff86f439, type: 2}
+  - {fileID: 11400000, guid: f989ca75dde1f5943a05a7039431fb24, type: 2}
+  endless: {fileID: 11400000, guid: d1465cc5857175f4a817a8ff1876c6ea, type: 2}
+  skins:
+  - name: Natural
+    hue: -1
+    saturation: 1
+    value: 1
+    glow: {r: 1, g: 0.7058824, b: 0.3529412, a: 1}
+    price: 0
+  - name: Rose
+    hue: 335
+    saturation: 1.05
+    value: 1.02
+    glow: {r: 1, g: 0.6039216, b: 0.7529412, a: 1}
+    price: 150
+  - name: Royal
+    hue: 268
+    saturation: 1.05
+    value: 1.05
+    glow: {r: 0.7176471, g: 0.60784316, b: 1, a: 1}
+    price: 200
+  - name: Moss
+    hue: 105
+    saturation: 0.95
+    value: 0.98
+    glow: {r: 0.78431374, g: 1, b: 0.5411765, a: 1}
+    price: 200
+  - name: Ghost
+    hue: -1
+    saturation: 0.12
+    value: 1.3
+    glow: {r: 0.9098039, g: 0.96862745, b: 0.9843137, a: 1}
+    price: 350
+  mutations:
+  - id: 0
+    name: Quick fins
+    description: Swim 12% faster
+    epic: 0
+    maxStacks: 3
+  - id: 1
+    name: Lantern
+    description: Light reaches 28% further and draws small fish in
+    epic: 0
+    maxStacks: 3
+  - id: 2
+    name: Wide maw
+    description: Bite from 25% further away
+    epic: 0
+    maxStacks: 3
+  - id: 3
+    name: Iron jaw
+    description: Eat fish closer to your own size
+    epic: 0
+    maxStacks: 2
+  - id: 4
+    name: Surge
+    description: Dashing costs 22% less light
+    epic: 0
+    maxStacks: 3
+  - id: 5
+    name: Stagger
+    description: Dashing into a hunter stuns it
+    epic: 1
+    maxStacks: 1
+  - id: 6
+    name: Second light
+    description: Come back once with one heart
+    epic: 1
+    maxStacks: 1
+  - id: 7
+    name: Thick scales
+    description: One more heart
+    epic: 0
+    maxStacks: 2
+  - id: 8
+    name: Hunger
+    description: Bloom fills 30% faster
+    epic: 0
+    maxStacks: 3
+  - id: 9
+    name: Long bloom
+    description: Bloom lasts 2.5 seconds longer
+    epic: 0
+    maxStacks: 2
+  - id: 10
+    name: Pearl sense
+    description: Find 60% more pearls
+    epic: 0
+    maxStacks: 2
+  - id: 11
+    name: Echo
+    description: Chains last longer between bites
+    epic: 0
+    maxStacks: 2
+  - id: 12
+    name: Renewal
+    description: Growing a stage heals one heart
+    epic: 0
+    maxStacks: 1
+  - id: 13
+    name: Flash
+    description: Getting bitten stuns everything nearby
+    epic: 1
+    maxStacks: 1
+  missions:
+  - id: m_eat
+    text: Eat 80 fish
+    stat: eat
+    target: 80
+    reward: 40
+  - id: m_sprat
+    text: Eat 40 sprats
+    stat: eat_sprat
+    target: 40
+    reward: 35
+  - id: m_moon
+    text: Eat 20 moonfins
+    stat: eat_moonfin
+    target: 20
+    reward: 45
+  - id: m_mack
+    text: Eat 25 mackerel
+    stat: eat_mackerel
+    target: 25
+    reward: 50
+  - id: m_bloom
+    text: Bloom 4 times
+    stat: bloom
+    target: 4
+    reward: 50
+  - id: m_grow
+    text: Grow 8 stages
+    stat: evolve
+    target: 8
+    reward: 45
+  - id: m_pred
+    text: Devour 2 hunters
+    stat: predators
+    target: 2
+    reward: 70
+  - id: m_win
+    text: Clear 3 dives
+    stat: win
+    target: 3
+    reward: 60
+  - id: m_flawless
+    text: Clear a dive without a scratch
+    stat: flawless
+    target: 1
+    reward: 60
+  achievements:
+  - id: a_first
+    text: First meal
+    stat: eat
+    target: 1
+    reward: 20
+  - id: a_500
+    text: Eat 500 fish
+    stat: eat
+    target: 500
+    reward: 120
+  - id: a_3000
+    text: Eat 3,000 fish
+    stat: eat
+    target: 3000
+    reward: 400
+  - id: a_chain
+    text: Chain 15 bites
+    stat: chain
+    target: 15
+    reward: 80
+  - id: a_chain2
+    text: Chain 30 bites
+    stat: chain
+    target: 30
+    reward: 200
+  - id: a_bloom
+    text: Bloom 25 times
+    stat: bloom
+    target: 25
+    reward: 150
+  - id: a_hunter
+    text: Devour 20 hunters
+    stat: predators
+    target: 20
+    reward: 200
+  - id: a_shark
+    text: Devour a great shark
+    stat: eat_shark
+    target: 1
+    reward: 300
+  - id: a_flawless
+    text: Clear 10 dives without a scratch
+    stat: flawless
+    target: 10
+    reward: 250
+  - id: a_reef
+    text: Clear 6 dives
+    stat: win
+    target: 6
+    reward: 100
+  backdrop: {fileID: 2100000, guid: e6c046eff5afd424cb2fce6965d0f4e9, type: 2}
+  rays: {fileID: 2100000, guid: 612d5068a63f4744090e0247a0c3b2b3, type: 2}
+  surface: {fileID: 2100000, guid: 3620aaac3a5729946a029d84fd0ddc14, type: 2}
+  prop: {fileID: 2100000, guid: a3d75d9a45b204d4c97321f82348ae2f, type: 2}
+  jelly: {fileID: 2100000, guid: 74548292a30dcd54daef5a3ecb7ad356, type: 2}
+  moteAdd: {fileID: 2100000, guid: 51294b7fc9481d342bc1194166bec651, type: 2}
+  bubble: {fileID: 2100000, guid: 5cebe8f51e57bce4fa7a1c934329df10, type: 2}
+  caustics: {fileID: 2800000, guid: a9f31530edcc5a64682d5f72861bdc08, type: 3}
+  display: {fileID: 11400000, guid: 70192fb9c515973429727fda3434ef2f, type: 2}
+  text: {fileID: 11400000, guid: 3811d00300b07bb4dbabdfd18bd35d5c, type: 2}
+  displayShade: {fileID: 2100000, guid: 4d94e399f6d0cf048ae590536b749d7f, type: 2}
+  textShade: {fileID: 2100000, guid: 4464da84a17573b44860736750676dc7, type: 2}
+  round: {fileID: 21300000, guid: 96e5e9cc440caa240ba159488b2c4541, type: 3}
+  disc: {fileID: 21300000, guid: 6161697626dc0104da0bae30cf27a4c0, type: 3}
+  ring: {fileID: 21300000, guid: fa3e49c298f8ebe4dae8f9ab843ee5b9, type: 3}
+  vignette: {fileID: 21300000, guid: 9e5a134530680b548ab68168bc57ce04, type: 3}
+  gradient: {fileID: 21300000, guid: f12dc6b03da983a4cb0c5c8a0b13288f, type: 3}
+  star: {fileID: 21300000, guid: 271efe755bd07314bad91422c7c4f4f4, type: 3}
+  heart: {fileID: 21300000, guid: 6cbb572a34a2ac849a671cc290ddcb86, type: 3}
+  pause: {fileID: 21300000, guid: af3b6a33346884648a8e27c8c33f5452, type: 3}
+  pearl: {fileID: 21300000, guid: 0282c4b152e9f3c49b802724093e8eff, type: 3}
+  dash: {fileID: 21300000, guid: d8853b6d7f4000549903e2181b43a935, type: 3}
+  back: {fileID: 21300000, guid: 8df6d89bb5efcb444b9482dfa9ec0bcc, type: 3}
+  gear: {fileID: 21300000, guid: c7cd2b1433eef9e4ab155983b25d77c9, type: 3}
+  locked: {fileID: 21300000, guid: e738977056a87604db3a8954fa2a8101, type: 3}
+  menuMusic: {fileID: 8300000, guid: 542f65f65e4a8064eb27e967d2b604f7, type: 3}
+  sfx:
+  - {fileID: 8300000, guid: 74aa0b49dea886f45a1e20ef094833a5, type: 3}
+  - {fileID: 8300000, guid: cb4f5c2f613eab24d8eaf7ebcb7df8cb, type: 3}
+  - {fileID: 8300000, guid: 5f45a683cbcb4a24399065bd57f78fa5, type: 3}
+  - {fileID: 8300000, guid: 2200fa3e2d0a8a74691bd5ae07f03bee, type: 3}
+  - {fileID: 8300000, guid: d2116d4075c4e744da4d93fa2de9077a, type: 3}
+  - {fileID: 8300000, guid: 47212cc77bfc8a3499226098442d47c2, type: 3}
+  - {fileID: 8300000, guid: 06ee6c8cb9cf48a4ba556d6954bd2370, type: 3}
+  - {fileID: 8300000, guid: ba0a46692aebdc747a52060cc2c76eca, type: 3}
+  - {fileID: 8300000, guid: 34b73741b77f1ff4bb056f8dac6510e5, type: 3}
+  - {fileID: 8300000, guid: 4f0f4a7f041898d48b4972f8f2b37818, type: 3}
+  - {fileID: 8300000, guid: db4324acebc64674fa02f467a43688df, type: 3}
+  - {fileID: 8300000, guid: c41e08de63e1a874c83ce1d2aa69e59e, type: 3}
+  - {fileID: 8300000, guid: e8140afc823758449b10d971738ed412, type: 3}
+  - {fileID: 8300000, guid: fb70e1ee31861d245b0e96b75871a462, type: 3}
+  - {fileID: 8300000, guid: fda0cdd2e857712408878fffed17df81, type: 3}
+  - {fileID: 8300000, guid: f19b7e3a426969a4c9d2919e8dd0e883, type: 3}
+  - {fileID: 8300000, guid: edd7b7e43df57304eafd5fa2fda22da4, type: 3}
+  - {fileID: 8300000, guid: a757e3cb9491bd7439734d6b8154ae79, type: 3}
+  - {fileID: 8300000, guid: b24642b07dab9a74fb53331d7e0e8f98, type: 3}
+  - {fileID: 8300000, guid: 084efd99bbed8454cb460f1805750c79, type: 3}
+  - {fileID: 8300000, guid: d7cfb173ca018f340880ec2ef4cc5dd8, type: 3}
+  - {fileID: 8300000, guid: e8e8f4036c6a05f4eb342856f6752a6e, type: 3}
+  - {fileID: 8300000, guid: b4e6f776864f78645a6869ad0cc8fc29, type: 3}

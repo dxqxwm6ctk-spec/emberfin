@@ -1,0 +1,36 @@
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+
+namespace Lumivore.Tests
+{
+    public sealed class RulesTests
+    {
+        [Test] public void SizeGrowsEveryStageAndNeverShrinks() { float last = 0; for (int s = 0; s < Rules.Stages; s++) for (float p = 0; p <= 1; p += .25f) { float v = Rules.SizeFor(s, p); Assert.Greater(v, last - 1e-5f); last = v; } }
+        [Test] public void EqualFishCannotEatEachOther() { Assert.IsFalse(Rules.CanEat(1, 1)); Assert.IsTrue(Rules.CanEat(1, .9f)); }
+        [TestCase(0, 1)] [TestCase(2, 1)] [TestCase(3, 2)] [TestCase(7, 3)] [TestCase(14, 4)] [TestCase(24, 5)] [TestCase(99, 5)] public void ChainMultiplier(int chain, int x) => Assert.AreEqual(x, Rules.ChainMultiplier(chain));
+        [Test] public void Stars() { Assert.AreEqual(0, Rules.Stars(false, 0, 1, 99)); Assert.AreEqual(3, Rules.Stars(true, 0, 50, 60)); Assert.AreEqual(1, Rules.Stars(true, 2, 70, 60)); }
+        [Test] public void DraftIsDistinctRespectsStacksAndHoldsOneEpicAtMost()
+        {
+            var pool = new List<MutationDef>(); for (int i = 0; i < 14; i++) pool.Add(new MutationDef { id = (MutationId)i, maxStacks = 2, epic = i % 3 == 0 }); var owned = new Dictionary<MutationId, int> { [MutationId.Lantern] = 2 };
+            for (int seed = 0; seed < 300; seed++) { var h = Rules.Draft(pool, owned, new System.Random(seed)); Assert.AreEqual(3, h.Count); Assert.AreEqual(3, h.Select(m => m.id).Distinct().Count()); Assert.LessOrEqual(h.Count(m => m.epic), 1); Assert.IsFalse(h.Any(m => m.id == MutationId.Lantern)); }
+        }
+        [Test] public void DraftSurvivesAnEmptyPool() => Assert.AreEqual(0, Rules.Draft(new List<MutationDef>(), new Dictionary<MutationId, int>(), new System.Random(1)).Count);
+        [Test] public void SaveRoundTrips() { var s = new SaveData(); s.SetStars(5, 2); s.SetStars(5, 1); s.AddStat("eat", 3); s.MaxStat("chain", 9); s.MaxStat("chain", 4); var r = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(s)); Assert.AreEqual(2, r.StarsAt(5)); Assert.AreEqual(2, r.TotalStars); Assert.AreEqual(3, r.Stat("eat")); Assert.AreEqual(9, r.Stat("chain")); Assert.AreEqual(0, r.StarsAt(23)); }
+        [Test] public void DailyRewardCyclesWeekly() { Assert.AreEqual(Rules.DailyReward(0), Rules.DailyReward(7)); Assert.Greater(Rules.DailyReward(6), Rules.DailyReward(0)); }
+    }
+
+    /// <summary>Checks the shipped content itself, so a bad table edit fails before anyone plays it.</summary>
+    public sealed class ContentTests
+    {
+        static GameCatalog Cat => AssetDatabase.LoadAssetAtPath<GameCatalog>("Assets/Lumivore/Data/Catalog.asset");
+        static float Bulk(SpeciesDef s, float scale) => s.sizeMin * s.bulk * (scale <= 0 ? 1 : scale);
+        [Test] public void EveryLevelHasFoodAtEveryStage() { foreach (var l in Cat.levels.Append(Cat.endless)) for (int s = 0; s < Rules.Stages; s++) { int n = l.spawns.Where(e => s >= e.fromStage && s <= e.toStage && e.species.brain != BrainKind.Jelly && Rules.CanEat(Rules.SizeFor(s, 0), Bulk(e.species, e.sizeScale))).Sum(e => e.count); Assert.GreaterOrEqual(n, 8, $"{l.name} stage {s}"); } }
+        [Test] public void EveryTargetSpawnsAndCanBeEatenByTheLastStage() { foreach (var l in Cat.levels.Where(l => l.targetSpecies)) { Assert.IsTrue(l.spawns.Any(e => e.species == l.targetSpecies), l.name); Assert.IsTrue(Rules.CanEat(Rules.SizeFor(4, 1), Bulk(l.targetSpecies, 1), Rules.EdibleRatio * 1.38f), l.name); } }
+        [Test] public void EverythingIsWired() { var c = Cat; Assert.AreEqual(24, c.levels.Length); foreach (var s in c.species) { Assert.IsNotNull(s.mesh, s.id); Assert.IsNotNull(s.material, s.id); } foreach (var b in c.biomes) { Assert.IsNotNull(b.bed); Assert.IsNotNull(b.music); Assert.IsTrue(b.landmarks.Concat(b.clusters).Concat(b.plants).All(p => p.texture && p.size.x > 0)); } Assert.IsTrue(c.heroes.All(h => h.species.portrait)); }
+        [Test] public void BiomesUnlockWithinReach() { for (int i = 1; i < 4; i++) Assert.LessOrEqual(Cat.biomes[i].starsToUnlock, i * 18 * .65f); }
+        [Test] public void MutationsCoverEveryId() => Assert.AreEqual(System.Enum.GetValues(typeof(MutationId)).Length, Cat.mutations.Select(m => m.id).Distinct().Count());
+    }
+}

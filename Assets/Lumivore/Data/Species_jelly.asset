@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2eb67eeba2081c4680add589a175467, type: 3}
+  m_Name: Species_jelly
+  m_EditorClassIdentifier: Lumivore::Lumivore.SpeciesDef
+  id: jelly
+  displayName: Moon jelly
+  lore: Beautiful. Do not touch.
+  portrait: {fileID: 0}
+  mesh: {fileID: 4300000, guid: 7641e1c52d50a5e49ac3adf161c885c1, type: 2}
+  material: {fileID: 2100000, guid: 74548292a30dcd54daef5a3ecb7ad356, type: 2}
+  brain: 8
+  sizeMin: 1.1
+  sizeMax: 1.7
+  bulk: 1
+  speed: 0.6
+  burst: 2
+  sense: 0
+  points: 0
+  waveFrequency: 1
+  baseHue: 0
+  glow: {r: 0.78039217, g: 0.60784316, b: 1, a: 1}
+  glowStrength: 1
+  lightRadius: 1.6

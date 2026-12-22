@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2eb67eeba2081c4680add589a175467, type: 3}
+  m_Name: Species_mackerel
+  m_EditorClassIdentifier: Lumivore::Lumivore.SpeciesDef
+  id: mackerel
+  displayName: Mackerel
+  lore: Never alone, never still.
+  portrait: {fileID: 21300000, guid: f31b7e88cb0a3ef4dbad52e120d85a9d, type: 3}
+  mesh: {fileID: 4300000, guid: efcfc9307ac6b2e42878908074aa0ed8, type: 2}
+  material: {fileID: 2100000, guid: 4d272ced24b24fc429dbb6f78f95e44d, type: 2}
+  brain: 0
+  sizeMin: 1.5
+  sizeMax: 1.72
+  bulk: 0.8
+  speed: 4.1
+  burst: 9
+  sense: 4
+  points: 20
+  waveFrequency: 5
+  baseHue: 0
+  glow: {r: 0.6039216, g: 0.84705883, b: 1, a: 1}
+  glowStrength: 0.5
+  lightRadius: 0

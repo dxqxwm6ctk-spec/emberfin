@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2eb67eeba2081c4680add589a175467, type: 3}
+  m_Name: Species_lumi
+  m_EditorClassIdentifier: Lumivore::Lumivore.SpeciesDef
+  id: lumi
+  displayName: Glimmer
+  lore: Bright, brief and slightly salty.
+  portrait: {fileID: 21300000, guid: 8e9487ba6596eea469d83aef8a2bfa3b, type: 3}
+  mesh: {fileID: 4300000, guid: 28174b594d5959f43bdac69fe2969787, type: 2}
+  material: {fileID: 2100000, guid: 70e96a38eaa110841bf7892c8b8f0700, type: 2}
+  brain: 1
+  sizeMin: 0.72
+  sizeMax: 0.88
+  bulk: 1
+  speed: 2.5
+  burst: 6
+  sense: 3.4
+  points: 10
+  waveFrequency: 4.2
+  baseHue: 185
+  glow: {r: 0.49019608, g: 1, b: 0.9019608, a: 1}
+  glowStrength: 1
+  lightRadius: 0

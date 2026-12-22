@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2eb67eeba2081c4680add589a175467, type: 3}
+  m_Name: Species_puffer
+  m_EditorClassIdentifier: Lumivore::Lumivore.SpeciesDef
+  id: puffer
+  displayName: Bristle
+  lore: Soft until it decides not to be.
+  portrait: {fileID: 21300000, guid: b8cdcf5d16699584c9222a46fcf59497, type: 3}
+  mesh: {fileID: 4300000, guid: 39285a6514fa0e2469b7c778c56456a8, type: 2}
+  material: {fileID: 2100000, guid: 1e919cea32696124988c8049e32575ea, type: 2}
+  brain: 6
+  sizeMin: 1.25
+  sizeMax: 1.45
+  bulk: 1.1
+  speed: 1.9
+  burst: 5
+  sense: 3.6
+  points: 28
+  waveFrequency: 3.4
+  baseHue: 45
+  glow: {r: 1, g: 0.8784314, b: 0.5411765, a: 1}
+  glowStrength: 0.6
+  lightRadius: 0

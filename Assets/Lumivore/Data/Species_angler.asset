@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2eb67eeba2081c4680add589a175467, type: 3}
+  m_Name: Species_angler
+  m_EditorClassIdentifier: Lumivore::Lumivore.SpeciesDef
+  id: angler
+  displayName: Angler
+  lore: A kind light in a very dark room.
+  portrait: {fileID: 21300000, guid: 2c7141e42aa23a949a26da5aba7363c1, type: 3}
+  mesh: {fileID: 4300000, guid: 4faa94fd4b3223947be574fde5623a9b, type: 2}
+  material: {fileID: 2100000, guid: 2a091aea9b71c734a9c9b609494aae09, type: 2}
+  brain: 5
+  sizeMin: 2.5
+  sizeMax: 2.85
+  bulk: 1.1
+  speed: 1.8
+  burst: 17
+  sense: 6.4
+  points: 80
+  waveFrequency: 3.4
+  baseHue: 262
+  glow: {r: 0.49019608, g: 1, b: 0.9019608, a: 1}
+  glowStrength: 1
+  lightRadius: 2.1

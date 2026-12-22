@@ -1,0 +1,66 @@
+{
+ "v": 3,
+ "layout": "files",
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-22T01:01:36Z"
+ },
+ "title": "Emberfin design system",
+ "namespace": "Lumivore",
+ "libraries": [],
+ "sections": {},
+ "groups": [
+  "Icon",
+  "Characters"
+ ],
+ "assetGroups": {
+  "Icon": {
+   "name": "Icon",
+   "tile": "l",
+   "order": [
+    "app-icon-1024.png"
+   ],
+   "files": {
+    "app-icon-1024.png": {
+     "name": "app-icon-1024.png",
+     "blob": "7c67f8ad16bba88b3192277b3e3cf2a1",
+     "size": 878043,
+     "type": "image/png"
+    }
+   }
+  },
+  "Characters": {
+   "name": "Characters",
+   "tile": "l",
+   "order": [
+    "lumi.png",
+    "species.png"
+   ],
+   "files": {
+    "lumi.png": {
+     "name": "lumi.png",
+     "blob": "d356b2b90bb944e608689955b809a6b5",
+     "size": 457617,
+     "type": "image/png"
+    },
+    "species.png": {
+     "name": "species.png",
+     "blob": "32b561f0a02f7798de80dce195752737",
+     "size": 2251174,
+     "type": "image/png"
+    }
+   }
+  }
+ },
+ "blobs": {},
+ "docs": {
+  "readme": "project/README.md",
+  "sections": []
+ },
+ "lastChange": {
+  "by": "Claude",
+  "at": "2026-12-22T01:01:36Z",
+  "via": "Claude Code",
+  "note": "First version: icon, tokens, type, four components"
+ }
+}

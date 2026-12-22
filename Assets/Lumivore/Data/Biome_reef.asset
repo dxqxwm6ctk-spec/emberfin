@@ -1,0 +1,86 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4f9121ca5eaf134ca2f194f855cecc2, type: 3}
+  m_Name: Biome_reef
+  m_EditorClassIdentifier: Lumivore::Lumivore.BiomeDef
+  id: reef
+  displayName: Sunlit Reef
+  tagline: Where the light began
+  top: {r: 0.21176471, g: 0.7882353, b: 0.8666667, a: 1}
+  mid: {r: 0.05882353, g: 0.4862745, b: 0.7529412, a: 1}
+  deep: {r: 0.043137256, g: 0.22745098, b: 0.5647059, a: 1}
+  sun: {r: 1, g: 0.9411765, b: 0.8, a: 1}
+  rim: {r: 0.65882355, g: 0.9843137, b: 1, a: 1}
+  fog: 0.034
+  caustics: 0.9
+  rays: 0.3
+  darkness: 0
+  moteColor: {r: 0.9098039, g: 1, b: 1, a: 1}
+  bed: {fileID: 2800000, guid: b91a17faf53e6244e8e2c16b21f48572, type: 3}
+  landmarks:
+  - texture: {fileID: 2800000, guid: e9e80b901ac6656478fc8d5ec6b571d0, type: 3}
+    size: {x: 7.249, y: 3.714}
+    glow: 0
+    sway: 0
+  - texture: {fileID: 2800000, guid: 44aaa8dbcc61e994ba70013df57bb757, type: 3}
+    size: {x: 3.789, y: 2.368}
+    glow: 0
+    sway: 0
+  - texture: {fileID: 2800000, guid: be0453688b9245744adaa288d76d77ab, type: 3}
+    size: {x: 7.595, y: 4.857}
+    glow: 0
+    sway: 0
+  clusters:
+  - texture: {fileID: 2800000, guid: 233cb99c7e1e4d1418b77c5b9f8b5d7f, type: 3}
+    size: {x: 5.067, y: 1.773}
+    glow: 0
+    sway: 0
+  - texture: {fileID: 2800000, guid: 44aaa8dbcc61e994ba70013df57bb757, type: 3}
+    size: {x: 3.789, y: 2.368}
+    glow: 0
+    sway: 0
+  - texture: {fileID: 2800000, guid: 0fddc2b7671e59c4080fad17fffaa4dc, type: 3}
+    size: {x: 6.305, y: 1.495}
+    glow: 0
+    sway: 0
+  plants:
+  - texture: {fileID: 2800000, guid: f803d413da1fc144ebcb68ec44a788f9, type: 3}
+    size: {x: 1.181, y: 1.315}
+    glow: 0
+    sway: 0.05
+  - texture: {fileID: 2800000, guid: 041bd0ea710896347886caea02acbee8, type: 3}
+    size: {x: 1.006, y: 1.081}
+    glow: 0
+    sway: 0.16
+  - texture: {fileID: 2800000, guid: 6e988b08fce8a574fbdeb83372147279, type: 3}
+    size: {x: 1.738, y: 0.736}
+    glow: 0
+    sway: 0
+  - texture: {fileID: 2800000, guid: 9133708636fb61a4e9d53fdf22089c3f, type: 3}
+    size: {x: 0.693, y: 1.078}
+    glow: 0
+    sway: 0
+  - texture: {fileID: 2800000, guid: 4ac1d3202ce09d840b63eaf3ff1daa65, type: 3}
+    size: {x: 1.418, y: 0.605}
+    glow: 0
+    sway: 0.12
+  foreground:
+  - texture: {fileID: 2800000, guid: f803d413da1fc144ebcb68ec44a788f9, type: 3}
+    size: {x: 1.181, y: 1.315}
+    glow: 0
+    sway: 0.05
+  - texture: {fileID: 2800000, guid: 041bd0ea710896347886caea02acbee8, type: 3}
+    size: {x: 1.006, y: 1.081}
+    glow: 0
+    sway: 0.1
+  music: {fileID: 8300000, guid: a11d418192bec1745a6af1bde1f01be4, type: 3}
+  starsToUnlock: 0

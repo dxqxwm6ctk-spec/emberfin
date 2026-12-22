@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2eb67eeba2081c4680add589a175467, type: 3}
+  m_Name: Species_grouper
+  m_EditorClassIdentifier: Lumivore::Lumivore.SpeciesDef
+  id: grouper
+  displayName: Grouper
+  lore: Slow to start. Worse once it has.
+  portrait: {fileID: 21300000, guid: dbda3dacaa393dd449ad08aa198cabc7, type: 3}
+  mesh: {fileID: 4300000, guid: 2b8cdf36bbae2ae43bfb519cf18b8f49, type: 2}
+  material: {fileID: 2100000, guid: 5af7da229de4e2f44b268f7ca88b2891, type: 2}
+  brain: 3
+  sizeMin: 2.2
+  sizeMax: 2.55
+  bulk: 1.1
+  speed: 4.1
+  burst: 8.5
+  sense: 7
+  points: 60
+  waveFrequency: 3.6
+  baseHue: 0
+  glow: {r: 0.78431374, g: 0.7058824, b: 0.5411765, a: 1}
+  glowStrength: 0.4
+  lightRadius: 0
