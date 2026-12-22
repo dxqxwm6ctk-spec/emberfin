@@ -16,7 +16,7 @@ namespace Lumivore
 #else
         static bool Allowed => Debug.isDebugBuild;
 #endif
-        static int super = 1; public static bool SkipsCards => Active && mode != "hands"; public static string Lang => Active ? Arg("lang", "en") : null;
+        static int super = 1; public static bool ShowsSplash => Active && mode == "splash"; public static bool SkipsCards => Active && mode != "hands"; public static string Lang => Active ? Arg("lang", "en") : null;
         static string Arg(string k, string d = null) { var a = Environment.GetCommandLineArgs(); int i = Array.IndexOf(a, "-" + k); return i >= 0 && i + 1 < a.Length ? a[i + 1] : d; }
         public static void Prepare() { if (!Allowed) return; dir = Arg("playtest"); if (dir == null) return; Active = true; mode = Arg("mode", "play"); level = int.Parse(Arg("level", "0")); seconds = float.Parse(Arg("seconds", "60")); speed = float.Parse(Arg("speed", "1")); super = int.Parse(Arg("super", "1")); dir = Path.GetFullPath(dir); Directory.CreateDirectory(dir); SaveService.Folder = "playtest_" + System.Diagnostics.Process.GetCurrentProcess().Id; Application.runInBackground = true; UnityEngine.Random.InitState(int.Parse(Arg("seed", "7"))); AudioListener.volume = 0; }
         public static void Attach(App a) { if (!Active) return; a.gameObject.AddComponent<PlaytestBot>().app = a; }
@@ -26,7 +26,15 @@ namespace Lumivore
 #if LUMI_CAPTURE
             if (mode == "clip") { yield return Film.Clip(app, dir, Steer, level, seconds); Application.Quit(); yield break; }
 #endif
+            if (mode == "splash") { yield return Opening(); Application.Quit(); yield break; }
             var s = SaveService.Data; s.pearls = 860; s.stars = new int[Ui.Cat.levels.Length]; int until = mode == "menus" ? 20 : level; for (int i = 0; i < until; i++) s.stars[i] = 3 - i % 2; for (int i = until; i < level; i++) s.stars[i] = 1; if (mode != "menus") for (int i = 0; i < level; i++) s.stars[i] = 3; s.heroes.Add(1); s.AddStat("eat", 412); s.AddStat("eat_sprat", 100); Missions.Roll(); if (mode == "menus") yield return Menus(); else if (mode == "hands") yield return HandsOn(); else if (mode == "balance") yield return Balance(); else yield return Play(); Application.Quit(); }
+        /// <summary>Photographs the opening film every quarter second. -skip 1 presses a key early on.</summary>
+        IEnumerator Opening()
+        {
+            var kb = InputSystem.AddDevice<Keyboard>("BotKeys"); InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus; bool early = Arg("skip") == "1"; float t = 0, next = 0, gone = -1; int n = 0; bool tapped = false;
+            while (t < 8) { if (t >= next && Arg("shots") != "0") { Shot($"s_{n++:00}"); next += .25f; } if (early && !tapped && t > 1.2f) { tapped = true; InputSystem.QueueStateEvent(kb, new KeyboardState(Key.Space)); } if (gone < 0 && !Splash.Showing) gone = t; t += Time.unscaledDeltaTime; yield return null; }
+            File.WriteAllText(Path.Combine(dir, "Lsplash.txt"), $"splash gone at {gone:0.00}s, home open {app.Home.Open}, state {app.Game.State}\n");
+        }
         IEnumerator Menus()
         {
             app.Home_(); yield return Wait(2.5f); Shot("home"); yield return Wait(.3f); app.Open(app.Map); yield return Wait(1.5f); Shot("map"); yield return Wait(.3f); app.Map.Peek(LevelDef.SeasPerChart); yield return Wait(1.5f); Shot("map_night"); yield return Wait(.3f); app.Open(app.Fish); yield return Wait(1.2f); Shot("fish"); yield return Wait(.3f); app.Open(app.Missions); yield return Wait(1); Shot("missions"); yield return Wait(.3f); app.Home_(); app.Open(app.Settings); yield return Wait(1); Shot("settings"); yield return Wait(.3f); app.Settings.Hide();

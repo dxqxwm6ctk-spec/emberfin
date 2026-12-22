@@ -18,7 +18,7 @@ namespace Lumivore
         {
             Game = GetComponent<GameSession>(); PlaytestBot.Prepare(); System.Globalization.CultureInfo.DefaultThreadCurrentCulture = System.Threading.Thread.CurrentThread.CurrentCulture = System.Globalization.CultureInfo.InvariantCulture; Loc.Apply(PlaytestBot.Lang ?? SaveService.Data.lang); Performance.Apply(); Screen.sleepTimeout = SleepTimeout.NeverSleep; Ui.Cat = Game.Catalog; Tweens.Create(transform); AudioDirector.Create(Ui.Cat, transform); Game.Boot();
             if (!EventSystem.current) { var e = new GameObject("Events"); e.transform.SetParent(transform); e.AddComponent<EventSystem>().sendNavigationEvents = false; /* Focus moves between buttons */ e.AddComponent<InputSystemUIInputModule>().AssignDefaultActions(); }
-            Lumivore.Missions.Roll(); Build(); Home_(); Tweens.Run(veil, .9f, k => veil.color = Ui.Abyss.A(1 - k)); PlaytestBot.Attach(this);
+            Lumivore.Missions.Roll(); Build(); Home_(); if (Ui.Cat.splash && (!PlaytestBot.Active || PlaytestBot.ShowsSplash)) { veil.color = Ui.Abyss.A(0); veil.raycastTarget = true; Splash.Play(Ui.Cat.splash, Canvas.transform, () => veil.raycastTarget = false); } else Tweens.Run(veil, .9f, k => veil.color = Ui.Abyss.A(1 - k)); PlaytestBot.Attach(this);
         }
         void Build()
         {
@@ -35,7 +35,7 @@ namespace Lumivore
         }
         void Update()
         {
-            if (Screen.safeArea != lastSafe) { lastSafe = Screen.safeArea; safe.anchorMin = new Vector2(lastSafe.xMin / Screen.width, 0); safe.anchorMax = new Vector2(lastSafe.xMax / Screen.width, 1); } foreach (var s in all) if (s.Open) s.Tick(); Coach(); Screen_ front = null; if (!veil.raycastTarget) foreach (var s in all) if (s.Open && s != Hud) front = s; focus.Tick(front); if (Controls.Back || Controls.Close && Game.State != SessionState.Playing) { Controls.Use(); Back(); }
+            if (Screen.safeArea != lastSafe) { lastSafe = Screen.safeArea; safe.anchorMin = new Vector2(lastSafe.xMin / Screen.width, 0); safe.anchorMax = new Vector2(lastSafe.xMax / Screen.width, 1); } foreach (var s in all) if (s.Open) s.Tick(); Coach(); Screen_ front = null; if (!veil.raycastTarget) foreach (var s in all) if (s.Open && s != Hud) front = s; focus.Tick(front); if (!Splash.Showing && (Controls.Back || Controls.Close && Game.State != SessionState.Playing)) { Controls.Use(); Back(); }
         }
         void Back() { if (Brief.Open) Brief.Go(); else if (Settings.Open) Settings.Hide(); else if (Game.State == SessionState.Playing) PauseGame(); else if (Pause.Open) { Pause.Hide(); Game.Pause(false); } else if (current is not HomeScreen && Game.State == SessionState.Attract) Home_(); }
 

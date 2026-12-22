@@ -493,6 +493,7 @@ MonoBehaviour:
   back: {fileID: 21300000, guid: 8df6d89bb5efcb444b9482dfa9ec0bcc, type: 3}
   gear: {fileID: 21300000, guid: c7cd2b1433eef9e4ab155983b25d77c9, type: 3}
   locked: {fileID: 21300000, guid: e738977056a87604db3a8954fa2a8101, type: 3}
+  splash: {fileID: 32900000, guid: be6d79508c1b393498c4fcaf73556bfa, type: 3}
   menuMusic: {fileID: 8300000, guid: 542f65f65e4a8064eb27e967d2b604f7, type: 3}
   sfx:
   - {fileID: 8300000, guid: 74aa0b49dea886f45a1e20ef094833a5, type: 3}
@@ -516,5 +517,6 @@ MonoBehaviour:
   - {fileID: 8300000, guid: b24642b07dab9a74fb53331d7e0e8f98, type: 3}
   - {fileID: 8300000, guid: 084efd99bbed8454cb460f1805750c79, type: 3}
   - {fileID: 8300000, guid: d7cfb173ca018f340880ec2ef4cc5dd8, type: 3}
+  - {fileID: 8300000, guid: 86ef903fe6c326745834735dc9f1d63d, type: 3}
   - {fileID: 8300000, guid: e8e8f4036c6a05f4eb342856f6752a6e, type: 3}
   - {fileID: 8300000, guid: b4e6f776864f78645a6869ad0cc8fc29, type: 3}

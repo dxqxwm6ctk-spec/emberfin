@@ -226,7 +226,7 @@ namespace Lumivore.EditorTools
         static void Interface(GameCatalog c)
         {
             c.round = Spr("round"); c.disc = Spr("disc"); c.ring = Spr("ring"); c.vignette = Spr("vign"); c.gradient = Spr("grad"); c.star = Spr("ic_star"); c.heart = Spr("ic_heart"); c.pause = Spr("ic_pause"); c.pearl = Spr("ic_pearl"); c.dash = Spr("ic_dash"); c.back = Spr("ic_back"); c.gear = Spr("ic_gear"); c.locked = Spr("ic_lock");
-            c.menuMusic = Load<AudioClip>(A + "Audio/mus_menu.ogg"); c.sfx = Directory.GetFiles(A + "Audio", "*.wav").Select(f => Load<AudioClip>(f.Replace('\\', '/'))).ToArray();
+            c.splash = Load<UnityEngine.Video.VideoClip>(A + "Art/splash.mp4"); c.menuMusic = Load<AudioClip>(A + "Audio/mus_menu.ogg"); c.sfx = Directory.GetFiles(A + "Audio", "*.wav").Select(f => Load<AudioClip>(f.Replace('\\', '/'))).ToArray();
         }
 
         static void Scene(GameCatalog cat, VolumeProfile vp)
@@ -240,7 +240,7 @@ namespace Lumivore.EditorTools
 
         static void Player()
         {
-            PlayerSettings.companyName = "Emberfin"; PlayerSettings.productName = "Emberfin"; PlayerSettings.bundleVersion = "1.1.0"; PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation; PlayerSettings.allowedAutorotateToLandscapeLeft = PlayerSettings.allowedAutorotateToLandscapeRight = true; PlayerSettings.allowedAutorotateToPortrait = PlayerSettings.allowedAutorotateToPortraitUpsideDown = false; PlayerSettings.runInBackground = false; PlayerSettings.colorSpace = ColorSpace.Linear; PlayerSettings.SplashScreen.backgroundColor = C("050a33"); PlayerSettings.SplashScreen.showUnityLogo = false; PlayerSettings.SplashScreen.show = false;
+            PlayerSettings.SplashScreen.backgroundColor = Splash.Dark; PlayerSettings.companyName = "Emberfin"; PlayerSettings.productName = "Emberfin"; PlayerSettings.bundleVersion = "1.1.0"; PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation; PlayerSettings.allowedAutorotateToLandscapeLeft = PlayerSettings.allowedAutorotateToLandscapeRight = true; PlayerSettings.allowedAutorotateToPortrait = PlayerSettings.allowedAutorotateToPortraitUpsideDown = false; PlayerSettings.runInBackground = false; PlayerSettings.colorSpace = ColorSpace.Linear; PlayerSettings.SplashScreen.backgroundColor = C("050a33"); PlayerSettings.SplashScreen.showUnityLogo = false; PlayerSettings.SplashScreen.show = false;
             var icon = Load<Texture2D>(A + "Art/Icon/icon.png");
             foreach (var t in new[] { UnityEditor.Build.NamedBuildTarget.Android, UnityEditor.Build.NamedBuildTarget.iOS }) { PlayerSettings.SetApplicationIdentifier(t, "com.alhasan.emberfin"); PlayerSettings.SetScriptingBackend(t, ScriptingImplementation.IL2CPP); PlayerSettings.SetManagedStrippingLevel(t, ManagedStrippingLevel.Medium); }
             PlayerSettings.SetIcons(UnityEditor.Build.NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any);

@@ -1,0 +1,43 @@
+# The opening of the game, 3.6 s at 60 fps: an ember passes behind the dark letters, comes round, and leaves the name lit.
+# blender -b --factory-startup -P splash.py -- SAMPLES SCALE% [first last step]  ->  Build/splash/0000.jpg ...
+import sys,os
+A_=sys.argv[sys.argv.index('--')+1:]; H_=os.path.dirname(os.path.abspath(__file__)); sys.argv=['x','--','G','w',A_[0],A_[1]]+A_[2:]; src=open(os.path.join(H_,'social.py'),encoding='utf-8').read(); exec(src[:src.index('# ---------- A:')])
+OUT=os.path.join(HERE,'..','..','Build','splash'); os.makedirs(OUT,exist_ok=True); N_=216
+fg=dark(.012); c=cam((0,-11,0),(R_(90),0,0),lens=40); c.data.dof.use_dof=False
+# water: near black, a breath of blue from above once the name is lit
+m=bpy.data.materials.new('sea'); m.use_nodes=True; N=m.node_tree.nodes; L=m.node_tree.links; N.remove(N['Principled BSDF']); tc=N.new('ShaderNodeTexCoord'); mp=N.new('ShaderNodeMapping'); mp.inputs[1].default_value=(-.5,-1.02,0); L.new(tc.outputs['UV'],mp.inputs[0]); sc_=N.new('ShaderNodeVectorMath'); sc_.operation='MULTIPLY'; sc_.inputs[1].default_value=(1.25,1.0,1); L.new(mp.outputs[0],sc_.inputs[0]); ln=N.new('ShaderNodeVectorMath'); ln.operation='LENGTH'; L.new(sc_.outputs[0],ln.inputs[0]); r=N.new('ShaderNodeValToRGB'); r.color_ramp.interpolation='EASE'; e=r.color_ramp.elements; e[0].position=0; e[0].color=(.010,.105,.19,1); e[1].position=.85; e[1].color=(*DARK,1); L.new(ln.outputs['Value'],r.inputs[0]); mx=N.new('ShaderNodeMix'); mx.data_type='RGBA'; mx.inputs[6].default_value=(*DARK,1); L.new(r.outputs[0],mx.inputs[7]); g=N.new('ShaderNodeEmission'); L.new(mx.outputs[2],g.inputs[0]); L.new(g.outputs[0],N['Material Output'].inputs[0]); q=quad(m,26,15); q.rotation_euler=(R_(90),0,0); q.location=(0,7,0); sea=mx.inputs[0]
+# the name
+fnt=bpy.data.fonts.load(os.path.abspath(HERE+'/../../Docs/design-system/project/fonts/Lumivore-Display.ttf')); cu=bpy.data.curves.new('n','FONT'); cu.body='Emberfin'; cu.font=fnt; cu.align_x='CENTER'; cu.align_y='CENTER'; cu.space_character=1.07; cu.extrude=.10; cu.offset=-.012; cu.bevel_depth=.022; cu.bevel_resolution=4; cu.resolution_u=24; nm=bpy.data.objects.new('n',cu); col.objects.link(nm); C.view_layer.update(); k=6.7/nm.dimensions.x; nm.scale=(k,)*3; nm.rotation_euler=(R_(90),0,0)
+m=bpy.data.materials.new('name'); m.use_nodes=True; N=m.node_tree.nodes; L=m.node_tree.links; b=N['Principled BSDF']; b.inputs['Base Color'].default_value=(1,.86,.58,1); b.inputs['Roughness'].default_value=.27; b.inputs['Coat Weight'].default_value=.7; b.inputs['Coat Roughness'].default_value=.12; b.inputs['Emission Color'].default_value=(1,.84,.52,1)
+ge=N.new('ShaderNodeNewGeometry'); sx=N.new('ShaderNodeSeparateXYZ'); L.new(ge.outputs['Position'],sx.inputs[0]); mr=N.new('ShaderNodeMapRange'); mr.interpolation_type='SMOOTHSTEP'; L.new(sx.outputs[0],mr.inputs[0]); mr.inputs[3].default_value=0; mr.inputs[4].default_value=1; sn=N.new('ShaderNodeSeparateXYZ'); L.new(ge.outputs['Normal'],sn.inputs[0]); fr_=N.new('ShaderNodeMath'); fr_.operation='MULTIPLY_ADD'; fr_.inputs[1].default_value=-.80; fr_.inputs[2].default_value=.10; L.new(sn.outputs[1],fr_.inputs[0]); mu=N.new('ShaderNodeMath'); mu.operation='MULTIPLY'; L.new(mr.outputs[0],mu.inputs[0]); L.new(fr_.outputs[0],mu.inputs[1]); mv=N.new('ShaderNodeMath'); mv.operation='MULTIPLY'; mv.inputs[1].default_value=.20; L.new(mu.outputs[0],mv.inputs[0]); L.new(mv.outputs[0],b.inputs['Emission Strength']); cu.materials.append(m)
+rz=N.new('ShaderNodeValToRGB'); mz=N.new('ShaderNodeMapRange'); mz.inputs[1].default_value=-.62; mz.inputs[2].default_value=.62; L.new(sx.outputs[2],mz.inputs[0]); L.new(mz.outputs[0],rz.inputs[0]); e=rz.color_ramp.elements; e[0].position=.0; e[0].color=(1,.30,.045,1); e[1].position=.62; e[1].color=(1,.87,.60,1); x=e.new(.30); x.color=(1,.60,.20,1); L.new(rz.outputs[0],b.inputs['Base Color']); L.new(rz.outputs[0],b.inputs['Emission Color'])
+gm,ge2=emis('mist',(1,.17,.008),.22,3.0); mist=quad(gm,15,10); mist.rotation_euler=(R_(90),0,0); cm_,ce2=emis('mist2',(.05,.55,.85),.10,1.6); cold=quad(cm_,15,8); cold.rotation_euler=(R_(90),0,0); cold.location=(0,4,0)
+# light: moving water over the letters, and the ember
+ca=light('SPOT',(1.2,-6.5,7.5),(0,0,0),0,(.62,.92,1)); ca.rotation_euler=(Ve((0,0,0))-ca.location).to_track_quat('-Z','Y').to_euler(); ca.data.spot_size=R_(62); ca.data.spot_blend=.8; ca.data.shadow_soft_size=.05; ca.data.use_nodes=True; N=ca.data.node_tree.nodes; L=ca.data.node_tree.links; tc=N.new('ShaderNodeTexCoord'); vo=N.new('ShaderNodeTexVoronoi'); vo.voronoi_dimensions='4D'; vo.feature='SMOOTH_F1'; vo.inputs['Scale'].default_value=13; no=N.new('ShaderNodeTexNoise'); no.inputs['Scale'].default_value=5; ad=N.new('ShaderNodeMixRGB'); ad.inputs[0].default_value=.12; L.new(tc.outputs['Normal'],no.inputs[0]); L.new(tc.outputs['Normal'],ad.inputs[1]); L.new(no.outputs[1],ad.inputs[2]); L.new(ad.outputs[0],vo.inputs['Vector']); pw=N.new('ShaderNodeMath'); pw.operation='POWER'; pw.inputs[1].default_value=3.4; L.new(vo.outputs['Distance'],pw.inputs[0]); ml=N.new('ShaderNodeMath'); ml.operation='MULTIPLY'; ml.inputs[1].default_value=13; L.new(pw.outputs[0],ml.inputs[0]); L.new(ml.outputs[0],N['Emission'].inputs[1])
+r1=aim((-5,3.2,2.5),(0,0,0),0,(.05,.62,1),2); r2=aim((5,3.2,2),(0,0,0),0,(.42,.20,1),2); fk=aim((-3.2,-6.5,3.6),(0,-2,0),0,(1,.95,.88),2.5)
+he=Fish('ember',2.0,None,1.6); lp=Lamp(c=(1,.40,.09),r=.055,e=230); lp.b.data.materials[0].node_tree.nodes['Emission' if 'Emission' in lp.b.data.materials[0].node_tree.nodes else -1].inputs[0].default_value=(1,.72,.36,1)
+mo=motes(320,((-7,7),(-5,6),(-4,4)),4,.008,.14,(.35,.8,1)); P=[(-.45,(-10,1.9,-.7)),(0,(-7.6,1.9,-.45)),(.5,(-3.9,1.8,.05)),(1.0,(.2,1.7,.12)),(1.4,(3.4,1.3,.05)),(1.7,(4.45,-.3,-.05)),(2.0,(3.2,-2.2,-.18)),(2.45,(-1.0,-2.9,-.10)),(2.85,(-6.4,-2.4,.45)),(3.3,(-12,-1.5,1.2)),(4,(-20,0,2))]
+def path(t):
+    i=max(j for j in range(1,len(P)-2) if P[j][0]<=max(t,0)); t0,t1=P[i][0],P[i+1][0]; u=(t-t0)/(t1-t0); p=[Ve(P[j][1]) for j in(i-1,i,i+1,i+2)]; ts=[P[j][0] for j in(i-1,i,i+1,i+2)]; m1=(p[2]-p[0])/(ts[2]-ts[0])*(t1-t0); m2=(p[3]-p[1])/(ts[3]-ts[1])*(t1-t0); return p[1]*(2*u**3-3*u*u+1)+m1*(u**3-2*u*u+u)+p[2]*(3*u*u-2*u**3)+m2*(u**3-u*u)
+def pose(t):
+    p=path(t); d=path(t+.02)-path(t-.02 if t>.02 else t); yaw=math.degrees(math.atan2(d.y,d.x)); return p,yaw,math.degrees(math.atan2(d.z,math.hypot(d.x,d.y)))
+# sparks shed along the way
+ico,fc=ball(); rg=np.random.default_rng(6); NS=230; sb=np.sort(rg.uniform(0,2.75,NS)); sv=rg.normal(0,1,(NS,3))*.30+np.array([0,0,.28]); sl=rg.uniform(.5,1.5,NS); ss=.017*rg.lognormal(0,.45,NS); sp=np.array([tuple(path(t-.06)) for t in sb])+rg.normal(0,.10,(NS,3)); me=bpy.data.meshes.new('sparks'); me.from_pydata(np.zeros((NS*len(ico),3)).tolist(),[],[tuple(i+k*len(ico) for i in q) for k in range(NS) for q in fc]); me.materials.append(emis('spark',(1,.42,.10),3.2)[0]); so=bpy.data.objects.new('sparks',me); col.objects.link(so); so.visible_shadow=False; so.visible_diffuse=False
+lit_=lambda t:sm(1.9,2.9,t)
+def frame(t):
+    p,yaw,pit=pose(t); nose=p+Ve((math.cos(R_(yaw)),math.sin(R_(yaw)),math.sin(R_(pit))))*1.22; front=sm(1.75,2.1,t); bank=-26*math.exp(-((t-1.7)/.26)**2)
+    he.pose(p,(bank,-pit,yaw-(8*front)),.12+.5*math.exp(-((t-2.25)/.16)**2),t*17,.15); he.o.hide_render=t>3.1
+    lp.at(nose,(1+.10*math.sin(t*31)*math.sin(t*17))*(1-sm(2.45,2.8,t))*sm(0,.25,t)*(1-.88*sm(1.45,1.8,t))+1e-4,c); 
+    for x in(lp.b,lp.h,lp.h2): x.hide_render=t>2.8
+    mist.location=(nose.x-.3,3.2,.1); back=sm(0,.35,t)*(1-sm(1.35,1.75,t)); ge2.default_value=.17*back; ce2.default_value=.03+.02*sm(0,1,t)*(1-lit_(t))
+    wipe=p.x+1.0; mr.inputs[1].default_value=wipe-.1; mr.inputs[2].default_value=wipe+1.5
+    if t<1.75: mr.inputs[1].default_value=50; mr.inputs[2].default_value=51
+    lit=sm(1.9,2.9,t); sea.default_value=sm(1.6,3.2,t); ca.data.energy=5200*lit; vo.inputs['W'].default_value=t*.55; r1.data.energy=150*sm(.3,1.0,t)+620*lit; r2.data.energy=110*sm(.8,1.5,t)+520*lit; fk.data.energy=330*front*(1-sm(2.6,3.0,t))+40*lit
+    a=t-sb; u=np.clip(a/sl,0,1); z=np.where((a>0)&(a<sl),np.clip(a*14,0,1)*(1-u)**1.2,0)*ss; pos=sp+sv*np.clip(a,0,9)[:,None]*(1-.35*u)[:,None]; me.vertices.foreach_set('co',(pos[:,None]+ico[None]*z[:,None,None]).astype(np.float32).ravel()); me.update()
+    mo.location=(-t*.12,0,t*.06); c.location=(mix(-.25,.0,sm(0,3,t)),-11.5+.62*sm(0,3.6,t),0); c.data.lens=40
+a,b_,st=(RNG+[0,N_,1][len(RNG):]) if RNG else (0,N_,1)
+for f in range(a,min(b_,N_),st):
+    pth=os.path.join(OUT,f'{f:04d}.jpg')
+    if os.path.exists(pth) and PCT==100: continue
+    frame(f/60); s.render.filepath=pth; bpy.ops.render.render(write_still=True)
+print('SHOT DONE splash')
