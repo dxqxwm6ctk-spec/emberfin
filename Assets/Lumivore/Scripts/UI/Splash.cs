@@ -12,13 +12,13 @@ namespace Lumivore
     {
         public static readonly Color Dark = new(.008f, .016f, .055f); static readonly Color Water = new(.004f, .20f, .29f); const float Sink = .32f, Dissolve = .5f; // the name sinks into plain water first, so it never overlaps the menu's own title
         public static Splash Showing { get; private set; }
-        VideoPlayer film; RenderTexture frame; RawImage picture; Image cover; CanvasGroup group; bool skip, broken; System.Action done;
+        VideoPlayer film; RenderTexture frame; RawImage picture; Image cover; CanvasGroup group; bool skip, broken; double clock; System.Action done;
 
         public static void Play(VideoClip clip, Transform canvas, System.Action done)
         {
             var r = Ui.Fill(canvas, "Splash"); var cover = r.Paint(Dark, 0, null, true); var s = r.gameObject.AddComponent<Splash>(); s.cover = cover; Showing = s; s.done = done; s.group = r.gameObject.AddComponent<CanvasGroup>();
             s.frame = new RenderTexture((int)clip.width, (int)clip.height, 0) { name = "Splash" }; s.frame.Create(); s.picture = Ui.Fill(r, "Film").gameObject.AddComponent<RawImage>(); s.picture.texture = s.frame; s.picture.raycastTarget = false; s.picture.enabled = false;
-            var v = s.film = r.gameObject.AddComponent<VideoPlayer>(); v.playOnAwake = false; v.waitForFirstFrame = true; v.skipOnDrop = true; v.audioOutputMode = VideoAudioOutputMode.None; v.renderMode = VideoRenderMode.RenderTexture; v.targetTexture = s.frame; v.timeUpdateMode = VideoTimeUpdateMode.UnscaledGameTime; v.clip = clip; v.errorReceived += (_, e) => { Debug.LogWarning("[Splash] " + e); s.broken = true; }; v.Prepare(); s.StartCoroutine(s.Run());
+            var v = s.film = r.gameObject.AddComponent<VideoPlayer>(); v.playOnAwake = false; v.waitForFirstFrame = true; v.skipOnDrop = true; v.timeReference = VideoTimeReference.ExternalTime; v.audioOutputMode = VideoAudioOutputMode.None; v.renderMode = VideoRenderMode.RenderTexture; v.targetTexture = s.frame; v.timeUpdateMode = VideoTimeUpdateMode.UnscaledGameTime; v.clip = clip; v.errorReceived += (_, e) => { Debug.LogWarning("[Splash] " + e); s.broken = true; }; v.Prepare(); s.StartCoroutine(s.Run());
         }
         public void OnPointerDown(PointerEventData e) => skip = true;
         bool Pressed => skip || Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame || Gamepad.current != null && (Gamepad.current.buttonSouth.wasPressedThisFrame || Gamepad.current.startButton.wasPressedThisFrame);
@@ -38,7 +38,8 @@ namespace Lumivore
         }
         void Update()
         {
-            AudioDirector.Duck(0); if (!picture) return; var size = ((RectTransform)transform).rect.size; float wide = (float)frame.width / frame.height, here = size.x / Mathf.Max(1, size.y); // fill the screen, crop the rest
+            AudioDirector.Duck(0); if (film && film.isPlaying) film.externalReferenceTime = clock += Mathf.Min(Time.unscaledDeltaTime, .034f); // the film's clock stands still through a hitch, so no picture is ever skipped to catch up
+            if (!picture) return; var size = ((RectTransform)transform).rect.size; float wide = (float)frame.width / frame.height, here = size.x / Mathf.Max(1, size.y); // fill the screen, crop the rest
             picture.uvRect = here > wide ? new Rect(0, (1 - wide / here) / 2, 1, wide / here) : new Rect((1 - here / wide) / 2 + .024f * Mathf.Clamp01(1 - (float)film.time / 2.4f), 0, here / wide, 1); // the camera starts a little left, which a narrow screen would show as an off-centre name
         }
         void OnDestroy() { if (Showing == this) Showing = null; if (film) film.Stop(); if (frame) { frame.Release(); Destroy(frame); } }
