@@ -19,7 +19,7 @@ MonoBehaviour:
   objective: 0
   targetSpecies: {fileID: 0}
   target: 3
-  growth: 65000000f0000000ae01000091020000
+  growth: 420000008e000000e600000049010000
   parSeconds: 60
   bonusStage: 0
   endless: 0

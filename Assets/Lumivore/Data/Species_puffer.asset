@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Species_puffer
   m_EditorClassIdentifier: Lumivore::Lumivore.SpeciesDef
   id: puffer
-  displayName: Bristle
+  displayName: Pufferfish
   lore: Soft until it decides not to be.
   portrait: {fileID: 21300000, guid: b8cdcf5d16699584c9222a46fcf59497, type: 3}
   mesh: {fileID: 4300000, guid: 39285a6514fa0e2469b7c778c56456a8, type: 2}

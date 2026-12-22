@@ -8,7 +8,7 @@ namespace Lumivore
     [Serializable] public sealed class SaveData
     {
         public int version = 1, pearls, hero, skin, bestEndless, streak, missionSeed;
-        public string lastDaily = "";
+        public string lastDaily = "", lang = "";
         public int[] stars = Array.Empty<int>();
         public List<int> heroes = new() { 0 }, skins = new() { 0 };
         public int[] upgrades = new int[4];

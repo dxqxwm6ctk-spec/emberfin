@@ -21,6 +21,9 @@ namespace Lumivore
         public static int ChainMultiplier(int chain) => chain >= 24 ? 5 : chain >= 14 ? 4 : chain >= 7 ? 3 : chain >= 3 ? 2 : 1;
         public static float BloomGain(int points, int chain, float hunger) => (.018f + points * .0011f) * (1 + Math.Min(chain, 24) * .05f) * hunger;
 
+        /// <summary>Growth is worth more the longer a stage drags on, so no stage can go on forever: normal for 20 seconds, then up to three times.</summary>
+        public static float GrowthHelp(float secondsInStage) => 1 + Math.Clamp((secondsInStage - 20) / 30f, 0, 2);
+
         public static int Stars(bool won, int heartsLost, bool third) => !won ? 0 : 1 + (heartsLost == 0 ? 1 : 0) + (third ? 1 : 0);
         public static int Pearls(int score, int stars, int collected, float scale) => (int)Math.Round((score / 90f + stars * 15 + collected) * scale);
 

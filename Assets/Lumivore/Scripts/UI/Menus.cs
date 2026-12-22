@@ -25,7 +25,7 @@ namespace Lumivore
             Ui.Button(c, "Dive", Ui.Style.Primary, Ui.TL, 0, -370, 400, 124, () => app.Dive(app.NextLevel)); Ui.Button(c, "Map", Ui.Style.Quiet, Ui.TL, 0, -536, 200, 92, () => app.Open(app.Map)); Ui.Button(c, "Fish", Ui.Style.Quiet, Ui.TL, 224, -536, 200, 92, () => app.Open(app.Fish));
             var m = Ui.Button(c, "Missions", Ui.Style.Quiet, Ui.TL, 448, -536, 250, 92, () => app.Open(app.Missions)); var d = Ui.Box(m.transform, "New", Ui.TR, 2, 2, 26, 26); d.Paint(Ui.Ember, 0, Cat.disc); dot = d.gameObject;
         }
-        public override void Refresh() { var l = app.NextLevel; next.text = $"{l.biome.displayName}, dive {l.Number}"; goal.text = l.Describe(); dot.SetActive(Missions.AnyClaimable()); }
+        public override void Refresh() { var l = app.NextLevel; next.Say(Loc.F("{0}, dive {1}", Loc.T(l.biome.displayName), l.Number)); goal.Say(l.Describe()); dot.SetActive(Missions.AnyClaimable()); }
         public override void Tick() => purse.Tick();
     }
 
@@ -36,18 +36,18 @@ namespace Lumivore
         {
             Ui.Round(Root, Cat.back, Ui.TL, 48, -40, 96, () => app.Home_()); purse = new Purse(Root); name = Ui.Text(Root, "", 72, Ui.Glow, Ui.TL, 176, -34, 1000, 84, TextAlignmentOptions.Left, true); tag = Ui.Text(Root, "", 30, Ui.Foam, Ui.TL, 180, -118, 1000, 40);
             var s = Ui.Box(Root, "Stars", Ui.TR, -292, -40, 200, 80); s.Paint(Ui.Trench.A(.80f), 40); Ui.Icon(s, Cat.star, Ui.Ember, Ui.CL, 24, 0, 42); stars = Ui.Text(s, "", 34, Ui.Glow, Ui.CR, -28, 0, 120, 60, TextAlignmentOptions.Right, true);
-            charts = Ui.Box(Root, "Charts", Ui.TR, -520, -40, 436, 80); charts.Paint(Ui.Trench.A(.80f), 40); path = Ui.Box(Root, "Path", Ui.CL, 70, 30, 1160, 560); detail = Panel(Ui.CR, -48, 20, 520, 560); tabs = Ui.Box(Root, "Tabs", Ui.BC, 0, 40, 1824, 204);
+            charts = Ui.Box(Root, "Charts", Ui.TR, -520, -40, 436, 80); charts.Paint(Ui.Trench.A(.80f), 40); path = Ui.Box(Root, "Path", Ui.CL, 70, 30, 1160, 560); detail = Panel(Ui.CR, -48, 54, 520, 680); tabs = Ui.Box(Root, "Tabs", Ui.BC, 0, 40, 1824, 204);
         }
         public override void Refresh() { var l = app.NextLevel; level = l.index; biome = l.Sea; stars.text = Save.TotalStars.ToString(); Draw(true); }
         bool Unlocked(int b) => Save.TotalStars >= Cat.biomes[b].starsToUnlock;
         void Draw(bool scene)
         {
-            var b = Cat.biomes[biome]; if (scene) app.Backdrop(Cat.levels[biome * N]); name.text = b.displayName; tag.text = b.tagline; Ui.Clear(tabs); Ui.Clear(path); Charts(); const int Per = LevelDef.SeasPerChart; int first = biome / Per * Per;
+            var b = Cat.biomes[biome]; if (scene) app.Backdrop(Cat.levels[biome * N]); name.Say(b.displayName); tag.Say(b.tagline); Ui.Clear(tabs); Ui.Clear(path); Charts(); const int Per = LevelDef.SeasPerChart; int first = biome / Per * Per;
             for (int t = 0; t <= Per; t++)
             {
                 int i = first + t, k = i; bool endless = t == Per, on = !endless && i == biome, open = endless ? Save.StarsAt(5) > 0 : Unlocked(i); var r = Ui.Box(tabs, "Tab", Ui.TL, t % 5 * 368, -(t / 5) * 106, 352, 96); r.Paint(on ? Ui.Shelf.A(.96f) : Ui.Trench.A(.80f), 48, null, true);
                 float x = 40; if (!open) { Ui.Icon(r, Cat.locked, Ui.Mist, Ui.CL, 34, 0, 36); x = 86; } Ui.Text(r, endless ? "Endless drift" : Cat.biomes[i].displayName, 28, open ? Ui.Foam : Ui.Mist, Ui.CL, x, 16, 260, 40);
-                string sub = endless ? open ? $"Best {Save.bestEndless:N0}" : "Clear dive 6" : open ? $"{Enumerable.Range(i * N, N).Sum(n => Save.StarsAt(n))} of {N * 3} stars" : $"Needs {Cat.biomes[i].starsToUnlock} stars"; Ui.Text(r, sub, 22, Ui.Mist, Ui.CL, x, -20, 260, 32);
+                string sub = endless ? open ? Loc.F("Best {0:N0}", Save.bestEndless) : "Clear dive 6" : open ? Loc.F("{0} of {1} stars", Enumerable.Range(i * N, N).Sum(n => Save.StarsAt(n)), N * 3) : Loc.F("Needs {0} stars", Cat.biomes[i].starsToUnlock); Ui.Text(r, sub, 22, Ui.Mist, Ui.CL, x, -20, 260, 32);
                 if (open) Ui.Tappable(r, () => { if (endless) { app.Dive(Cat.endless); return; } biome = k; level = biome * N + FirstOpen(biome); Draw(true); });
             }
             // Two rows that snake: left to right, then back.
@@ -71,10 +71,11 @@ namespace Lumivore
         int FirstOpen(int b) { for (int i = 0; i < N; i++) if (Save.StarsAt(b * N + i) == 0) return i; return 0; }
         void Detail()
         {
-            Ui.Clear(detail); var l = Cat.levels[level]; Ui.Text(detail, $"Dive {l.Number}", 30, Ui.Mist, Ui.TL, 44, -40, 400, 40); Ui.Text(detail, l.Describe(), 46, Ui.Glow, Ui.TL, 44, -84, 432, 130, TextAlignmentOptions.TopLeft, true); Row(-196, "Clear the dive", Save.StarsAt(level) > 0); Row(-242, "Take no bites", Save.StarsAt(level) > 1); Row(-288, l.objective == ObjectiveKind.Survive ? $"Grow to stage {l.bonusStage + 1}" : $"Finish within {Ui.Time(l.parSeconds)}", Save.StarsAt(level) > 2); if (l.tide != Tide.Calm) Ui.Text(detail, $"{l.TideName}. {l.TideLine}.", 22, Ui.Ember, Ui.TL, 44, -336, 440, 58);
+            Ui.Clear(detail); var l = Cat.levels[level]; Ui.Text(detail, Loc.F("Dive {0}", l.Number), 28, Ui.Mist, Ui.TL, 44, -30, 400, 40); bool pic = l.targetSpecies && l.targetSpecies.portrait; if (pic) Ui.Icon(detail, l.targetSpecies.portrait, Color.white, Ui.TR, -34, -30, 132); Ui.Text(detail, l.Describe(), 42, Ui.Glow, Ui.TL, 44, -70, pic ? 310 : 432, 104, TextAlignmentOptions.TopLeft, true); var how = Ui.Text(detail, l.How(), 25, Ui.Foam, Ui.TL, 44, -180, 432, 148, TextAlignmentOptions.TopLeft); how.enableAutoSizing = true; how.fontSizeMin = 20; how.fontSizeMax = 25;
+            Row(-338, "Clear the dive", Save.StarsAt(level) > 0); Row(-378, "Take no bites", Save.StarsAt(level) > 1); Row(-418, l.objective == ObjectiveKind.Survive ? Loc.F("Grow to size {0}", l.bonusStage + 1) : Loc.F("Finish within {0}", Ui.Time(l.parSeconds)), Save.StarsAt(level) > 2); if (l.tide != Tide.Calm) Ui.Text(detail, $"{Loc.T(l.TideName)}. {Loc.T(l.TideLine)}.", 22, Ui.Ember, Ui.TL, 44, -464, 440, 58);
             var b = Ui.Button(detail, "Dive", Ui.Style.Primary, Ui.BC, 0, 36, 432, 104, () => app.Dive(l)); Ui.SetEnabled(b, app.IsOpen(level));
         }
-        void Row(float y, string s, bool on) { Ui.Icon(detail, Cat.star, on ? Ui.Ember : Ui.Mist.A(.35f), Ui.TL, 44, y, 36); Ui.Text(detail, s, 28, Ui.Foam, Ui.TL, 96, y, 400, 38); }
+        void Row(float y, string s, bool on) { Ui.Icon(detail, Cat.star, on ? Ui.Ember : Ui.Mist.A(.35f), Ui.TL, 44, y, 32); Ui.Text(detail, s, 26, Ui.Foam, Ui.TL, 92, y + 2, 400, 36); }
         public override void Tick() => purse.Tick();
     }
 
@@ -96,16 +97,16 @@ namespace Lumivore
             }
             Ui.Text(body, "Colours", 28, Ui.Mist, Ui.TL, 4, -440, 300, 40);
             for (int i = 0; i < Cat.skins.Length; i++) { int k = i; var s = Cat.skins[i]; bool own = Save.skins.Contains(i); var r = Ui.Box(body, "Skin", Ui.TL, i * 118, -486, 100, 100); if (i == skin) { var g = Ui.Box(r, "Ring", Ui.CC, 0, 0, 124, 124); g.Paint(Ui.Glow, 0, Cat.ring); } r.Paint(PlayerFish.GlowOf(h.species, s), 0, Cat.disc, true); if (!own) Ui.Icon(r, Cat.locked, Ui.Abyss, Ui.CC, 0, 0, 38); Ui.Tappable(r, () => { skin = k; Game.ShowHero(Cat.heroes[hero], s); Draw(); }); }
-            bool skinOwned = Save.skins.Contains(skin); int cost = !owned ? h.price : !skinOwned ? Cat.skins[skin].price : 0; bool worn = hero == Save.hero && skin == Save.skin; string label = cost > 0 ? $"{(owned ? Cat.skins[skin].name : "Unlock " + h.displayName)}, {cost:N0}" : worn ? "Swimming now" : "Swim as " + h.displayName;
+            bool skinOwned = Save.skins.Contains(skin); int cost = !owned ? h.price : !skinOwned ? Cat.skins[skin].price : 0; bool worn = hero == Save.hero && skin == Save.skin; string label = cost > 0 ? owned ? Loc.F("{0}, {1:N0}", Loc.T(Cat.skins[skin].name), cost) : Loc.F("Unlock {0}, {1:N0}", Loc.T(h.displayName), cost) : worn ? "Swimming now" : Loc.F("Swim as {0}", Loc.T(h.displayName));
             var b = Ui.Button(body, label, Ui.Style.Primary, Ui.TL, 0, -640, 560, 116, () => { if (cost > 0) { Save.pearls -= cost; if (!owned) Save.heroes.Add(hero); else Save.skins.Add(skin); AudioDirector.Play("evolve", .7f); } if (Save.heroes.Contains(hero)) Save.hero = hero; if (Save.skins.Contains(skin)) Save.skin = skin; SaveService.Write(); Draw(); }, cost > 0 ? Cat.pearl : null); Ui.SetEnabled(b, !worn && Save.pearls >= cost);
-            if (Save.pearls < cost) Ui.Text(body, $"{cost - Save.pearls:N0} more pearls needed", 26, Ui.Foam, Ui.TL, 24, -768, 600, 36);
+            if (Save.pearls < cost) Ui.Text(body, Loc.F("{0:N0} more pearls needed", cost - Save.pearls), 26, Ui.Foam, Ui.TL, 24, -768, 600, 36);
         }
         void DrawGrowth()
         {
             Ui.Text(body, "Growth", 104, Ui.Glow, Ui.TL, 0, 0, 800, 120, TextAlignmentOptions.Left, true); Ui.Text(body, "Permanent, for every fish.", 30, Ui.Foam, Ui.TL, 4, -124, 800, 44);
             for (int i = 0; i < 4; i++)
             {
-                int k = i, n = Save.upgrades[i]; var r = Ui.Box(body, "Row", Ui.TL, 0, -200 - i * 148, 880, 132); r.Paint(Ui.Trench.A(.86f), 34); Ui.Text(r, Upgrades[i].n, 38, Ui.Glow, Ui.TL, 36, -20, 300, 46, TextAlignmentOptions.Left, true); Ui.Text(r, Upgrades[i].d + " per level", 26, Ui.Mist, Ui.TL, 36, -72, 480, 36); for (int j = 0; j < Rules.MaxUpgrade; j++) Ui.Box(r, "Pip", Ui.CL, 470 + j * 34, 22, 24, 24).Paint(j < n ? Ui.Lume : Ui.Abyss.A(.6f), 0, Cat.disc);
+                int k = i, n = Save.upgrades[i]; var r = Ui.Box(body, "Row", Ui.TL, 0, -200 - i * 148, 880, 132); r.Paint(Ui.Trench.A(.86f), 34); Ui.Text(r, Upgrades[i].n, 38, Ui.Glow, Ui.TL, 36, -20, 300, 46, TextAlignmentOptions.Left, true); Ui.Text(r, Loc.F("{0} per level", Loc.T(Upgrades[i].d)), 26, Ui.Mist, Ui.TL, 36, -72, 480, 36); for (int j = 0; j < Rules.MaxUpgrade; j++) Ui.Box(r, "Pip", Ui.CL, 470 + j * 34, 22, 24, 24).Paint(j < n ? Ui.Lume : Ui.Abyss.A(.6f), 0, Cat.disc);
                 if (n >= Rules.MaxUpgrade) { Ui.Text(r, "Full", 32, Ui.Lume, Ui.CR, -50, 0, 180, 50, TextAlignmentOptions.Right); continue; } int cost = Rules.UpgradeCost(n); var b = Ui.Button(r, cost.ToString("N0"), Ui.Style.Quiet, Ui.CR, -24, 0, 200, 88, () => { Save.pearls -= cost; Save.upgrades[k]++; SaveService.Write(); AudioDirector.Play("evolve", .6f); Draw(); }, Cat.pearl); Ui.SetEnabled(b, Save.pearls >= cost);
             }
         }
@@ -141,7 +142,7 @@ namespace Lumivore
         }
         void Row(Transform p, MissionDef m, int n, float y)
         {
-            bool got = Save.claimed.Contains(m.id), done = n >= m.target; var r = Ui.Box(p, m.id, Ui.TL, 0, y, 890, 142); r.Paint(Ui.Trench.A(got ? .6f : .88f), 36); Ui.Text(r, m.text, 32, got ? Ui.Mist : Ui.Foam, Ui.TL, 40, -26, 560, 42); var me = new Ui.Meter(r, Ui.BL, 40, 36, 430, 16, done ? Ui.Lume : Ui.Tide); me.Set(n / (float)m.target, true); Ui.Text(r, $"{n:N0} of {m.target:N0}", 24, Ui.Mist, Ui.BL, 490, 26, 200, 34);
+            bool got = Save.claimed.Contains(m.id), done = n >= m.target; var r = Ui.Box(p, m.id, Ui.TL, 0, y, 890, 142); r.Paint(Ui.Trench.A(got ? .6f : .88f), 36); Ui.Text(r, m.text, 32, got ? Ui.Mist : Ui.Foam, Ui.TL, 40, -26, 560, 42); var me = new Ui.Meter(r, Ui.BL, 40, 36, 430, 16, done ? Ui.Lume : Ui.Tide); me.Set(n / (float)m.target, true); Ui.Text(r, Loc.F("{0:N0} of {1:N0}", n, m.target), 24, Ui.Mist, Ui.BL, 490, 26, 200, 34);
             if (got) { Ui.Text(r, "Done", 28, Ui.Lume, Ui.CR, -48, 0, 160, 50, TextAlignmentOptions.Right); return; } var b = Ui.Button(r, m.reward.ToString(), Ui.Style.Quiet, Ui.CR, -28, 0, 180, 88, () => { Save.claimed.Add(m.id); Save.pearls += m.reward; SaveService.Write(); AudioDirector.Play("pearl"); Refresh(); }, Cat.pearl); Ui.SetEnabled(b, done);
         }
         public override void Tick() => purse.Tick();
@@ -150,16 +151,22 @@ namespace Lumivore
     public sealed class SettingsScreen : Screen_
     {
         readonly RectTransform panel; public Action Back;
-        public SettingsScreen(App a, Transform p) : base(a, p, "Settings") { Scrim(); panel = Panel(Ui.CC, 0, 0, 920, 720); }
+        public SettingsScreen(App a, Transform p) : base(a, p, "Settings") { Scrim(); panel = Panel(Ui.CC, 0, 0, 920, 840, .98f); }
         public override void Refresh()
         {
-            Ui.Clear(panel); Ui.Text(panel, "Settings", 64, Ui.Glow, Ui.TL, 60, -48, 600, 76, TextAlignmentOptions.Left, true); Slide(-168, "Music", Save.music, v => Save.music = v); Slide(-268, "Sound", Save.sfx, v => Save.sfx = v); Toggle(-368, "Vibration", Save.haptics, v => Save.haptics = v); Toggle(-468, "Less camera motion", Save.reducedMotion, v => Save.reducedMotion = v);
+            Ui.Clear(panel); Ui.Text(panel, "Settings", 64, Ui.Glow, Ui.TL, 60, -48, 600, 76, TextAlignmentOptions.Left, true); Slide(-168, "Music", Save.music, v => Save.music = v); Slide(-268, "Sound", Save.sfx, v => Save.sfx = v); Toggle(-368, "Vibration", Save.haptics, v => Save.haptics = v); Toggle(-468, "Less camera motion", Save.reducedMotion, v => Save.reducedMotion = v); Languages(-576);
             Ui.Button(panel, "Privacy policy", Ui.Style.Quiet, Ui.BC, -205, 52, 380, 92, () => Application.OpenURL("https://dxqxwm6ctk-spec.github.io/emberfin/privacy.html")); Ui.Button(panel, "Done", Ui.Style.Primary, Ui.BC, 205, 44, 380, 108, () => { SaveService.Write(); Hide(); Back?.Invoke(); });
+        }
+        /// <summary>Each language is written in itself, so it can be found from the other one.</summary>
+        void Languages(float y)
+        {
+            Ui.Text(panel, "Language", 34, Ui.Foam, Ui.TL, 60, y, 300, 72, TextAlignmentOptions.Left); var r = Ui.Box(panel, "Languages", Ui.TR, -60, y, 480, 76); r.Paint(Ui.Abyss.A(.7f), 38);
+            for (int i = 0; i < 2; i++) { bool ar = i == 1, on = ar == Loc.Arabic; var b = Ui.Box(r, "Choice", Ui.CL, 6 + i * 236, 0, 232, 64); b.Paint(on ? Ui.Tide : new Color(0, 0, 0, 0), 32, null, true); Ui.Text(b, "", 30, on ? Ui.Glow : Ui.Mist, Ui.CC, 0, 0, 220, 50, TextAlignmentOptions.Center).Say(ar ? "العربية" : "English", true); if (!on) Ui.Tappable(b, () => app.Speak(ar ? "ar" : "en")); }
         }
         void Slide(float y, string s, float v, Action<float> set)
         {
             Ui.Text(panel, s, 34, Ui.Foam, Ui.TL, 60, y, 300, 60); var r = Ui.Box(panel, "Slider", Ui.TR, -60, y, 480, 60); r.Paint(new Color(0, 0, 0, 0), 0, null, true); var track = Ui.Box(r, "Track", Ui.CC, 0, 0, 480, 18); track.Paint(Ui.Abyss.A(.7f), 9); var fa = Ui.Fill(track, "Area"); var f = Ui.Fill(fa, "Fill"); f.Paint(Ui.Lume, 9); var ha = Ui.Fill(r, "Handles"); ha.offsetMin = new Vector2(24, 0); ha.offsetMax = new Vector2(-24, 0); var h = Ui.Box(ha, "Handle", Ui.CC, 0, 0, 56, 0); h.Paint(Ui.Glow, 0, Cat.disc, true);
-            var sl = r.gameObject.AddComponent<Slider>(); sl.fillRect = f; sl.handleRect = h; sl.targetGraphic = h.GetComponent<Image>(); sl.transition = Selectable.Transition.None; sl.value = v; sl.onValueChanged.AddListener(x => set(x));
+            var sl = r.gameObject.AddComponent<Slider>(); sl.fillRect = f; sl.handleRect = h; sl.targetGraphic = h.GetComponent<Image>(); sl.transition = Selectable.Transition.None; if (Ui.Mirror) sl.direction = Slider.Direction.RightToLeft; sl.value = v; sl.onValueChanged.AddListener(x => set(x));
         }
         void Toggle(float y, string s, bool v, Action<bool> set) { Ui.Text(panel, s, 34, Ui.Foam, Ui.TL, 60, y, 500, 60); var r = Ui.Box(panel, "Toggle", Ui.TR, -60, y, 124, 64); r.Paint(v ? Ui.Tide : Ui.Abyss.A(.7f), 32, null, true); Ui.Box(r, "Knob", v ? Ui.CR : Ui.CL, v ? -6 : 6, 0, 52, 52).Paint(v ? Ui.Glow : Ui.Mist, 0, Cat.disc); Ui.Text(panel, v ? "On" : "Off", 26, Ui.Mist, Ui.TR, -200, y, 90, 60, TextAlignmentOptions.Right); Ui.Tappable(r, () => { set(!v); Refresh(); }); }
     }

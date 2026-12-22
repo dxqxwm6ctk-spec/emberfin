@@ -19,7 +19,7 @@ namespace Lumivore
             float h = Mathf.Tan(Cam.fieldOfView * .5f * Mathf.Deg2Rad) * d, w = h * Cam.aspect; float lo = World.Bottom - 2.6f + h, hi = World.Top + 1.2f - h; float y = lo > hi ? (lo + hi) * .5f : Mathf.Clamp(p.y, lo, hi), mx = World.HalfWidth - w + 3; return new Vector3(mx < 0 ? 0 : Mathf.Clamp(p.x, -mx, mx), y, -d);
         }
         /// <summary>Menu framing: tablets stand further back so the fish keeps its place beside the buttons.</summary>
-        float MenuDist => 3.5f * Mathf.Max(1, 1.7f / Aspect); float Aspect => (float)Screen.width / Mathf.Max(1, Screen.height); public Vector2 MenuOffset => new(-1.45f * MenuDist / 3.5f * Aspect / 2.17f, .05f);
+        float MenuDist => 3.5f * Mathf.Max(1, 1.7f / Aspect); float Aspect => (float)Screen.width / Mathf.Max(1, Screen.height); public Vector2 MenuOffset => new((Loc.Arabic ? 1.45f : -1.45f) * MenuDist / 3.5f * Aspect / 2.17f, .05f);
         public void Tick(Vector2 target, Vector2 vel, float size, float bloom01, bool frame, float dt, float udt)
         {
             dist = Mathf.Lerp(dist, frame ? MenuDist : Dist(size) * (1 + bloom01 * .10f), 1 - Mathf.Exp(-udt * 1.6f)); lead = Vector2.Lerp(lead, vel * .30f, 1 - Mathf.Exp(-dt * 2.2f)); var want = Clamp(target + lead, dist); pos = Vector3.Lerp(pos, want, 1 - Mathf.Exp(-udt * 5.5f)); shake = Mathf.MoveTowards(shake, 0, udt * 1.9f); punch = Mathf.MoveTowards(punch, 0, udt * 2.6f); aberr = Mathf.MoveTowards(aberr, 0, udt * 1.6f); danger = Mathf.MoveTowards(danger, Danger, udt * 2);

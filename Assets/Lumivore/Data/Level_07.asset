@@ -19,14 +19,14 @@ MonoBehaviour:
   objective: 1
   targetSpecies: {fileID: 11400000, guid: 112405dc3663ce748aaadf68096f6da4, type: 2}
   target: 30
-  growth: 53000000c40000005f01000019020000
+  growth: 3d00000084000000d500000030010000
   parSeconds: 45
   bonusStage: 0
   endless: 0
   spawns:
   - species: {fileID: 11400000, guid: 112405dc3663ce748aaadf68096f6da4, type: 2}
     fromStage: 0
-    toStage: 2
+    toStage: 4
     count: 30
     group: 6
     sizeScale: 1

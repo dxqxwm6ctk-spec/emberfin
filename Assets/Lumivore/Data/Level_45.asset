@@ -19,8 +19,8 @@ MonoBehaviour:
   objective: 0
   targetSpecies: {fileID: 0}
   target: 4
-  growth: 63000000ec000000a601000086020000
-  parSeconds: 125
+  growth: 410000008d000000e400000046010000
+  parSeconds: 100
   bonusStage: 0
   endless: 0
   spawns:

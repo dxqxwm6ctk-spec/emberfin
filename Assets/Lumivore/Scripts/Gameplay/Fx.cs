@@ -31,7 +31,7 @@ namespace Lumivore
         public void Ring(Vector2 at, float size, Color c, float life = .5f) { var g = new GameObject("Ring"); g.transform.SetParent(root); g.transform.position = new Vector3(at.x, at.y, -.4f); g.AddComponent<MeshFilter>().sharedMesh = quad; var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = new Material(ringMat); r.sortingOrder = 9; c.a = 1; r.sharedMaterial.SetColor("_Tint", c); rings.Add((g.transform, r, 0, life, size, c)); }
         public void Text(Vector2 at, string s, Color c, float size)
         {
-            if (texts.Count > 14) return; var t = free.Count > 0 ? free.Dequeue() : new GameObject("Pop").AddComponent<TextMeshPro>(); t.gameObject.SetActive(true); t.transform.SetParent(root); t.font = cat.display; t.alignment = TextAlignmentOptions.Center; t.text = s; t.color = c; t.fontSize = size; t.transform.position = new Vector3(at.x, at.y, -1); t.GetComponent<MeshRenderer>().sortingOrder = 20; texts.Add((t, 0));
+            if (texts.Count > 14) return; var t = free.Count > 0 ? free.Dequeue() : new GameObject("Pop").AddComponent<TextMeshPro>(); t.gameObject.SetActive(true); t.transform.SetParent(root); t.font = cat.display; t.alignment = TextAlignmentOptions.Center; t.Say(s); t.color = c; t.fontSize = size; t.transform.position = new Vector3(at.x, at.y, -1); t.GetComponent<MeshRenderer>().sortingOrder = 20; texts.Add((t, 0));
         }
         /// <summary>Motes home in on the player, so every meal visibly becomes their light.</summary>
         public void Tick(float dt, Vector2 player)

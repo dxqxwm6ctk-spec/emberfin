@@ -19,6 +19,11 @@ namespace Lumivore.Tests
         }
         [Test] public void DraftSurvivesAnEmptyPool() => Assert.AreEqual(0, Rules.Draft(new List<MutationDef>(), new Dictionary<MutationId, int>(), new System.Random(1)).Count);
         [Test] public void SaveRoundTrips() { var s = new SaveData(); s.SetStars(5, 2); s.SetStars(5, 1); s.AddStat("eat", 3); s.MaxStat("chain", 9); s.MaxStat("chain", 4); var r = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(s)); Assert.AreEqual(2, r.StarsAt(5)); Assert.AreEqual(2, r.TotalStars); Assert.AreEqual(3, r.Stat("eat")); Assert.AreEqual(9, r.Stat("chain")); Assert.AreEqual(0, r.StarsAt(23)); }
+        [Test] public void ALongStageGetsEasierButNeverRunsAway() { Assert.AreEqual(1, Rules.GrowthHelp(0)); Assert.AreEqual(1, Rules.GrowthHelp(20)); Assert.AreEqual(2, Rules.GrowthHelp(50), 1e-4f); Assert.AreEqual(3, Rules.GrowthHelp(500)); }
+        [Test] public void ArabicLettersJoin()
+        {
+            Assert.AreEqual("\uFE91\uFEA4\uFEAE", Loc.Shape("بحر")); Assert.AreEqual("\uFEB3\uFEFC\uFEE1", Loc.Shape("سلام")); Assert.AreEqual("\uFE8D\uFEDF\uFE98\uFEEC\uFEE2 21", Loc.Shape("التهم 12")); Assert.AreEqual("000,21 \uFEE3\uFEE6", Loc.Shape("12,000 من"));
+        }
         [Test] public void DailyRewardCyclesWeekly() { Assert.AreEqual(Rules.DailyReward(0), Rules.DailyReward(7)); Assert.Greater(Rules.DailyReward(6), Rules.DailyReward(0)); }
     }
 
@@ -31,8 +36,19 @@ namespace Lumivore.Tests
         [Test] public void EveryTargetSpawnsAndCanBeEatenByTheLastStage() { foreach (var l in Cat.levels.Where(l => l.targetSpecies)) { Assert.IsTrue(l.spawns.Any(e => e.species == l.targetSpecies), l.name); Assert.IsTrue(Rules.CanEat(Rules.SizeFor(4, 1), Bulk(l.targetSpecies, 1), Rules.EdibleRatio * 1.38f), l.name); } }
         [Test] public void EverythingIsWired() { var c = Cat; Assert.AreEqual(216, c.levels.Length); Assert.AreEqual(c.biomes.Length * LevelDef.PerSea, c.levels.Length); Assert.IsTrue(c.levels.All(l => l && l.biome == c.biomes[l.Sea])); foreach (var s in c.species) { Assert.IsNotNull(s.mesh, s.id); Assert.IsNotNull(s.material, s.id); } foreach (var b in c.biomes) { Assert.IsNotNull(b.bed); Assert.IsNotNull(b.music); Assert.IsTrue(b.landmarks.Concat(b.clusters).Concat(b.plants).All(p => p.texture && p.size.x > 0)); } Assert.IsTrue(c.heroes.All(h => h.species.portrait)); }
         [Test] public void BiomesUnlockWithinReach() { for (int i = 1; i < Cat.biomes.Length; i++) Assert.LessOrEqual(Cat.biomes[i].starsToUnlock, i * LevelDef.PerSea * 3 * .65f); }
+        [Test] public void TheFishAGoalAsksForNeverStopsComing() { foreach (var l in Cat.levels.Where(l => l.targetSpecies)) Assert.IsTrue(l.spawns.Any(e => e.species == l.targetSpecies && e.toStage == Rules.Stages - 1), l.name); }
         [Test] public void SurviveDivesAskForAReachableStage() { foreach (var l in Cat.levels.Where(l => l.objective == ObjectiveKind.Survive)) { Assert.IsFalse(l.EarnsThird(0, 0), l.name); Assert.That(l.bonusStage, Is.InRange(1, 4), l.name); } }
         [Test] public void NoTwoNeighbouringDivesAreTheSame() { var c = Cat.levels; for (int i = 1; i < c.Length; i++) Assert.IsFalse(c[i].objective == c[i - 1].objective && c[i].targetSpecies == c[i - 1].targetSpecies && c[i].tide == c[i - 1].tide, c[i].name); }
+        [Test] public void EveryGoalSaysWhatAndHowInBothLanguages()
+        {
+            try { foreach (var lang in new[] { "en", "ar" }) { Loc.Apply(lang); Loc.Missing.Clear(); foreach (var l in Cat.levels.Append(Cat.endless)) { foreach (var t in new[] { l.Describe(), l.How() }) { Assert.IsNotEmpty(t, l.name); Assert.IsFalse(t.Contains("{"), t); Assert.AreEqual(lang == "ar", Loc.IsArabic(t), t); Assert.IsFalse(lang == "ar" && t.Any(c => c is >= 'a' and <= 'z'), t); } } Assert.IsEmpty(Loc.Missing); } }
+            finally { Loc.Apply("en"); }
+        }
+        [Test] public void AllContentHasArabic()
+        {
+            var c = Cat; var all = c.species.Select(x => x.displayName).Concat(c.biomes.SelectMany(b => new[] { b.displayName, b.tagline })).Concat(c.heroes.SelectMany(h => new[] { h.displayName, h.abilityName, h.ability })).Concat(c.skins.Select(k => k.name)).Concat(c.mutations.SelectMany(m => new[] { m.name, m.description })).Concat(c.missions.Concat(c.achievements).Select(m => m.text)).Concat(c.levels.SelectMany(l => new[] { l.TideName, l.TideLine }));
+            try { Loc.Apply("ar"); Loc.Missing.Clear(); foreach (var t in all) Loc.T(t); Assert.IsEmpty(Loc.Missing); } finally { Loc.Apply("en"); }
+        }
         [Test] public void MutationsCoverEveryId() => Assert.AreEqual(System.Enum.GetValues(typeof(MutationId)).Length, Cat.mutations.Select(m => m.id).Distinct().Count());
     }
 }

@@ -358,12 +358,12 @@ MonoBehaviour:
     maxStacks: 2
   - id: 11
     name: Echo
-    description: Chains last longer between bites
+    description: More time between bites in a row
     epic: 0
     maxStacks: 2
   - id: 12
     name: Renewal
-    description: Growing a stage heals one heart
+    description: Every new size heals one heart
     epic: 0
     maxStacks: 1
   - id: 13
@@ -398,12 +398,12 @@ MonoBehaviour:
     target: 4
     reward: 50
   - id: m_grow
-    text: Grow 8 stages
+    text: Grow 8 sizes
     stat: evolve
     target: 8
     reward: 45
   - id: m_pred
-    text: Devour 2 hunters
+    text: Eat 2 hunters
     stat: predators
     target: 2
     reward: 70
@@ -413,7 +413,7 @@ MonoBehaviour:
     target: 3
     reward: 60
   - id: m_flawless
-    text: Clear a dive without a scratch
+    text: Clear a dive without a bite
     stat: flawless
     target: 1
     reward: 60
@@ -434,12 +434,12 @@ MonoBehaviour:
     target: 3000
     reward: 400
   - id: a_chain
-    text: Chain 15 bites
+    text: Eat 15 fish in a row
     stat: chain
     target: 15
     reward: 80
   - id: a_chain2
-    text: Chain 30 bites
+    text: Eat 30 fish in a row
     stat: chain
     target: 30
     reward: 200
@@ -449,17 +449,17 @@ MonoBehaviour:
     target: 25
     reward: 150
   - id: a_hunter
-    text: Devour 20 hunters
+    text: Eat 20 hunters
     stat: predators
     target: 20
     reward: 200
   - id: a_shark
-    text: Devour a great shark
+    text: Eat a great shark
     stat: eat_shark
     target: 1
     reward: 300
   - id: a_flawless
-    text: Clear 10 dives without a scratch
+    text: Clear 10 dives without a bite
     stat: flawless
     target: 10
     reward: 250

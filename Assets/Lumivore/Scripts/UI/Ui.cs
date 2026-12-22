@@ -15,10 +15,14 @@ namespace Lumivore
         static Color Hex(string h) { ColorUtility.TryParseHtmlString("#" + h, out var c); return c; }
         public static Color A(this Color c, float a) { c.a = a; return c; }
 
+        /// <summary>Arabic screens run right to left. Everything is placed through Box, so flipping it there flips every screen; the dive itself keeps its sides, because thumbs do.</summary>
+        public static bool Mirror => Loc.Arabic && !KeepSides; public static bool KeepSides;
+        static TextAlignmentOptions Side(TextAlignmentOptions a) => !Mirror ? a : a switch { TextAlignmentOptions.Left => TextAlignmentOptions.Right, TextAlignmentOptions.Right => TextAlignmentOptions.Left, TextAlignmentOptions.TopLeft => TextAlignmentOptions.TopRight, TextAlignmentOptions.TopRight => TextAlignmentOptions.TopLeft, _ => a };
+
         // ---- layout: anchor and pivot are the same corner, which keeps placement readable: Put(new(0, 1), 40, -40, w, h)
         public static RectTransform Box(Transform parent, string name, Vector2 corner, float x, float y, float w, float h)
         {
-            var r = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>(); r.SetParent(parent, false); r.anchorMin = r.anchorMax = r.pivot = corner; r.anchoredPosition = new Vector2(x, y); r.sizeDelta = new Vector2(w, h); return r;
+            if (Mirror) { corner.x = 1 - corner.x; x = -x; } var r = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>(); r.SetParent(parent, false); r.anchorMin = r.anchorMax = r.pivot = corner; r.anchoredPosition = new Vector2(x, y); r.sizeDelta = new Vector2(w, h); return r;
         }
         public static RectTransform Fill(Transform parent, string name, float pad = 0) { var r = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>(); r.SetParent(parent, false); r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one; r.offsetMin = Vector2.one * pad; r.offsetMax = -Vector2.one * pad; return r; }
         public static Image Paint(this RectTransform r, Color c, float radius = 0, Sprite s = null, bool hit = false)
@@ -28,7 +32,7 @@ namespace Lumivore
         public static Image Icon(Transform p, Sprite s, Color c, Vector2 corner, float x, float y, float size) => Box(p, "Icon", corner, x, y, size, size).Paint(c, 0, s);
         public static TextMeshProUGUI Text(Transform p, string s, float size, Color c, Vector2 corner, float x, float y, float w, float h, TextAlignmentOptions al = TextAlignmentOptions.Left, bool display = false)
         {
-            var t = Box(p, "Text", corner, x, y, w, h).gameObject.AddComponent<TextMeshProUGUI>(); t.font = display ? Cat.display : Cat.text; t.fontSize = size; t.color = c; t.text = s; t.alignment = al; t.raycastTarget = false; t.textWrappingMode = TextWrappingModes.Normal; t.overflowMode = TextOverflowModes.Overflow; if (display) t.characterSpacing = -2; return t;
+            var t = Box(p, "Text", corner, x, y, w, h).gameObject.AddComponent<TextMeshProUGUI>(); t.font = display ? Cat.display : Cat.text; t.fontSize = size; t.color = c; t.alignment = Side(al); t.raycastTarget = false; t.textWrappingMode = TextWrappingModes.Normal; t.overflowMode = TextOverflowModes.Overflow; if (display) t.characterSpacing = -2; t.Say(s); return t;
         }
 
         public static Button Tappable(RectTransform r, Action click, string sound = "tap")
@@ -42,7 +46,7 @@ namespace Lumivore
             var t = Text(r, label, st == Style.Primary ? 38 : 30, col, new Vector2(.5f, .5f), inset * .35f, 0, w, h, TextAlignmentOptions.Center, st == Style.Primary); if (icon) { t.ForceMeshUpdate(); float tw = t.preferredWidth; Icon(r, icon, col, new Vector2(.5f, .5f), inset * .35f - tw * .5f - h * .34f, 0, h * .40f); }
             return Tappable(r, click);
         }
-        public static Button Round(Transform p, Sprite icon, Vector2 corner, float x, float y, float size, Action click) { var r = Box(p, "Round", corner, x, y, size, size); r.Paint(Trench.A(.80f), 0, Cat.disc, true); Icon(r, icon, Foam, new Vector2(.5f, .5f), 0, 0, size * .44f); return Tappable(r, click); }
+        public static Button Round(Transform p, Sprite icon, Vector2 corner, float x, float y, float size, Action click) { var r = Box(p, "Round", corner, x, y, size, size); r.Paint(Trench.A(.80f), 0, Cat.disc, true); var im = Icon(r, icon, Foam, new Vector2(.5f, .5f), 0, 0, size * .44f); if (Mirror && icon == Cat.back) im.transform.localScale = new Vector3(-1, 1, 1); return Tappable(r, click); }
         public static void SetEnabled(Button b, bool on) { b.interactable = on; var g = b.GetComponent<CanvasGroup>(); if (!g) g = b.gameObject.AddComponent<CanvasGroup>(); g.alpha = on ? 1 : .42f; }
         public static void Clear(Transform t) { for (int i = t.childCount - 1; i >= 0; i--) { var g = t.GetChild(i).gameObject; g.SetActive(false); UnityEngine.Object.Destroy(g); } }
 
@@ -50,7 +54,7 @@ namespace Lumivore
         public sealed class Meter
         {
             readonly RectTransform fill; readonly float w, h; public readonly RectTransform Root; public readonly Image Fill; float shown = -1;
-            public Meter(Transform p, Vector2 corner, float x, float y, float w, float h, Color c) { this.w = w; this.h = h; Root = Box(p, "Meter", corner, x, y, w, h); Root.Paint(Abyss.A(.86f), h * .5f); fill = Box(Root, "Fill", new Vector2(0, .5f), 0, 0, h, h); Fill = fill.Paint(c, h * .5f); }
+            public Meter(Transform p, Vector2 corner, float x, float y, float w, float h, Color c) { this.w = w; this.h = h; Root = Box(p, "Meter", corner, x, y, w, h); Root.Paint(Color.Lerp(Abyss, c, .26f).A(.88f), h * .5f); /* an empty bar still shows its colour */ fill = Box(Root, "Fill", new Vector2(0, .5f), 0, 0, h, h); Fill = fill.Paint(c, h * .5f); }
             public void Set(float v, bool snap = false) { v = Mathf.Clamp01(v); shown = shown < 0 || snap ? v : Mathf.Lerp(shown, v, 1 - Mathf.Exp(-UnityEngine.Time.unscaledDeltaTime * 10)); fill.sizeDelta = new Vector2(Mathf.Max(h, w * shown), h); Fill.enabled = shown > .004f; }
         }
         public static Vector2 TL => new(0, 1); public static Vector2 TC => new(.5f, 1); public static Vector2 TR => new(1, 1); public static Vector2 CL => new(0, .5f); public static Vector2 CC => new(.5f, .5f); public static Vector2 CR => new(1, .5f); public static Vector2 BL => new(0, 0); public static Vector2 BC => new(.5f, 0); public static Vector2 BR => new(1, 0);
@@ -73,6 +77,7 @@ namespace Lumivore
         static Tweens I; readonly List<(object key, float t, float d, float wait, Action<float> f, Action end)> list = new();
         public static void Create(Transform p) { I = p.gameObject.AddComponent<Tweens>(); }
         public static void Run(object key, float d, Action<float> f, float wait = 0, Action end = null) { if (key != null) I.list.RemoveAll(x => Equals(x.key, key)); if (wait <= 0) f(0); I.list.Add((key, 0, d, wait, f, end)); }
+        public static void Clear() => I.list.Clear();
         void Update()
         {
             float dt = Mathf.Min(Time.unscaledDeltaTime, .05f); for (int i = 0; i < list.Count; i++) { var x = list[i]; if (x.wait > 0) { x.wait -= dt; list[i] = x; continue; } x.t += dt; float k = Mathf.Clamp01(x.t / x.d); list[i] = x; if (k >= 1) list.RemoveAt(i--); if (x.key is UnityEngine.Object o && !o) { if (k < 1) list.RemoveAt(i--); continue; } /* its widget is gone */ x.f(k); if (k >= 1) x.end?.Invoke(); }
@@ -89,6 +94,6 @@ namespace Lumivore
         public virtual void Refresh() { } public virtual void Tick() { }
         /// <summary>Dark scrim for dialogs; the sea stays visible behind.</summary>
         protected void Scrim(float a = .72f) { var r = Ui.Fill(Root, "Scrim", -200); r.Paint(Ui.Abyss.A(a), 0, null, true); }
-        protected RectTransform Panel(Vector2 corner, float x, float y, float w, float h) { var r = Ui.Box(Root, "Panel", corner, x, y, w, h); r.Paint(Ui.Trench.A(.88f), 44, null, true); return r; }
+        protected RectTransform Panel(Vector2 corner, float x, float y, float w, float h, float solid = .88f) { var r = Ui.Box(Root, "Panel", corner, x, y, w, h); r.Paint(Ui.Trench.A(solid), 44, null, true); return r; }
     }
 }

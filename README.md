@@ -1,6 +1,6 @@
 # Emberfin
 
-A landscape arcade game for Android and iOS. The sea went dark; you are a small fish that eats light. Eat what is smaller, avoid what is not, grow through five stages and choose a change at each one. 216 dives in eighteen seas: nine by day, nine after dark, plus an endless drift.
+A landscape arcade game for Android and iOS. The sea went dark; you are a small fish that eats light. Eat what is smaller, avoid what is not, grow through five sizes and choose a new power at each one. 216 dives in eighteen seas: nine by day, nine after dark, plus an endless drift. Playable in English and Arabic.
 
 ![Emberfin running](Docs/first-look.png)
 

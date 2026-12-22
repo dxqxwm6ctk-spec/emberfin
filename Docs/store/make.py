@@ -9,11 +9,11 @@ SIZE={'i':(2868,1320),'p':(2752,2064),'d':(2853,2007),'g':(1920,1080)}
 S=[('play','Eat small.<br>Grow big.','Start as the littlest fish in the sea.',dict(i='i_06/L06_10',p='p_06/L06_10',d='d_04/L04_11',g='g_04/L04_06')),
 ('play','Dodge what<br>hunts you.','Red edges mean trouble.',dict(i='i_09/L09_12',p='p_09/L09_08',d='d_09/L15_17',g='g_04/L04_16')),
 ('play','Light up<br>the sea.','Fill the Bloom and eat anything.',dict(i='i_04/L04_16',p='p_09/L09_bloom',d='d_16/L64_bloom',g='g_21/L21_end')),
-('menu','Choose how<br>you change.','A new gift at every stage.',dict(i='i_16/L16_draft',p='p_09/L09_04',d='d_city/L42_draft',g='g_06/L06_06')),
-('play','Nine seas<br>to cross.','108 dives, each with its own goal.',dict(i='i_dawn/L97_04',p='p_dawn/L97_20',d='d_dawn/L97_21',g='g_dawn/L97_12')),
-('play','Swim the<br>Sunken City.','Someone lived here once.',dict(i='i_city/L42_08',p='p_city/L42_13',d='d_city/L42_18')),
+('menu','Choose how<br>you change.','A new power every time you grow.',dict(i='i_16/L16_draft',p='p_09/L09_04',d='d_city/L42_draft',g='g_06/L06_06')),
+('play','Eighteen<br>seas to cross.','216 dives, each with its own goal.',dict(i='i_dawn/L97_04',p='p_dawn/L97_20',d='d_dawn/L97_21',g='g_dawn/L97_12')),
+('play','Come back<br>after dark.','Every sea has a night of its own.',dict(i='i_nrose/L180_10',p='p_nrose/L180_10',d='d_nrose/L180_10',g='g_nrose/L180_10')),
 ('play','Not every<br>light is food.','Go deeper. Trust nothing that glows.',dict(i='i_16/L16_17',p='p_16/L16_15',d='d_16/L64_05')),
-('play','Brave the<br>Ember Vents.','Every sea has its own hunters.',dict(i='i_21/L21_18',p='p_21/L21_10',d='d_21/L87_11',g='g_21/L21_07')),
+('play','Brave the<br>Ember Vents.','Every sea has its own hunters.',dict(i='i_21/L21_18',p='p_21/L21_10',d='d_21/L87_11')),
 ('menu','Find<br>your fish.','Five heroes. Five ways to swim.',dict(i='i_menus/fish',p='p_menus/fish',d='d_menus/fish',g='g_menus/fish')),
 ('menu','Earn<br>every star.','Clear each dive clean and fast.',dict(i='i_menus/map',p='p_menus/map',d='d_menus/map',g='g_menus/map'))]
 def html(d,k,h,l,cap):
