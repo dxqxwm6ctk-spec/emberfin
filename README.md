@@ -39,7 +39,7 @@ Edit the tables in `Editor/ProjectBuilder.cs`, then run **Lumivore > Rebuild pro
 ./unity.sh Setup            rebuild content
 ./cycle.sh setup            rebuild content and the Windows test player
 ./play.sh out -level 4 -seconds 40    the bot plays one dive and saves screenshots to Build/shots/out
-./balance.sh 1              the bot plays all 96 dives, headless, one result line each
+./balance.sh 1              the bot plays all 108 dives, headless, one result line each
 ```
 
 Unit and content tests: Window > General > Test Runner > EditMode.

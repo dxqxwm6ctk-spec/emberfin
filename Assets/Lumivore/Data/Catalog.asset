@@ -41,6 +41,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: ff8d43b33b9382b4589bbf3b76ca5cae, type: 2}
   - {fileID: 11400000, guid: bc2063069d869bc4da12c6685127afd1, type: 2}
   - {fileID: 11400000, guid: 6d3619dc608d56d46a0ff1d0ccc1763a, type: 2}
+  - {fileID: 11400000, guid: b43c83262362a114e890df8a2316959d, type: 2}
   levels:
   - {fileID: 11400000, guid: 6ca0303ea0900174eb13276624f76355, type: 2}
   - {fileID: 11400000, guid: 5c720ce6522bc9345b2855ea2b367f88, type: 2}
@@ -138,6 +139,18 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 7aa0e43e2e7495f46943198820fb444c, type: 2}
   - {fileID: 11400000, guid: bd49b5b825352584798dcecbdc0c81e7, type: 2}
   - {fileID: 11400000, guid: 896fac4b2e42d724ea96e6c020665cba, type: 2}
+  - {fileID: 11400000, guid: 24b532f20861eb0459b30f477b65fe60, type: 2}
+  - {fileID: 11400000, guid: 29fdb97dd5c3777449ea655c13518dc3, type: 2}
+  - {fileID: 11400000, guid: 62d161ef308b5bc49913c6417f5b61cd, type: 2}
+  - {fileID: 11400000, guid: 46f266f71d20e704c8fc26e1fbb5ab4e, type: 2}
+  - {fileID: 11400000, guid: 995601af33a62e74c997dd34318b1f48, type: 2}
+  - {fileID: 11400000, guid: a2781ebd9596dd045adb9b1bc4c7d887, type: 2}
+  - {fileID: 11400000, guid: f70467e3a7605d045b88144ff9cfcff4, type: 2}
+  - {fileID: 11400000, guid: daab0175c1dc2024e88b332e8d5cbdd8, type: 2}
+  - {fileID: 11400000, guid: 3489a705ae72cf245bda884086feb022, type: 2}
+  - {fileID: 11400000, guid: 356bd9471d4b1a64aa67b6ac6595b5b4, type: 2}
+  - {fileID: 11400000, guid: b41e92ad0100f4b4ab69ea7041b514f0, type: 2}
+  - {fileID: 11400000, guid: 1f22b2aff8d17a6428a20a22564d0e41, type: 2}
   endless: {fileID: 11400000, guid: d1465cc5857175f4a817a8ff1876c6ea, type: 2}
   skins:
   - name: Natural
