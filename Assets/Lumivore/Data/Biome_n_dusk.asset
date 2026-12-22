@@ -1,0 +1,79 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4f9121ca5eaf134ca2f194f855cecc2, type: 3}
+  m_Name: Biome_n_dusk
+  m_EditorClassIdentifier: Lumivore::Lumivore.BiomeDef
+  id: n_dusk
+  displayName: Violet Hour
+  tagline: Everything soft comes out
+  top: {r: 0.34509805, g: 0.21176471, b: 0.5647059, a: 1}
+  mid: {r: 0.1764706, g: 0.11764706, b: 0.38431373, a: 1}
+  deep: {r: 0.07058824, g: 0.050980393, b: 0.22745098, a: 1}
+  sun: {r: 0.3952941, g: 0.29647058, b: 0.42, a: 1}
+  rim: {r: 1, g: 0.6901961, b: 0.9254902, a: 1}
+  fog: 0.034
+  caustics: 0.45
+  rays: 0.26
+  darkness: 0.35
+  moteColor: {r: 1, g: 0.76862746, b: 0.95686275, a: 1}
+  bed: {fileID: 2800000, guid: d5db4594132cace46af9858c151d7d15, type: 3}
+  glowingBed: 0
+  landmarks:
+  - texture: {fileID: 2800000, guid: 6a6f4cfe35f698d479f5c21d955e7dc0, type: 3}
+    size: {x: 5.732, y: 3.954}
+    glow: 0.9
+    sway: 0
+  - texture: {fileID: 2800000, guid: fa0c32770d47e0e49b8f3ce11af8399d, type: 3}
+    size: {x: 4.172, y: 3.339}
+    glow: 0
+    sway: 0
+  - texture: {fileID: 2800000, guid: cb8a586674a627a4187df6f61aa90ebc, type: 3}
+    size: {x: 6.231, y: 1.768}
+    glow: 0
+    sway: 0
+  clusters:
+  - texture: {fileID: 2800000, guid: 1e7e88e8a857a15469122535370790d2, type: 3}
+    size: {x: 4.532, y: 2.038}
+    glow: 0
+    sway: 0
+  - texture: {fileID: 2800000, guid: 6a6f4cfe35f698d479f5c21d955e7dc0, type: 3}
+    size: {x: 5.732, y: 3.954}
+    glow: 0.9
+    sway: 0
+  - texture: {fileID: 2800000, guid: cb8a586674a627a4187df6f61aa90ebc, type: 3}
+    size: {x: 6.231, y: 1.768}
+    glow: 0
+    sway: 0
+  plants:
+  - texture: {fileID: 2800000, guid: e7d206cf942d8b1438f3d45c4075a708, type: 3}
+    size: {x: 1.528, y: 1.063}
+    glow: 1
+    sway: 0.06
+  - texture: {fileID: 2800000, guid: 4ac1d3202ce09d840b63eaf3ff1daa65, type: 3}
+    size: {x: 1.418, y: 0.605}
+    glow: 0.3
+    sway: 0.12
+  - texture: {fileID: 2800000, guid: 041bd0ea710896347886caea02acbee8, type: 3}
+    size: {x: 1.006, y: 1.081}
+    glow: 0
+    sway: 0.16
+  - texture: {fileID: 2800000, guid: f803d413da1fc144ebcb68ec44a788f9, type: 3}
+    size: {x: 1.181, y: 1.315}
+    glow: 0
+    sway: 0.05
+  foreground:
+  - texture: {fileID: 2800000, guid: 041bd0ea710896347886caea02acbee8, type: 3}
+    size: {x: 1.006, y: 1.081}
+    glow: 0
+    sway: 0.1
+  music: {fileID: 8300000, guid: 50fd8dbac1771524d94a8a60f52a7c21, type: 3}
+  starsToUnlock: 242

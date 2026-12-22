@@ -1,0 +1,71 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4f9121ca5eaf134ca2f194f855cecc2, type: 3}
+  m_Name: Biome_n_vent
+  m_EditorClassIdentifier: Lumivore::Lumivore.BiomeDef
+  id: n_vent
+  displayName: Cinder Steps
+  tagline: Stairs the fire left behind
+  top: {r: 0.5411765, g: 0.3137255, b: 0.1882353, a: 1}
+  mid: {r: 0.25882354, g: 0.14117648, b: 0.14901961, a: 1}
+  deep: {r: 0.09411765, g: 0.047058824, b: 0.078431375, a: 1}
+  sun: {r: 0.55, g: 0.41411766, b: 0.26313725, a: 1}
+  rim: {r: 1, g: 0.78431374, b: 0.59607846, a: 1}
+  fog: 0.036
+  caustics: 0.15
+  rays: 0.16
+  darkness: 0.5
+  moteColor: {r: 1, g: 0.7607843, b: 0.47843137, a: 1}
+  bed: {fileID: 2800000, guid: 8bf52b76c992c534a89e686e2b60c4d1, type: 3}
+  glowingBed: 1
+  landmarks:
+  - texture: {fileID: 2800000, guid: d742ceb52d89bd2499e6dae5d9eed0df, type: 3}
+    size: {x: 10.864, y: 3.947}
+    glow: 1.2
+    sway: 0
+  - texture: {fileID: 2800000, guid: bcb6990027e678b4787291949efd120d, type: 3}
+    size: {x: 7.249, y: 3.714}
+    glow: 1.3
+    sway: 0
+  - texture: {fileID: 2800000, guid: 83bb9697dcad1c84ebdb3184aa78c6ff, type: 3}
+    size: {x: 4.146, y: 3.358}
+    glow: 1.2
+    sway: 0
+  clusters:
+  - texture: {fileID: 2800000, guid: 101b4c22b41f5614ca3208807d31bf00, type: 3}
+    size: {x: 3.807, y: 1.418}
+    glow: 1.4
+    sway: 0
+  - texture: {fileID: 2800000, guid: d742ceb52d89bd2499e6dae5d9eed0df, type: 3}
+    size: {x: 10.864, y: 3.947}
+    glow: 1.2
+    sway: 0
+  plants:
+  - texture: {fileID: 2800000, guid: 9133708636fb61a4e9d53fdf22089c3f, type: 3}
+    size: {x: 0.693, y: 1.078}
+    glow: 0
+    sway: 0
+  - texture: {fileID: 2800000, guid: e7d206cf942d8b1438f3d45c4075a708, type: 3}
+    size: {x: 1.528, y: 1.063}
+    glow: 1
+    sway: 0.06
+  - texture: {fileID: 2800000, guid: 041bd0ea710896347886caea02acbee8, type: 3}
+    size: {x: 1.006, y: 1.081}
+    glow: 0
+    sway: 0.12
+  foreground:
+  - texture: {fileID: 2800000, guid: 041bd0ea710896347886caea02acbee8, type: 3}
+    size: {x: 1.006, y: 1.081}
+    glow: 0
+    sway: 0.1
+  music: {fileID: 8300000, guid: 310fd29ba6486e14e874e3ca163da19f, type: 3}
+  starsToUnlock: 372

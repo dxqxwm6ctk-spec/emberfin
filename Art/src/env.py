@@ -196,6 +196,86 @@ def dawn_arch(g):
     R=random.Random(9)
     for k in range(26):
         t=math.pi*(.10+.80*(k+.5)/26); src=lib[k%len(lib)]; o=src.copy(); C.collection.objects.link(o); rr=.80+R.uniform(-.06,.04); o.location=(-math.cos(t)*(2.3+rr),R.uniform(-.45,.15),math.sin(t)*(2.5+rr)-.05); s_=R.uniform(.7,1.35); o.scale=(s_,s_,s_); o.rotation_euler=(R.uniform(-.1,.25),(t-math.pi/2)*.75,R.uniform(-.4,.4))
+# ---------- after dark: one landmark for each night sea
+def lathe(m,prof,n=96,k=80,loc=(0,0,0),rot=(0,0,0),wob=0,uv0=0,uv1=1):
+    a=np.linspace(0,2*np.pi,n,endpoint=False); P=np.array(prof,float); q=np.linspace(0,len(P)-1,k); r=np.interp(q,range(len(P)),P[:,0]); z=np.interp(q,range(len(P)),P[:,1]); w=1+wob*(np.sin(a*3+1)+.6*np.sin(a*5))
+    V=np.vstack([np.stack([r[i]*w*np.cos(a),r[i]*w*np.sin(a),a*0+z[i]+wob*.5*r[i]*np.sin(a*2)],-1) for i in range(k)]); U=np.vstack([np.stack([a/6.283,a*0+uv0+(uv1-uv0)*i/(k-1)],-1) for i in range(k)]); F=[(i*n+j,i*n+(j+1)%n,(i+1)*n+(j+1)%n,(i+1)*n+j) for i in range(k-1) for j in range(n)]; o=mesh('lathe',V,F,m,U,loc); o.rotation_euler=rot; return o
+def ball(m,r,loc,sc=(1,1,1)): bpy.ops.mesh.primitive_uv_sphere_add(segments=40,ring_count=24,radius=r,location=loc); o=C.object; o.scale=sc; o.data.materials.append(m); bpy.ops.object.shade_smooth(); return o
+def glow(n,c0,c1,e,es): return mat(n,c0,c1,None,5,.35,emis=e,es=es,bump=.1,sss=.3)
+def n_table(g):
+    r=rock(g['rock'],8,(2.4,1.,.55),6,.75,loc=(0,0,-.12)); table(g['gvio'],4,2.1,(-.35,.2,.1),4); table(g['gcyan'],9,1.15,(1.75,-.2,.05),3); table(g['gcyan'],13,.8,(-2.0,-.35,.0),2); scatter(r,[lambda:anem(g['gcyan'],3,.36,90),lambda:branch(g['violet'],5,.55,.045),lambda:tubes(g['gvio'],6,.42),lambda:fan(g['teal'],4,.6)],16,4)
+def n_lamp(g):
+    R=random.Random(6); r=rock(g['rockk'],4,(2.1,1.,.45),6,.8,loc=(0,0,-.12)); lm=glow('lamp','#b8d84a','#f4ffc0','#c8ff5a',2.6)
+    for k in range(9):
+        x=-1.7+k*.43+R.uniform(-.08,.08); h=(1.6+2.6*math.sin(math.pi*(k+.9)/9.8))*R.uniform(.85,1.1); b=R.uniform(-.7,.7); t=np.linspace(0,1,40); pts=np.stack([x+b*t**2+.10*np.sin(t*9+k),.2*math.sin(k*2)+0*t,h*(t-.16*np.clip(t-.7,0,1)**2*8)],-1); v,f,u=tube(pts,.055*(1-.5*t)+.012,9); mesh('st',v,f,g['kelpS'],u); e=pts[-1]; s=R.uniform(.15,.27)
+        ball(lm,s,(e[0],e[1],e[2]-s*.6),(1,1,1.25))
+        for j in range(5): a=j*1.257; tt=np.linspace(0,1,10); q=np.stack([e[0]+s*1.12*np.sin(tt*2.5)*math.cos(a),e[1]+s*1.12*np.sin(tt*2.5)*math.sin(a),e[2]+s*.75-s*2.5*tt**1.2],-1); v,f,u=tube(q,.022*(1-.6*tt),6); mesh('cup',v,f,g['kelpL'],u)
+    scatter(r,[lambda:blades(g['weed'],3,.9,44,.022,.2),lambda:blades(g['kelpL'],5,.6,20,.05,.18),lambda:anem(g['yellow'],3,.34)],15,5)
+def n_cap(g):
+    R=random.Random(3); r=rock(g['rose'],9,(2.4,1.,.5),6,.75,loc=(0,0,-.12)); under=glow('gill','#c04ad0','#ffc0ff','#d05aff',1.1)
+    for x,y,h,s,t in((-.5,.25,2.9,1.45,.06),(1.25,.0,1.9,1.0,-.10),(-1.95,-.15,1.35,.75,.14),(2.35,-.3,.95,.5,-.2),(.35,-.5,.9,.5,.1)):
+        lathe(g['cream'],[(s*.30,0),(s*.17,h*.25),(s*.13,h*.6),(s*.2,h*.95)],64,40,(x,y,0),(0,t,0)); ax=x+math.sin(t)*h; lathe(g['magenta'],[(s*.97,-.17*s),(s*1.01,-.13*s)]+[(s*1.02*math.cos(q*.0785),-.08*s+.52*s*math.sin(q*.0785)**.9) for q in range(20)]+[(.001,.44*s)],150,90,(ax,y,h),(.06,t,0),.028); lathe(under,[(s*.99,-.16*s),(s*.6,-.02*s),(s*.16,-.05*s)],150,30,(ax,y,h),(.06,t,0),.028)
+        for k in range(15): a=k*2.399; q=R.uniform(.3,.85); ball(g['cream'],s*R.uniform(.035,.07),(ax+s*q*math.cos(a),y+s*q*math.sin(a),h+s*.43*(1-q**2.2)),(1,1,.5))
+    scatter(r,[lambda:anem(g['gvio'],2,.36,90),lambda:tubes(g['amber'],2,.4),lambda:fan(g['magenta'],4,.6),lambda:brain(g['pink'],2,.2)],15,5)
+def n_wreck(g):
+    R=random.Random(4); wood=mat('wood','#2a1c14','#6e4c32','#8f6a48',5,.85,moss=('#2f6a5c','#7a8a4a'),bump=.6); L=3.6
+    def prof(u,w):
+        beam=1.05*(1-abs(u)**2.6)**.7+.02; keel=.0+.75*max(0,abs(u)-.55)**1.5; top=1.65+.75*u*u+(.35 if u<-.62 else 0); return np.array([u*L+(.35*w if u>0 else -.12*w)*abs(u)**3,-beam*math.sin(w*math.pi/2)**.75,keel+(top-keel)*(1-math.cos(w*math.pi/2))])
+    def side(p,sd): return (p[0],p[1]*sd,p[2])
+    parts=[]
+    for sd in(1,-1):
+        for k in range(13):
+            w0=.10+k*.069; w1=w0+.062; a,b=-.985,.985
+            if sd==1 and 5<=k<=9: b=-.02+.09*R.random() if k%2 else .06
+            segs=[(a,b)]+([(.52+.1*R.random(),.985)] if sd==1 and 5<=k<=9 else [])
+            for a,b in segs:
+                us=np.linspace(a,b,60); V=[];n=len(us)
+                for u in us: p0,p1=prof(u,w0),prof(u,w1); V+=[side(p0*[1,1.03,1],sd),side(p1*[1,1.03,1],sd),side(p1*[1,.95,1],sd),side(p0*[1,.95,1],sd)]
+                F=[(4*i+j,4*i+(j+1)%4,4*i+4+(j+1)%4,4*i+4+j) for i in range(n-1) for j in range(4)]+[(0,1,2,3),(4*n-1,4*n-2,4*n-3,4*n-4)]; parts.append((np.array(V),F,np.array([(0,.5)]*len(V))))
+        for k in range(17): u=-.9+k*.1125; v,f,q=tube([np.array(side(prof(u,w)*[1,.93,1],sd))+[0,0,.02] for w in np.linspace(.03,1.05,16)],.055,8); parts.append((v,f,q))
+        v,f,q=tube([np.array(side(prof(u,1.0),sd))+[0,0,.03] for u in np.linspace(-.985,.985,50)],.075,8); parts.append((v,f,q))
+    v,f,q=tube([prof(u,.02) for u in np.linspace(-.99,.99,60)],.11,8); parts.append((v,f,q)); e=prof(.985,1.0); v,f,q=tube([e+[-.25,0,-.15],e+[1.35,0,.62]],[.10,.05],10); parts.append((v,f,q))
+    m1=np.array([[-.6,0,.3],[-.45,0,2.2],[-.22,.05,4.3]]); v,f,q=tube(m1,[.15,.13,.10],14); parts.append((v,f,q)); v,f,q=tube([[-1.7,-.12,3.35],[-.35,-.12,3.6],[.85,-.12,3.62]],[.05,.075,.05],10); parts.append((v,f,q)); v,f,q=tube([[1.35,0,.3],[1.5,0,1.9],[1.55,0,2.55]],[.13,.12,.10],14); parts.append((v,f,q))
+    for a_,b_ in(((-.3,0,4.1),(3.3,0,2.4)),((-.3,0,4.1),(-3.2,.3,2.3)),((-.3,0,4.1),(-3.2,-.5,2.2))): t=np.linspace(0,1,24)[:,None]; w=np.array(a_)*(1-t)+np.array(b_)*t; w[:,2]-=.38*np.sin(np.pi*t[:,0]); v,f,q=tube(w,.018,6); parts.append((v,f,q))
+    v,f,q=join(parts); o=mesh('ship',v,f,wood,q); o.rotation_euler=(math.radians(-13),math.radians(-5),math.radians(9)); lm=glow('oil','#ffb04a','#ffe8b0','#ffa83a',4.)
+    for x,z in((-2.75,2.35),(-1.2,2.95),(.55,3.05)): ball(lm,.12,(x,-.45,z)); lathe(g['bronze'],[(.03,.20),(.13,.15),(.16,.11)],24,10,(x,-.45,z)); lathe(g['bronze'],[(.15,-.15),(.12,-.11)],24,6,(x,-.45,z))
+    r=rock(g['stone'],7,(4.2,1.3,.42),6,.8,loc=(0,-.1,-.12)); scatter(r,[lambda:blades(g['weed'],2,.8,40,.022,.2),lambda:fan(g['violet'],3,.7),lambda:tubes(g['teal'],3,.42),lambda:anem(g['gold'],3,.34,80),lambda:branch(g['orange'],4,.5,.045)],22,7)
+def n_berg(g):
+    au=mat('aur','#1f9f8a','#7dffd8','#e8fff8',1.5,.08,emis='#2affb8',es=.8,bump=.05,sss=.4); r=rock(g['ice'],7,(2.7,1.1,.6),6,.8,loc=(0,0,-.1)); shards([g['icespire'],au,g['icespire']],5,3.9,10,.50,1.25,(-.3,.1,0),7); shards([au,g['icespire']],9,2.1,8,.30,1.0,(1.75,-.1,0)); shards([g['icespire'],au],14,1.6,7,.26,1.0,(-2.0,-.1,0)); scatter(r,[lambda:anem(g['mint'],3,.36),lambda:tubes(g['mint'],3,.42),lambda:fan(g['frost'],3,.6),lambda:one([au],2,h=.5,n=6,r=.07)],15,4)
+def n_tusk(g):
+    r=rock(g['basalt'],11,(3.1,1.2,.5),6,.85,loc=(0,0,-.12)); t=np.linspace(0,1,70)
+    for x,h,l,rr,y in((-2.4,3.9,2.3,.40,.0),(2.4,3.7,-2.2,.38,.1),(-1.55,2.1,1.0,.24,-.4),(1.6,1.9,-.9,.22,-.4),(-3.0,1.4,.2,.18,-.3),(3.0,1.6,-.3,.18,-.3)):
+        pts=np.stack([x-.55*np.sign(l)*np.sin(np.pi*t)*abs(l)*.4+l*t**2.2,y+0*t,h*np.sin(t*1.5)/math.sin(1.5)],-1); v,f,u=tube(pts,rr*(1-t**1.6)+.015,40); v=np.array([p*[1,1,1]+np.array(mn.noise_vector(Ve(p*2.4)))*.05*rr for p in v]); mesh('tusk',v,f,g['bone'],u)
+        for k in range(3): i=int(6+k*9); lathe(g['bone'],[(rr*1.02,-.03),(rr*1.12,0),(rr*1.02,.03)],40,8,tuple(pts[i]),(0,math.atan2(pts[i+1][0]-pts[i][0],pts[i+1][2]-pts[i][2]),0))
+    scatter(r,[lambda:anem(g['gcyan'],3,.44,90),lambda:tubes(g['gcyan'],5,.45),lambda:branch(g['gvio'],3,.7,.034,4,.6),lambda:brain(g['bone'],3,.2)],20,6)
+def n_geode(g):
+    ro=rock(g['geode'],6,(1.9,1.5,1.75),6,.30,loc=(0,.4,1.45)); bpy.ops.mesh.primitive_uv_sphere_add(segments=96,ring_count=64,radius=1,location=(.1,-.95,1.55)); cu=C.object; cu.scale=(1.38,1.35,1.22); b=ro.modifiers.new('b','BOOLEAN'); b.operation='DIFFERENCE'; b.object=cu; C.view_layer.objects.active=ro; C.view_layer.update(); bpy.ops.object.modifier_apply(modifier='b'); bpy.data.objects.remove(cu); R=random.Random(5); ms=[g['cpink'],g['cviolet'],g['cpink'],g['ccyan']]
+    lib=[one([ms[i]],i+2,h=R.uniform(.55,.85),n=6,r=.10,spread=.45) for i in range(4)]
+    for o in lib: o.location=(0,500,0)
+    for k in range(74):
+        z=1-2*(k+.5)/74; a=k*2.399; d=Ve((math.sqrt(1-z*z)*math.cos(a),math.sqrt(1-z*z)*math.sin(a),z))
+        if d.y<.02: continue
+        o=lib[k%4].copy(); C.collection.objects.link(o); o.location=(.1+d.x*1.34,-.95+d.y*1.30,1.55+d.z*1.18); o.rotation_mode='QUATERNION'; o.rotation_quaternion=(-d+Ve((0,-.5,0))).normalized().to_track_quat('Z','Y'); s=R.uniform(.55,1.15); o.scale=(s,s,s)
+    r=rock(g['geode'],3,(2.7,1.1,.45),6,.85,loc=(0,0,-.1)); shards(ms,8,1.3,7,.17,.9,(2.05,-.35,0)); shards(ms[1:],12,.95,6,.14,.9,(-2.05,-.4,0)); scatter(r,[lambda:anem(g['gvio'],3,.34,80),lambda:one([g['cpink']],1,h=.45,n=6,r=.06)],14,5)
+def n_steps(g):
+    R=random.Random(8); ms=[g['basalt'],g['basalt'],g['lava']]; s=.36; parts={}
+    for i in range(-9,10):
+        for j in range(-2,3):
+            x=i*s*1.52; y=j*s*1.75+(s*.875 if i%2 else 0); h=.35+2.9*math.exp(-((x+.9)/1.15)**2)+1.7*math.exp(-((x-1.75)/.8)**2)+.45*mn.noise(Ve((x*1.7,y*1.7,3)))+R.uniform(-.22,.22)+j*.12
+            if h<.12: continue
+            a=np.arange(6)*math.pi/3; rr=s*.97; V=[(x+rr*math.cos(t),y+rr*math.sin(t),z) for z in(-.3,h) for t in a]+[(x,y,h+R.uniform(-.03,.05))]; F=[(q,(q+1)%6,6+(q+1)%6,6+q) for q in range(6)]+[(6+q,6+(q+1)%6,12) for q in range(6)]; o=mesh('col',V,F,ms[2] if (i*7+j*3)%5==0 else ms[0]); o.data.polygons.foreach_set('use_smooth',[False]*12); bv=o.modifiers.new('b','BEVEL'); bv.width=.03; bv.segments=2
+    r=rock(g['basalt'],3,(3.4,1.3,.4),6,.85,loc=(0,-.25,-.1)); scatter(r,[lambda:tubes(g['red'],3,.5,16),lambda:anem(g['gold'],3,.34,80),lambda:branch(g['amber'],3,.5,.04)],18,6)
+def star(m,s,loc,rot,seed=0):
+    R=random.Random(seed); parts=[]; dots=[]
+    for k in range(5):
+        a=k*1.2566+.3; t=np.linspace(0,1,24); c=R.uniform(-.35,.35); pts=np.stack([s*t*np.cos(a+c*t*t),s*t*np.sin(a+c*t*t),.05*s*np.sin(t*3)],-1); v,f,u=tube(pts,s*(.24*(1-t)**.8+.045),20,0,1); v[:,2]*=.62; parts.append((v,f,u)); dots+=[(pts[i],.24*(1-t[i])**.8+.045) for i in range(1,23,3)]
+    v,f,u=join(parts); o=mesh('star',v,f,m,u,loc); o.rotation_euler=rot; return o,dots
+def n_star(g):
+    r=rock(g['pale'],6,(2.5,1.1,.9),6,.7,loc=(0,0,.05)); lm=glow('stl','#ffd98a','#fff6d8','#ffd070',2.2); C.view_layer.update()
+    for x,y,z,s,rx,ry,m,sd in((-.35,-.55,1.75,1.25,1.15,.12,'blush',2),(1.85,-.75,.75,.72,1.0,-.35,'gilt',5),(-2.05,-.75,.6,.6,1.05,.4,'magenta',7)):
+        o,d=star(g[m],s,(x,y,z),(rx,ry,0),sd); C.view_layer.update()
+        for p,w in d: q=o.matrix_world@Ve((p[0],p[1],p[2]+s*w*.6)); ball(lm,s*.042,tuple(q))
+    rock(g['pale'],15,(1.15,.7,1.5),6,.6,loc=(-.35,.45,1.0)); scatter(r,dawnkit(g,4),20,5)
 def shards(ms,seed=0,h=1.,n=9,r=.12,spread=.5,loc=(0,0,0),sides=6):
     R=random.Random(seed)
     for k in range(n):
@@ -326,6 +406,7 @@ def strip(kind):
     s=reset(72,2048,640,True); world((.10,.17,.24),.8); g=M(); seabed(kind)(g); light('SUN',(0,0,5),(math.radians(24),math.radians(-20),0),3.6,(1,.97,.9)); light('SUN',(0,0,5),(math.radians(-55),math.radians(30),0),1.8,(.45,.85,1)); c=cam((6,-40,40*math.tan(math.radians(14))+1.0),(math.radians(76),0,0),12); c.data.clip_end=300; render(f'{ED}/bed_{kind}.png'); json.dump(dict(w=12.,h=3.75),open(f'{ED}/bed_{kind}.json','w')); print('DONE bed',kind,flush=True)
 A=lambda *c:c
 REC=dict(
+ n_table=(n_table,1100), n_lamp=(n_lamp,1200), n_cap=(n_cap,1100), n_wreck=(n_wreck,1400), n_berg=(n_berg,1200), n_tusk=(n_tusk,1200), n_geode=(n_geode,1200), n_steps=(n_steps,1100), n_star=(n_star,1100),
  ice_a=(icef(2,(1.7,1,1.2)),1000), ice_b=(icef(6,(2.3,1,.75)),1000), ice_spire=(spires,1000), ice_arch=(archf('ice',A('frost','frost','mint','frost','frost')),1100),
  city_arch=(cityarch,1200), city_tower=(tower,1100), city_jars=(jars,1000), dusk_a=(reef(3,'rose',(1.6,1.,1.2),A('amber','magenta','cream','orange','pink','magenta'),30),1100), dusk_b=(reef(9,'rose',(2.2,1.,.8),A('magenta','amber','orange','cream','pink','amber'),34),1100), dusk_fan=(bigfan,1100),
  crystal_a=(crystals(3,2.4),1100), crystal_b=(crystals(8,1.4,(2.3,1.,.6)),1000), crystal_arch=(lambda g:(archf('geode',A('gvio','gvio','gcyan','gvio','gcyan'))(g),shards([g['cviolet'],g['ccyan']],4,1.3,7,.18,.9,(-2.4,-.5,0)),shards([g['cpink'],g['ccyan']],9,1.0,7,.15,.9,(2.4,-.5,0))),1100),

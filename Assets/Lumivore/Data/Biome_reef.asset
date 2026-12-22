@@ -26,6 +26,7 @@ MonoBehaviour:
   darkness: 0
   moteColor: {r: 0.9098039, g: 1, b: 1, a: 1}
   bed: {fileID: 2800000, guid: b91a17faf53e6244e8e2c16b21f48572, type: 3}
+  glowingBed: 0
   landmarks:
   - texture: {fileID: 2800000, guid: e9e80b901ac6656478fc8d5ec6b571d0, type: 3}
     size: {x: 7.249, y: 3.714}

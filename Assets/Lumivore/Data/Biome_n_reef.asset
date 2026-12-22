@@ -1,0 +1,79 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4f9121ca5eaf134ca2f194f855cecc2, type: 3}
+  m_Name: Biome_n_reef
+  m_EditorClassIdentifier: Lumivore::Lumivore.BiomeDef
+  id: n_reef
+  displayName: Moonlit Reef
+  tagline: The reef keeps a night shift
+  top: {r: 0.12156863, g: 0.27450982, b: 0.53333336, a: 1}
+  mid: {r: 0.047058824, g: 0.17254902, b: 0.3764706, a: 1}
+  deep: {r: 0.023529412, g: 0.078431375, b: 0.23529412, a: 1}
+  sun: {r: 0.35356864, g: 0.38964707, b: 0.46, a: 1}
+  rim: {r: 0.6117647, g: 0.76862746, b: 1, a: 1}
+  fog: 0.032
+  caustics: 0.55
+  rays: 0.26
+  darkness: 0.4
+  moteColor: {r: 0.8117647, g: 0.89411765, b: 1, a: 1}
+  bed: {fileID: 2800000, guid: b91a17faf53e6244e8e2c16b21f48572, type: 3}
+  glowingBed: 0
+  landmarks:
+  - texture: {fileID: 2800000, guid: 1db00c5ca29fd974da98a235a7bfde93, type: 3}
+    size: {x: 5.881, y: 2.534}
+    glow: 0.9
+    sway: 0
+  - texture: {fileID: 2800000, guid: e9e80b901ac6656478fc8d5ec6b571d0, type: 3}
+    size: {x: 7.249, y: 3.714}
+    glow: 0
+    sway: 0
+  - texture: {fileID: 2800000, guid: 44aaa8dbcc61e994ba70013df57bb757, type: 3}
+    size: {x: 3.789, y: 2.368}
+    glow: 0
+    sway: 0
+  clusters:
+  - texture: {fileID: 2800000, guid: 0fddc2b7671e59c4080fad17fffaa4dc, type: 3}
+    size: {x: 6.305, y: 1.495}
+    glow: 0
+    sway: 0
+  - texture: {fileID: 2800000, guid: 7456547c604c37f478a0b2436145a6af, type: 3}
+    size: {x: 5.062, y: 1.695}
+    glow: 1
+    sway: 0
+  - texture: {fileID: 2800000, guid: 233cb99c7e1e4d1418b77c5b9f8b5d7f, type: 3}
+    size: {x: 5.067, y: 1.773}
+    glow: 0
+    sway: 0
+  plants:
+  - texture: {fileID: 2800000, guid: e7d206cf942d8b1438f3d45c4075a708, type: 3}
+    size: {x: 1.528, y: 1.063}
+    glow: 1.2
+    sway: 0.06
+  - texture: {fileID: 2800000, guid: 041bd0ea710896347886caea02acbee8, type: 3}
+    size: {x: 1.006, y: 1.081}
+    glow: 0
+    sway: 0.16
+  - texture: {fileID: 2800000, guid: 4ac1d3202ce09d840b63eaf3ff1daa65, type: 3}
+    size: {x: 1.418, y: 0.605}
+    glow: 0.5
+    sway: 0.12
+  - texture: {fileID: 2800000, guid: 6e988b08fce8a574fbdeb83372147279, type: 3}
+    size: {x: 1.738, y: 0.736}
+    glow: 0
+    sway: 0
+  foreground:
+  - texture: {fileID: 2800000, guid: 041bd0ea710896347886caea02acbee8, type: 3}
+    size: {x: 1.006, y: 1.081}
+    glow: 0
+    sway: 0.1
+  music: {fileID: 8300000, guid: 750bd82551a09c84eae06ac891133f1a, type: 3}
+  starsToUnlock: 190

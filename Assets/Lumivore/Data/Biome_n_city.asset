@@ -1,0 +1,79 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4f9121ca5eaf134ca2f194f855cecc2, type: 3}
+  m_Name: Biome_n_city
+  m_EditorClassIdentifier: Lumivore::Lumivore.BiomeDef
+  id: n_city
+  displayName: Wreck Harbour
+  tagline: The lamps never went out
+  top: {r: 0.24705882, g: 0.45490196, b: 0.5176471, a: 1}
+  mid: {r: 0.101960786, g: 0.25490198, b: 0.32941177, a: 1}
+  deep: {r: 0.03137255, g: 0.09803922, b: 0.18039216, a: 1}
+  sun: {r: 0.6, g: 0.49882355, b: 0.36235297, a: 1}
+  rim: {r: 1, g: 0.8627451, b: 0.65882355, a: 1}
+  fog: 0.036
+  caustics: 0.3
+  rays: 0.3
+  darkness: 0.4
+  moteColor: {r: 1, g: 0.8627451, b: 0.6039216, a: 1}
+  bed: {fileID: 2800000, guid: c7152500816b47a40869e76b091ec852, type: 3}
+  glowingBed: 0
+  landmarks:
+  - texture: {fileID: 2800000, guid: 4f3657fd99f2fe94cadc2ae19b639def, type: 3}
+    size: {x: 9.497, y: 4.69}
+    glow: 1.1
+    sway: 0
+  - texture: {fileID: 2800000, guid: cd00d56163438204c9cf8a29cad022c9, type: 3}
+    size: {x: 7.806, y: 6.456}
+    glow: 0
+    sway: 0
+  - texture: {fileID: 2800000, guid: be0453688b9245744adaa288d76d77ab, type: 3}
+    size: {x: 7.595, y: 4.857}
+    glow: 0
+    sway: 0
+  - texture: {fileID: 2800000, guid: 4f3657fd99f2fe94cadc2ae19b639def, type: 3}
+    size: {x: 9.497, y: 4.69}
+    glow: 1.1
+    sway: 0
+  clusters:
+  - texture: {fileID: 2800000, guid: eae90c0a96c65d34799a10a5684a3cac, type: 3}
+    size: {x: 4.878, y: 2.526}
+    glow: 0
+    sway: 0
+  - texture: {fileID: 2800000, guid: 641d77b98db2e6643938516f5cde18c8, type: 3}
+    size: {x: 5.089, y: 1.443}
+    glow: 0
+    sway: 0
+  - texture: {fileID: 2800000, guid: 24f99fc18003e88479cab4f239b8359e, type: 3}
+    size: {x: 6.08, y: 4.963}
+    glow: 0
+    sway: 0
+  plants:
+  - texture: {fileID: 2800000, guid: ee2dafc193ebcff469b383691a4f6a94, type: 3}
+    size: {x: 2.795, y: 1.399}
+    glow: 0
+    sway: 0.22
+  - texture: {fileID: 2800000, guid: 9133708636fb61a4e9d53fdf22089c3f, type: 3}
+    size: {x: 0.693, y: 1.078}
+    glow: 0
+    sway: 0
+  - texture: {fileID: 2800000, guid: 4ac1d3202ce09d840b63eaf3ff1daa65, type: 3}
+    size: {x: 1.418, y: 0.605}
+    glow: 0.3
+    sway: 0.12
+  foreground:
+  - texture: {fileID: 2800000, guid: ee2dafc193ebcff469b383691a4f6a94, type: 3}
+    size: {x: 2.795, y: 1.399}
+    glow: 0
+    sway: 0.2
+  music: {fileID: 8300000, guid: 31cdbf28dbb8fe241b6fe5ad34f66ddc, type: 3}
+  starsToUnlock: 268

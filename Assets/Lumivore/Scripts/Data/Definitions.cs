@@ -7,7 +7,7 @@ namespace Lumivore
     public enum BrainKind { School, Wander, Skittish, Hunter, Lancer, Ambush, Puffer, Venom, Jelly }
     public enum ObjectiveKind { ReachStage, EatSpecies, BloomCount, Score, DevourApex, Chain, Survive }
     /// <summary>A twist on one dive: the sea itself behaves differently.</summary>
-    public enum Tide { Calm, Current, Murk, Shoal, Hunted, Thin, Cold }
+    public enum Tide { Calm, Current, Murk, Shoal, Hunted, Thin, Cold, Drift, Giants }
     public enum MutationId { QuickFins, Lantern, WideMaw, IronJaw, Surge, Stagger, SecondLight, ThickScales, Hunger, LongBloom, PearlSense, Echo, Renewal, Flash }
 
     [Serializable] public struct SpawnEntry

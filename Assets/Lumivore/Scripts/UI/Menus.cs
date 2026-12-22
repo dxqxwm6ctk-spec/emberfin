@@ -31,21 +31,21 @@ namespace Lumivore
 
     public sealed class MapScreen : Screen_
     {
-        readonly RectTransform tabs, path, detail; readonly Purse purse; readonly TextMeshProUGUI name, tag, stars; int biome, level; const int N = LevelDef.PerSea;
+        readonly RectTransform tabs, path, detail, charts; readonly Purse purse; readonly TextMeshProUGUI name, tag, stars; int biome, level; const int N = LevelDef.PerSea;
         public MapScreen(App a, Transform p) : base(a, p, "Map")
         {
             Ui.Round(Root, Cat.back, Ui.TL, 48, -40, 96, () => app.Home_()); purse = new Purse(Root); name = Ui.Text(Root, "", 72, Ui.Glow, Ui.TL, 176, -34, 1000, 84, TextAlignmentOptions.Left, true); tag = Ui.Text(Root, "", 30, Ui.Foam, Ui.TL, 180, -118, 1000, 40);
             var s = Ui.Box(Root, "Stars", Ui.TR, -292, -40, 200, 80); s.Paint(Ui.Trench.A(.80f), 40); Ui.Icon(s, Cat.star, Ui.Ember, Ui.CL, 24, 0, 42); stars = Ui.Text(s, "", 34, Ui.Glow, Ui.CR, -28, 0, 120, 60, TextAlignmentOptions.Right, true);
-            path = Ui.Box(Root, "Path", Ui.CL, 70, 30, 1160, 560); detail = Panel(Ui.CR, -48, 20, 520, 560); tabs = Ui.Box(Root, "Tabs", Ui.BC, 0, 40, 1824, 204);
+            charts = Ui.Box(Root, "Charts", Ui.TR, -520, -40, 436, 80); charts.Paint(Ui.Trench.A(.80f), 40); path = Ui.Box(Root, "Path", Ui.CL, 70, 30, 1160, 560); detail = Panel(Ui.CR, -48, 20, 520, 560); tabs = Ui.Box(Root, "Tabs", Ui.BC, 0, 40, 1824, 204);
         }
         public override void Refresh() { var l = app.NextLevel; level = l.index; biome = l.Sea; stars.text = Save.TotalStars.ToString(); Draw(true); }
         bool Unlocked(int b) => Save.TotalStars >= Cat.biomes[b].starsToUnlock;
         void Draw(bool scene)
         {
-            var b = Cat.biomes[biome]; if (scene) app.Backdrop(Cat.levels[biome * N]); name.text = b.displayName; tag.text = b.tagline; Ui.Clear(tabs); Ui.Clear(path);
-            for (int i = 0; i <= Cat.biomes.Length; i++)
+            var b = Cat.biomes[biome]; if (scene) app.Backdrop(Cat.levels[biome * N]); name.text = b.displayName; tag.text = b.tagline; Ui.Clear(tabs); Ui.Clear(path); Charts(); const int Per = LevelDef.SeasPerChart; int first = biome / Per * Per;
+            for (int t = 0; t <= Per; t++)
             {
-                int k = i; bool endless = i == Cat.biomes.Length, on = !endless && i == biome, open = endless ? Save.StarsAt(5) > 0 : Unlocked(i); var r = Ui.Box(tabs, "Tab", Ui.TL, i % 5 * 368, -i / 5 * 106, 352, 96); r.Paint(on ? Ui.Shelf.A(.96f) : Ui.Trench.A(.80f), 48, null, true);
+                int i = first + t, k = i; bool endless = t == Per, on = !endless && i == biome, open = endless ? Save.StarsAt(5) > 0 : Unlocked(i); var r = Ui.Box(tabs, "Tab", Ui.TL, t % 5 * 368, -(t / 5) * 106, 352, 96); r.Paint(on ? Ui.Shelf.A(.96f) : Ui.Trench.A(.80f), 48, null, true);
                 float x = 40; if (!open) { Ui.Icon(r, Cat.locked, Ui.Mist, Ui.CL, 34, 0, 36); x = 86; } Ui.Text(r, endless ? "Endless drift" : Cat.biomes[i].displayName, 28, open ? Ui.Foam : Ui.Mist, Ui.CL, x, 16, 260, 40);
                 string sub = endless ? open ? $"Best {Save.bestEndless:N0}" : "Clear dive 6" : open ? $"{Enumerable.Range(i * N, N).Sum(n => Save.StarsAt(n))} of {N * 3} stars" : $"Needs {Cat.biomes[i].starsToUnlock} stars"; Ui.Text(r, sub, 22, Ui.Mist, Ui.CL, x, -20, 260, 32);
                 if (open) Ui.Tappable(r, () => { if (endless) { app.Dive(Cat.endless); return; } biome = k; level = biome * N + FirstOpen(biome); Draw(true); });
@@ -60,6 +60,14 @@ namespace Lumivore
             }
             Detail();
         }
+        /// <summary>Nine seas fit one chart; this switches between the seas by day and after dark.</summary>
+        void Charts()
+        {
+            Ui.Clear(charts); int now = biome / LevelDef.SeasPerChart;
+            for (int c = 0; c < 2; c++) { int k = c; bool on = c == now; var r = Ui.Box(charts, "Chart", Ui.CL, 6 + c * 214, 0, 210, 68); if (on) r.Paint(Ui.Shelf.A(.96f), 34, null, true); else r.Paint(Ui.Trench.A(0), 34, null, true); Ui.Text(r, c == 0 ? "By day" : "After dark", 28, on ? Ui.Foam : Ui.Mist, Ui.CC, 0, 0, 200, 40, TextAlignmentOptions.Center); if (!on) Ui.Tappable(r, () => { biome = k * LevelDef.SeasPerChart; for (int b = biome; b < biome + LevelDef.SeasPerChart && Unlocked(b); b++) if (Save.StarsAt(b * N + N - 1) == 0) { biome = b; break; } level = biome * N + (Unlocked(biome) ? FirstOpen(biome) : 0); Draw(true); }); }
+        }
+        /// <summary>Shows a given sea, for tests and captures.</summary>
+        public void Peek(int sea) { biome = sea; level = sea * N; Draw(true); }
         int FirstOpen(int b) { for (int i = 0; i < N; i++) if (Save.StarsAt(b * N + i) == 0) return i; return 0; }
         void Detail()
         {

@@ -1,6 +1,6 @@
 # Emberfin
 
-A landscape arcade game for Android and iOS. The sea went dark; you are a small fish that eats light. Eat what is smaller, avoid what is not, grow through five stages and choose a change at each one.
+A landscape arcade game for Android and iOS. The sea went dark; you are a small fish that eats light. Eat what is smaller, avoid what is not, grow through five stages and choose a change at each one. 216 dives in eighteen seas: nine by day, nine after dark, plus an endless drift.
 
 ![Emberfin running](Docs/first-look.png)
 
@@ -39,7 +39,7 @@ Edit the tables in `Editor/ProjectBuilder.cs`, then run **Lumivore > Rebuild pro
 ./unity.sh Setup            rebuild content
 ./cycle.sh setup            rebuild content and the Windows test player
 ./play.sh out -level 4 -seconds 40    the bot plays one dive and saves screenshots to Build/shots/out
-./balance.sh 1              the bot plays all 108 dives, headless, one result line each
+FIRST=0 ./balance.sh 1      the bot plays the 108 day dives, headless, one result line each; FIRST=9 for the 108 night dives
 ```
 
 Unit and content tests: Window > General > Test Runner > EditMode.
