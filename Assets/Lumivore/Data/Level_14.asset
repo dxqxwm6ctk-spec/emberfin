@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 90ecb06c75a3b7e469b9bd39f1c0f507, type: 3}
   m_Name: Level_14
   m_EditorClassIdentifier: Lumivore::Lumivore.LevelDef
-  biome: {fileID: 11400000, guid: ff8d43b33b9382b4589bbf3b76ca5cae, type: 2}
+  biome: {fileID: 11400000, guid: 00ea1baa32a61ae4cab218ecc61ca8f3, type: 2}
+  tide: 0
   index: 13
   seed: 232
   objective: 1
-  targetSpecies: {fileID: 11400000, guid: ce898d477e79b52428a5c74fca76600c, type: 2}
-  target: 22
-  growth: 67000000f4000000b50100009d020000
-  parSeconds: 145
+  targetSpecies: {fileID: 11400000, guid: 34e08537ae770d842a0fa40fa0b80ebf, type: 2}
+  target: 18
+  growth: 56000000cc0000006c0100002d020000
+  parSeconds: 70
+  bonusStage: 0
   endless: 0
   spawns:
   - species: {fileID: 11400000, guid: 112405dc3663ce748aaadf68096f6da4, type: 2}
     fromStage: 0
     toStage: 2
-    count: 23
+    count: 24
     group: 6
     sizeScale: 1
   - species: {fileID: 11400000, guid: d13b940a05fe0f14783f63f62bc09409, type: 2}
@@ -46,33 +48,33 @@ MonoBehaviour:
     count: 12
     group: 5
     sizeScale: 1
-  - species: {fileID: 11400000, guid: 2d76414c5db839e4991a5a7a34ea145d, type: 2}
+  - species: {fileID: 11400000, guid: d6f4643baee3154448fd0716a9322576, type: 2}
     fromStage: 0
     toStage: 4
-    count: 1
-    group: 1
-    sizeScale: 1
-  - species: {fileID: 11400000, guid: a571cb57ba3b35d4c874f8e18d69daf8, type: 2}
-    fromStage: 0
-    toStage: 4
-    count: 4
+    count: 2
     group: 1
     sizeScale: 1
   - species: {fileID: 11400000, guid: 89e9ad437c2940c48916bc71557f5a64, type: 2}
+    fromStage: 0
+    toStage: 4
+    count: 1
+    group: 1
+    sizeScale: 1
+  - species: {fileID: 11400000, guid: 5038a2db8b0642c499407dcb71b49bff, type: 2}
     fromStage: 1
     toStage: 4
     count: 1
+    group: 1
+    sizeScale: 1
+  - species: {fileID: 11400000, guid: fba4ced8065cbc043aef4c2b7dc04e2b, type: 2}
+    fromStage: 1
+    toStage: 4
+    count: 3
     group: 1
     sizeScale: 1
   - species: {fileID: 11400000, guid: 9a2c1c23db21ffc4a826665c30b113fa, type: 2}
     fromStage: 2
     toStage: 4
     count: 1
-    group: 1
-    sizeScale: 1
-  - species: {fileID: 11400000, guid: d6f4643baee3154448fd0716a9322576, type: 2}
-    fromStage: 2
-    toStage: 4
-    count: 2
     group: 1
     sizeScale: 1

@@ -21,49 +21,50 @@ namespace Lumivore
         public HomeScreen(App a, Transform p) : base(a, p, "Home")
         {
             purse = new Purse(Root, -164); Ui.Round(Root, Cat.gear, Ui.TR, -48, -40, 96, () => app.Open(app.Settings)); var c = Ui.Box(Root, "Column", Ui.CL, 110, 10, 860, 700);
-            Ui.Text(c, "Emberfin", 168, Ui.Glow, Ui.TL, -6, 0, 900, 180, TextAlignmentOptions.Left, true); next = Ui.Text(c, "", 44, Ui.Foam, Ui.TL, 0, -214, 860, 56, TextAlignmentOptions.Left, true); goal = Ui.Text(c, "", 32, Ui.Mist, Ui.TL, 0, -274, 860, 44);
+            Ui.Text(c, "Emberfin", 168, Ui.Glow, Ui.TL, -6, 0, 900, 180, TextAlignmentOptions.Left, true); next = Ui.Text(c, "", 44, Ui.Foam, Ui.TL, 0, -214, 860, 56, TextAlignmentOptions.Left, true); goal = Ui.Text(c, "", 32, Ui.Foam, Ui.TL, 0, -274, 860, 44);
             Ui.Button(c, "Dive", Ui.Style.Primary, Ui.TL, 0, -370, 400, 124, () => app.Dive(app.NextLevel)); Ui.Button(c, "Map", Ui.Style.Quiet, Ui.TL, 0, -536, 200, 92, () => app.Open(app.Map)); Ui.Button(c, "Fish", Ui.Style.Quiet, Ui.TL, 224, -536, 200, 92, () => app.Open(app.Fish));
             var m = Ui.Button(c, "Missions", Ui.Style.Quiet, Ui.TL, 448, -536, 250, 92, () => app.Open(app.Missions)); var d = Ui.Box(m.transform, "New", Ui.TR, 2, 2, 26, 26); d.Paint(Ui.Ember, 0, Cat.disc); dot = d.gameObject;
         }
-        public override void Refresh() { var l = app.NextLevel; next.text = $"{l.biome.displayName}, dive {l.index % 6 + 1}"; goal.text = l.Describe(); dot.SetActive(Missions.AnyClaimable()); }
+        public override void Refresh() { var l = app.NextLevel; next.text = $"{l.biome.displayName}, dive {l.Number}"; goal.text = l.Describe(); dot.SetActive(Missions.AnyClaimable()); }
         public override void Tick() => purse.Tick();
     }
 
     public sealed class MapScreen : Screen_
     {
-        readonly RectTransform tabs, path, detail; readonly Purse purse; readonly TextMeshProUGUI name, tag, stars; int biome, level;
+        readonly RectTransform tabs, path, detail; readonly Purse purse; readonly TextMeshProUGUI name, tag, stars; int biome, level; const int N = LevelDef.PerSea;
         public MapScreen(App a, Transform p) : base(a, p, "Map")
         {
             Ui.Round(Root, Cat.back, Ui.TL, 48, -40, 96, () => app.Home_()); purse = new Purse(Root); name = Ui.Text(Root, "", 72, Ui.Glow, Ui.TL, 176, -34, 1000, 84, TextAlignmentOptions.Left, true); tag = Ui.Text(Root, "", 30, Ui.Foam, Ui.TL, 180, -118, 1000, 40);
             var s = Ui.Box(Root, "Stars", Ui.TR, -292, -40, 200, 80); s.Paint(Ui.Trench.A(.80f), 40); Ui.Icon(s, Cat.star, Ui.Ember, Ui.CL, 24, 0, 42); stars = Ui.Text(s, "", 34, Ui.Glow, Ui.CR, -28, 0, 120, 60, TextAlignmentOptions.Right, true);
-            path = Ui.Box(Root, "Path", Ui.CL, 70, 30, 1160, 560); detail = Panel(Ui.CR, -48, 20, 520, 560); tabs = Ui.Box(Root, "Tabs", Ui.BC, 0, 44, 1824, 116);
+            path = Ui.Box(Root, "Path", Ui.CL, 70, 30, 1160, 560); detail = Panel(Ui.CR, -48, 20, 520, 560); tabs = Ui.Box(Root, "Tabs", Ui.BC, 0, 40, 1824, 204);
         }
-        public override void Refresh() { var l = app.NextLevel; level = l.index; biome = l.index / 6; stars.text = Save.TotalStars.ToString(); Draw(true); }
+        public override void Refresh() { var l = app.NextLevel; level = l.index; biome = l.Sea; stars.text = Save.TotalStars.ToString(); Draw(true); }
         bool Unlocked(int b) => Save.TotalStars >= Cat.biomes[b].starsToUnlock;
         void Draw(bool scene)
         {
-            var b = Cat.biomes[biome]; if (scene) app.Backdrop(Cat.levels[biome * 6]); name.text = b.displayName; tag.text = b.tagline; Ui.Clear(tabs); Ui.Clear(path);
-            for (int i = 0; i < 5; i++)
+            var b = Cat.biomes[biome]; if (scene) app.Backdrop(Cat.levels[biome * N]); name.text = b.displayName; tag.text = b.tagline; Ui.Clear(tabs); Ui.Clear(path);
+            for (int i = 0; i <= Cat.biomes.Length; i++)
             {
-                int k = i; bool endless = i == 4, on = !endless && i == biome, open = endless ? Save.StarsAt(5) > 0 : Unlocked(i); var r = Ui.Box(tabs, "Tab", Ui.CL, i * 368, 0, 352, 108); r.Paint(on ? Ui.Shelf.A(.96f) : Ui.Trench.A(.80f), 54, null, true);
+                int k = i; bool endless = i == Cat.biomes.Length, on = !endless && i == biome, open = endless ? Save.StarsAt(5) > 0 : Unlocked(i); var r = Ui.Box(tabs, "Tab", Ui.TL, i % 5 * 368, -i / 5 * 106, 352, 96); r.Paint(on ? Ui.Shelf.A(.96f) : Ui.Trench.A(.80f), 48, null, true);
                 float x = 40; if (!open) { Ui.Icon(r, Cat.locked, Ui.Mist, Ui.CL, 34, 0, 36); x = 86; } Ui.Text(r, endless ? "Endless drift" : Cat.biomes[i].displayName, 28, open ? Ui.Foam : Ui.Mist, Ui.CL, x, 16, 260, 40);
-                string sub = endless ? open ? $"Best {Save.bestEndless:N0}" : "Clear dive 6" : open ? $"{Enumerable.Range(i * 6, 6).Sum(n => Save.StarsAt(n))} of 18 stars" : $"Needs {Cat.biomes[i].starsToUnlock} stars"; Ui.Text(r, sub, 22, Ui.Mist, Ui.CL, x, -20, 260, 32);
-                if (open) Ui.Tappable(r, () => { if (endless) { app.Dive(Cat.endless); return; } biome = k; level = biome * 6 + FirstOpen(biome); Draw(true); });
+                string sub = endless ? open ? $"Best {Save.bestEndless:N0}" : "Clear dive 6" : open ? $"{Enumerable.Range(i * N, N).Sum(n => Save.StarsAt(n))} of {N * 3} stars" : $"Needs {Cat.biomes[i].starsToUnlock} stars"; Ui.Text(r, sub, 22, Ui.Mist, Ui.CL, x, -20, 260, 32);
+                if (open) Ui.Tappable(r, () => { if (endless) { app.Dive(Cat.endless); return; } biome = k; level = biome * N + FirstOpen(biome); Draw(true); });
             }
-            Vector2 P(int i) => new(100 + i * 192, 280 + (i % 2 == 0 ? -92 : 92));
-            for (int i = 0; i < 5; i++) { Vector2 a = P(i), c = P(i + 1); for (int d = 1; d < 8; d++) { float k = d / 8f; var q = Vector2.Lerp(a, c, k); q.y = Mathf.Lerp(a.y, c.y, Mathf.SmoothStep(0, 1, k)); if ((q - a).magnitude < 84 || (q - c).magnitude < 84) continue; var s = Ui.Box(path, "Step", Ui.BL, q.x, q.y, 14, 14); s.pivot = Ui.CC; s.Paint(app.IsOpen(biome * 6 + i + 1) ? Ui.Glow.A(.9f) : Ui.Mist.A(.4f), 0, Cat.disc); } }
-            for (int i = 0; i < 6; i++)
+            // Two rows that snake: left to right, then back.
+            Vector2 P(int i) => new(100 + (i < 6 ? i : 11 - i) * 192, (i < 6 ? 424 : 156) + (i % 2 == 0 ? -34 : 34));
+            for (int i = 0; i < N - 1; i++) { Vector2 a = P(i), c = P(i + 1); for (int d = 1; d < 8; d++) { float k = d / 8f; var q = Vector2.Lerp(a, c, k); q.y = Mathf.Lerp(a.y, c.y, Mathf.SmoothStep(0, 1, k)); if ((q - a).magnitude < (a.x == c.x ? 124 : 76) || (q - c).magnitude < 76) continue; var s = Ui.Box(path, "Step", Ui.BL, q.x, q.y, 14, 14); s.pivot = Ui.CC; s.Paint(app.IsOpen(biome * N + i + 1) ? Ui.Glow.A(.9f) : Ui.Mist.A(.4f), 0, Cat.disc); } }
+            for (int i = 0; i < N; i++)
             {
-                int n = biome * 6 + i; bool open = app.IsOpen(n), sel = n == level; var q = P(i); var r = Ui.Box(path, "Node", Ui.BL, q.x, q.y, 144, 144); r.pivot = Ui.CC; if (sel) { var h = Ui.Box(r, "Ring", Ui.CC, 0, 0, 184, 184); h.Paint(Ui.Glow, 0, Cat.ring); } var disc = Ui.Fill(r, "Disc"); disc.Paint(sel ? Ui.Ember : open ? Ui.Shelf : Ui.Trench.A(.8f), 0, Cat.disc);
-                if (open) Ui.Text(r, (i + 1).ToString(), 62, sel ? Ui.Abyss : Ui.Foam, Ui.CC, 0, 2, 140, 80, TextAlignmentOptions.Center, true); else Ui.Icon(r, Cat.locked, Ui.Mist, Ui.CC, 0, 0, 48); if (open) for (int s = 0; s < 3; s++) Ui.Icon(r, Cat.star, s < Save.StarsAt(n) ? Ui.Ember : Ui.Abyss.A(.6f), Ui.BC, (s - 1) * 44, -50 + (s == 1 ? -8 : 0), 40); if (open) Ui.Tappable(r, () => { level = n; Draw(false); });
+                int n = biome * N + i; bool open = app.IsOpen(n), sel = n == level; var q = P(i); var r = Ui.Box(path, "Node", Ui.BL, q.x, q.y, 116, 116); r.pivot = Ui.CC; if (sel) { var h = Ui.Box(r, "Ring", Ui.CC, 0, 0, 150, 150); h.Paint(Ui.Glow, 0, Cat.ring); } var disc = Ui.Fill(r, "Disc"); disc.Paint(sel ? Ui.Ember : open ? Ui.Shelf : Ui.Trench.A(.8f), 0, Cat.disc);
+                if (open) Ui.Text(r, (i + 1).ToString(), 50, sel ? Ui.Abyss : Ui.Foam, Ui.CC, 0, 2, 140, 80, TextAlignmentOptions.Center, true); else Ui.Icon(r, Cat.locked, Ui.Mist, Ui.CC, 0, 0, 40); if (open) for (int s = 0; s < 3; s++) Ui.Icon(r, Cat.star, s < Save.StarsAt(n) ? Ui.Ember : Ui.Abyss.A(.6f), Ui.BC, (s - 1) * 36, -40 + (s == 1 ? -7 : 0), 34); if (open) Ui.Tappable(r, () => { level = n; Draw(false); });
             }
             Detail();
         }
-        int FirstOpen(int b) { for (int i = 0; i < 6; i++) if (Save.StarsAt(b * 6 + i) == 0) return i; return 0; }
+        int FirstOpen(int b) { for (int i = 0; i < N; i++) if (Save.StarsAt(b * N + i) == 0) return i; return 0; }
         void Detail()
         {
-            Ui.Clear(detail); var l = Cat.levels[level]; Ui.Text(detail, $"Dive {level % 6 + 1}", 30, Ui.Mist, Ui.TL, 44, -40, 400, 40); Ui.Text(detail, l.Describe(), 46, Ui.Glow, Ui.TL, 44, -84, 432, 130, TextAlignmentOptions.TopLeft, true); Row(-236, "Clear the dive", Save.StarsAt(level) > 0); Row(-290, "Take no bites", Save.StarsAt(level) > 1); Row(-344, $"Finish within {Ui.Time(l.parSeconds)}", Save.StarsAt(level) > 2);
-            var b = Ui.Button(detail, "Dive", Ui.Style.Primary, Ui.BC, 0, 40, 432, 112, () => app.Dive(l)); Ui.SetEnabled(b, app.IsOpen(level));
+            Ui.Clear(detail); var l = Cat.levels[level]; Ui.Text(detail, $"Dive {l.Number}", 30, Ui.Mist, Ui.TL, 44, -40, 400, 40); Ui.Text(detail, l.Describe(), 46, Ui.Glow, Ui.TL, 44, -84, 432, 130, TextAlignmentOptions.TopLeft, true); Row(-196, "Clear the dive", Save.StarsAt(level) > 0); Row(-242, "Take no bites", Save.StarsAt(level) > 1); Row(-288, l.objective == ObjectiveKind.Survive ? $"Grow to stage {l.bonusStage + 1}" : $"Finish within {Ui.Time(l.parSeconds)}", Save.StarsAt(level) > 2); if (l.tide != Tide.Calm) Ui.Text(detail, $"{l.TideName}. {l.TideLine}.", 22, Ui.Ember, Ui.TL, 44, -336, 440, 58);
+            var b = Ui.Button(detail, "Dive", Ui.Style.Primary, Ui.BC, 0, 36, 432, 104, () => app.Dive(l)); Ui.SetEnabled(b, app.IsOpen(level));
         }
         void Row(float y, string s, bool on) { Ui.Icon(detail, Cat.star, on ? Ui.Ember : Ui.Mist.A(.35f), Ui.TL, 44, y, 36); Ui.Text(detail, s, 28, Ui.Foam, Ui.TL, 96, y, 400, 38); }
         public override void Tick() => purse.Tick();

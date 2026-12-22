@@ -13,13 +13,15 @@ MonoBehaviour:
   m_Name: Level_01
   m_EditorClassIdentifier: Lumivore::Lumivore.LevelDef
   biome: {fileID: 11400000, guid: 242be86f92b22ec49a36c65f3466a2b7, type: 2}
+  tide: 0
   index: 0
   seed: 11
   objective: 0
   targetSpecies: {fileID: 0}
   target: 2
   growth: 50000000be0000005401000008020000
-  parSeconds: 50
+  parSeconds: 60
+  bonusStage: 0
   endless: 0
   spawns:
   - species: {fileID: 11400000, guid: 112405dc3663ce748aaadf68096f6da4, type: 2}

@@ -16,7 +16,7 @@ namespace Lumivore
         public readonly List<FishAgent> Agents = new(); readonly Stack<FishAgent> pool = new(); SeaBuilder sea; BackgroundLife life; SpawnDirector director;
         public int Score, Chain, BestChain, Eaten, Blooms, HeartsLost, Collected; public float ChainLeft, BloomMeter, BloomLeft, Elapsed; public int TargetEaten; bool revived, apexEaten, pendingWin; float hitStop, slow, alertCool, stateT, attractSwim; System.Random draftRng = new(); GameObject actors;
         public bool Blooming => BloomLeft > 0; public int Stage => Player.Stage; public float StageProgress => Stage >= Rules.Stages - 1 ? Mathf.Clamp01(Player.Growth / 500f) : Mathf.Clamp01(Player.Growth / Level.growth[Stage]);
-        public int Objective => Level.objective switch { ObjectiveKind.ReachStage => Stage, ObjectiveKind.EatSpecies => TargetEaten, ObjectiveKind.BloomCount => Blooms, ObjectiveKind.Score => Score, _ => apexEaten ? 1 : 0 };
+        public int Objective => Level.objective switch { ObjectiveKind.ReachStage => Stage, ObjectiveKind.EatSpecies => TargetEaten, ObjectiveKind.BloomCount => Blooms, ObjectiveKind.Score => Score, ObjectiveKind.Chain => BestChain, ObjectiveKind.Survive => (int)Elapsed, _ => apexEaten ? 1 : 0 };
         public int ObjectiveTarget => Level.endless ? int.MaxValue : Level.objective == ObjectiveKind.DevourApex ? 1 : Level.target;
         public FishAgent Threat { get; private set; } public SpeciesDef LastBiter { get; private set; }
 
@@ -27,14 +27,14 @@ namespace Lumivore
 
         void Prepare(LevelDef lv)
         {
-            foreach (var a in Agents) { a.Despawn(); pool.Push(a); } Agents.Clear(); Level = lv; Sea.Apply(lv.biome); sea.Build(lv.biome, lv.seed); Fx.Biome(lv.biome);
+            foreach (var a in Agents) { a.Despawn(); pool.Push(a); } Agents.Clear(); Level = lv; Sea.Apply(lv.biome, lv.tide == Tide.Murk); Fx.Flow(0); sea.Build(lv.biome, lv.seed); Fx.Biome(lv.biome);
             Score = Chain = BestChain = Eaten = Blooms = HeartsLost = Collected = TargetEaten = 0; ChainLeft = BloomMeter = BloomLeft = Elapsed = hitStop = slow = 0; revived = apexEaten = pendingWin = false; Threat = null; Sea.Bloom01 = 0; Input.Clear(); life.Reset(cam.transform.position);
         }
         public void Attract(LevelDef lv) { Prepare(lv); State = SessionState.Attract; var d = SaveService.Data; Player.Begin(catalog.heroes[d.hero], catalog.skins[d.skin], new Vector2(4, 1)); Rig.Snap(new Vector2(4, 1), 1); director.Fill(); Set(SessionState.Attract); }
         /// <summary>Menus that need the space ask for an empty sea.</summary>
         public void ShowActors(bool on) => actors.SetActive(on);
         public void ShowHero(HeroDef h, SkinDef s) { var p = Player.Body.Pos; Player.Begin(h, s, p); Fx.Motes(p, 14, s.glow, 3); }
-        public void Begin(LevelDef lv) { Prepare(lv); actors.SetActive(true); var d = SaveService.Data; Player.Begin(catalog.heroes[d.hero], catalog.skins[d.skin], new Vector2(0, 2)); Rig.Snap(Player.Body.Pos, Player.Body.Size * .4f); director.Fill(); Set(SessionState.Playing); AudioDirector.I?.Music(lv.biome.music); }
+        public void Begin(LevelDef lv) { Prepare(lv); actors.SetActive(true); var d = SaveService.Data; Player.Begin(catalog.heroes[d.hero], catalog.skins[d.skin], new Vector2(0, 2), lv.tide); Rig.Snap(Player.Body.Pos, Player.Body.Size * .4f); director.Fill(); Set(SessionState.Playing); AudioDirector.I?.Music(lv.biome.music); }
         public void Pause(bool on) { if (on && State == SessionState.Playing) Set(SessionState.Paused); else if (!on && State == SessionState.Paused) Set(SessionState.Playing); }
         public void Quit() { Time.timeScale = 1; }
 
@@ -50,14 +50,15 @@ namespace Lumivore
             if (Level == null) return; float udt = Mathf.Min(Time.unscaledDeltaTime, .05f); stateT += udt; hitStop -= udt; slow = Mathf.MoveTowards(slow, 0, udt); bool live = State is SessionState.Playing or SessionState.Dying or SessionState.Attract or SessionState.Over;
             if (live) Time.timeScale = hitStop > 0 ? .06f : slow > 0 ? .3f : 1; float dt = live ? Mathf.Min(Time.deltaTime, .05f) : 0; if (live) Simulate(dt);
             float b = Blooming ? 1 : 0; Sea.Bloom01 = Mathf.MoveTowards(Sea.Bloom01, b, udt * (b > 0 ? 3 : 1.2f)); var pb = Player.Body; Rig.Danger = State == SessionState.Playing ? Player.Hearts <= 1 ? .75f : Threat != null && Threat.Hunting ? .55f : 0 : 0;
-            Rig.Tick(State == SessionState.Attract ? pb.Pos + new Vector2(-1.45f, .05f) : pb.Pos, pb.Vel, pb.Size, Sea.Bloom01, State == SessionState.Attract, dt, udt); sea.Follow(cam.transform.position); Fx.Follow(cam.transform.position); if (dt > 0) { Fx.Tick(dt, pb.Pos); life.Tick(cam.transform.position, dt); }
-            Sea.Commit(pb.transform.position, Player.Alive ? Player.LightRadius : .1f, Color.Lerp(pb.GlowColor, new Color(1, .80f, .52f), .35f), Player.Alive ? Mathf.Lerp(.35f, .85f, Player.Light01) + Level.biome.darkness * .7f : 0);
+            Rig.Tick(State == SessionState.Attract ? pb.Pos + Rig.MenuOffset : pb.Pos, pb.Vel, pb.Size, Sea.Bloom01, State == SessionState.Attract, dt, udt); sea.Follow(cam.transform.position); Fx.Follow(cam.transform.position); if (dt > 0) { Fx.Tick(dt, pb.Pos); life.Tick(cam.transform.position, dt); }
+            Sea.Commit(pb.transform.position, Player.Alive ? Player.LightRadius : .1f, Color.Lerp(pb.GlowColor, new Color(1, .80f, .52f), .35f), Player.Alive ? Mathf.Lerp(.35f, .85f, Player.Light01) + Level.biome.darkness * .7f + (Level.tide == Tide.Murk ? .4f : 0) : 0);
         }
 
         void Simulate(float dt)
         {
             alertCool -= dt; if (State == SessionState.Playing) { Elapsed += dt; Input.Tick(cam, Player.Body.Pos); if (Input.Dash) Player.TryDash(Input.Stick, this); director.Tick(dt); }
             Vector2 stick = State == SessionState.Playing ? Input.Stick : Vector2.zero; if (State == SessionState.Attract) { attractSwim += dt; Player.Light01 = 1; Player.Invulnerable = 0; }
+            if (State == SessionState.Playing && Level.tide == Tide.Current) { float flow = Mathf.Sin(Elapsed * .42f) * 2.6f; Fx.Flow(flow * 1.5f); Player.Body.Pos += new Vector2(flow * dt, 0); foreach (var a in Agents) if (!a.Body.Def.IsPredator) a.Body.Pos += new Vector2(flow * .6f * dt, 0); }
             Player.Tick(stick, this, dt); if (State == SessionState.Attract) { var p = new Vector2(4 + Mathf.Sin(attractSwim * .5f) * .08f, 1 + Mathf.Sin(attractSwim * .9f) * .06f); Player.Body.Vel = Vector2.zero; Player.Body.Pos = p; }
             for (int i = Agents.Count - 1; i >= 0; i--) { var a = Agents[i]; a.Tick(this, dt); if (State == SessionState.Playing || State == SessionState.Dying) Contact(a); }
             if (State != SessionState.Playing) { if (State == SessionState.Dying && stateT > 1.5f) { Set(SessionState.Over); if (!revived && (Services.Ads.IsReady || SaveService.Data.pearls >= ReviveCost)) Died?.Invoke(); else Finish(false); } return; }

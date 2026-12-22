@@ -100,38 +100,57 @@ namespace Lumivore.EditorTools
         {
             c.biomes = new[] {
                 Biome("reef", "Sunlit Reef", "Where the light began", "36c9dd", "0f7cc0", "0b3a90", C("fff0cc"), C("a8fbff"), .034f, .9f, .30f, 0, "e8ffff", 0, new[] { P("reef_arch"), P("reef_b"), P("ruin") }, new[] { P("reef_a"), P("reef_b"), P("reef_c") }, new[] { P("coral_branch", 0, .05f), P("coral_fan", 0, .16f), P("coral_table"), P("sponge"), P("anemone", 0, .12f) }, new[] { P("coral_branch", 0, .05f), P("coral_fan", 0, .1f) }),
-                Biome("kelp", "Kelp Cathedral", "Tall, green and watchful", "6cc48c", "18716f", "052f3a", C("ffe39a"), C("c8ffd0"), .042f, .7f, .36f, .15f, "f4ffd0", 7, new[] { P("krock_a"), P("kelp_a", 0, .5f), P("kelp_b", 0, .5f), P("ruin") }, new[] { P("krock_a"), P("krock_b"), P("kelp_a", 0, .5f), P("kelp_b", 0, .5f) }, new[] { P("grass", 0, .22f), P("kelp_a", 0, .5f), P("anemone", 0, .12f), P("sponge") }, new[] { P("grass", 0, .2f), P("coral_fan", 0, .1f) }),
-                Biome("abyss", "Midnight Trench", "Not every light is food", "123a88", "081a50", "030822", C("7fa8ff", .42f), C("8a90ff"), .030f, .12f, .16f, .85f, "8affea", 18, new[] { P("ribs"), P("abyss_a", 1.2f), P("abyss_b", 1.2f) }, new[] { P("abyss_a", 1.2f), P("abyss_b", 1.2f) }, new[] { P("glowpoly", 1.6f, .06f), P("coral_fan", .3f, .12f), P("anemone", 1, .12f) }, new[] { P("coral_fan", 0, .1f) }),
-                Biome("vent", "Ember Vents", "The sea has a pulse here", "5c1f38", "320f2a", "120518", C("ff9a5a", .55f), C("ffb48a"), .036f, .15f, .14f, .6f, "ffb46a", 32, new[] { P("lava_arch", 1.3f), P("vent", 1.2f), P("ribs") }, new[] { P("lava_a", 1.4f), P("vent", 1.2f) }, new[] { P("glowpoly", 1, .06f), P("sponge"), P("coral_fan", 0, .12f) }, new[] { P("coral_fan", 0, .1f) }) };
+                Biome("kelp", "Kelp Cathedral", "Tall, green and watchful", "6cc48c", "18716f", "052f3a", C("ffe39a"), C("c8ffd0"), .042f, .7f, .36f, .15f, "f4ffd0", 14, new[] { P("krock_a"), P("kelp_a", 0, .5f), P("kelp_b", 0, .5f), P("ruin") }, new[] { P("krock_a"), P("krock_b"), P("kelp_a", 0, .5f), P("kelp_b", 0, .5f) }, new[] { P("grass", 0, .22f), P("kelp_a", 0, .5f), P("anemone", 0, .12f), P("sponge") }, new[] { P("grass", 0, .2f), P("coral_fan", 0, .1f) }),
+                Biome("dusk", "Dusk Gardens", "The warm hour, all day long", "ea8266", "93406f", "2f1d58", C("ffd6a0"), C("ffc4a4"), .036f, .7f, .34f, .05f, "ffe2bc", 32, new[] { P("dusk_fan"), P("dusk_a"), P("dusk_fan") }, new[] { P("dusk_a"), P("dusk_b"), P("dusk_fan") }, new[] { P("coral_branch", 0, .05f), P("anemone", 0, .12f), P("sponge"), P("coral_fan", 0, .16f) }, new[] { P("coral_branch", 0, .05f), P("coral_fan", 0, .1f) }),
+                Biome("city", "Sunken City", "Someone lived here once", "62bfa6", "1f6876", "0a2844", C("f2ffd4"), C("b8ffe0"), .042f, .55f, .42f, .2f, "e0ffe8", 50, new[] { P("city_arch"), P("ruin"), P("city_tower") }, new[] { P("city_jars"), P("krock_b"), P("city_tower"), P("krock_a") }, new[] { P("grass", 0, .22f), P("sponge"), P("coral_table"), P("anemone", 0, .12f) }, new[] { P("grass", 0, .2f), P("coral_fan", 0, .1f) }),
+                Biome("ice", "Frostlight Shelf", "Clear, still and very cold", "8fcdea", "3f8cc2", "173f80", C("e8f6ff", .8f), C("d2f2ff"), .036f, .5f, .2f, 0, "ffffff", 70, new[] { P("ice_arch"), P("ice_spire"), P("ice_a") }, new[] { P("ice_a"), P("ice_b"), P("ice_spire") }, new[] { P("ice_b"), P("coral_table"), P("anemone", 0, .1f) }, new[] { P("coral_fan", 0, .1f) }),
+                Biome("abyss", "Midnight Trench", "Not every light is food", "123a88", "081a50", "030822", C("7fa8ff", .42f), C("8a90ff"), .030f, .12f, .16f, .85f, "8affea", 92, new[] { P("ribs"), P("abyss_a", 1.2f), P("abyss_b", 1.2f) }, new[] { P("abyss_a", 1.2f), P("abyss_b", 1.2f) }, new[] { P("glowpoly", 1.6f, .06f), P("coral_fan", .3f, .12f), P("anemone", 1, .12f) }, new[] { P("coral_fan", 0, .1f) }),
+                Biome("crystal", "Crystal Hollow", "Light with nothing behind it", "4a3392", "21155a", "0b0728", C("b896ff", .5f), C("cfa8ff"), .032f, .2f, .18f, .7f, "d4b4ff", 114, new[] { P("crystal_arch", .8f), P("crystal_a", .7f), P("ribs") }, new[] { P("crystal_a", .7f), P("crystal_b", .7f) }, new[] { P("glowpoly", 1.3f, .06f), P("crystal_b", .7f), P("anemone", .5f, .12f) }, new[] { P("coral_fan", 0, .1f) }),
+                Biome("vent", "Ember Vents", "The sea has a pulse here", "5c1f38", "320f2a", "120518", C("ff9a5a", .55f), C("ffb48a"), .036f, .15f, .14f, .6f, "ffb46a", 138, new[] { P("lava_arch", 1.3f), P("vent", 1.2f), P("ribs") }, new[] { P("lava_a", 1.4f), P("vent", 1.2f) }, new[] { P("glowpoly", 1, .06f), P("sponge"), P("coral_fan", 0, .12f) }, new[] { P("coral_fan", 0, .1f) }) };
         }
 
         // ---------- levels
         static SpawnEntry E(string id, int from, int to, int count, int group = 1, float scale = 1) => new() { species = sp[id], fromStage = from, toStage = to, count = count, group = group, sizeScale = scale };
-        static SpawnEntry[] Pop(string biome, int i)
+        static SpawnEntry[] Pop(string biome, int i, Tide tide = Tide.Calm)
         {
-            // i is 0-5 inside the biome: later levels add hunters and thin out the easy food.
-            var l = new List<SpawnEntry> { E("sprat", 0, 2, 24 - i, 6), E("lumi", 0, 3, 13 - i / 2), E("moonfin", 0, 4, 9), E("mackerel", 1, 4, 12, 5) };
+            // i is 0-5 through the sea: later dives add hunters and thin out the easy food.
+            float shoal = tide == Tide.Shoal ? 1.45f : 1; int N(float n) => Mathf.RoundToInt(n * shoal);
+            var l = new List<SpawnEntry> { E("sprat", 0, 2, N(24 - i), 6), E("lumi", 0, 3, 13 - i / 2), E("moonfin", 0, 4, N(9)), E("mackerel", 1, 4, N(12), 5) }; string hunter = "grouper";
             switch (biome)
             {
                 case "reef": l.Add(E("puffer", i > 0 ? 0 : 2, 4, 2 + i / 2)); l.Add(E("grouper", i < 3 ? 1 : 0, 4, 1 + i / 4)); if (i > 1) l.Add(E("lionfish", 1, 4, 2)); if (i > 2) l.Add(E("barracuda", 1, 4, 1)); if (i > 4) l.Add(E("shark", 2, 4, 1)); break;
                 case "kelp": l.Add(E("lionfish", 0, 4, 2 + i / 3)); l.Add(E("eel", 0, 4, 1)); l.Add(E("barracuda", 1, 4, 1 + i / 3)); l.Add(E("puffer", 1, 4, 3)); l.Add(E("grouper", 2, 4, 1)); if (i > 2) l.Add(E("shark", 2, 4, 1)); break;
-                case "abyss": l.Add(E("angler", 0, 4, 1 + i / 2)); l.Add(E("jelly", 0, 4, 4 + i / 2)); l.Add(E("eel", 1, 4, 1)); l.Add(E("grouper", 2, 4, 1)); l.Add(E("lionfish", 2, 4, 2)); if (i > 2) l.Add(E("shark", 2, 4, 1)); break;
-                default: l.Add(E("lionfish", 0, 4, 2)); l.Add(E("barracuda", 0, 4, 1 + i / 3)); l.Add(E("angler", 1, 4, 1)); l.Add(E("jelly", 0, 4, 3)); l.Add(E("grouper", 2, 4, 1)); l.Add(E("puffer", 1, 4, 4)); l.Add(E("shark", 2, 4, 1)); break;
+                case "dusk": l.Add(E("puffer", 0, 4, 3 + i / 2)); l.Add(E("lionfish", 0, 4, 3)); l.Add(E("grouper", 0, 4, 1 + i / 3)); l.Add(E("barracuda", 1, 4, 1 + i / 4)); if (i > 2) l.Add(E("eel", 2, 4, 1)); break;
+                case "city": l.Add(E("eel", 0, 4, 1 + i / 4)); l.Add(E("grouper", 1, 4, 2)); l.Add(E("lionfish", 0, 4, 3)); l.Add(E("angler", 1, 4, 1)); l.Add(E("barracuda", 2, 4, 1)); if (i > 3) l.Add(E("shark", 3, 4, 1)); break;
+                case "ice": l.Add(E("barracuda", 0, 4, 1 + i / 2)); l.Add(E("jelly", 0, 4, 3)); l.Add(E("puffer", 1, 4, 2)); l.Add(E("grouper", 2, 4, 1)); l.Add(E("shark", i > 2 ? 1 : 2, 4, 1)); hunter = "barracuda"; break;
+                case "abyss": l.Add(E("angler", 0, 4, 1 + i / 2)); l.Add(E("jelly", 0, 4, 4 + i / 2)); l.Add(E("eel", 1, 4, 1)); l.Add(E("grouper", 2, 4, 1)); l.Add(E("lionfish", 2, 4, 2)); if (i > 2) l.Add(E("shark", 2, 4, 1)); hunter = "eel"; break;
+                case "crystal": l.Add(E("angler", 0, 4, 1 + i / 3)); l.Add(E("jelly", 0, 4, 5 + i / 2)); l.Add(E("puffer", 0, 4, 4)); l.Add(E("eel", 1, 4, 1)); l.Add(E("barracuda", 1, 4, 1)); l.Add(E("shark", 2, 4, 1)); hunter = "eel"; break;
+                default: l.Add(E("lionfish", 0, 4, 2 + i / 3)); l.Add(E("barracuda", 0, 4, 1 + i / 3)); l.Add(E("angler", 1, 4, 1)); l.Add(E("jelly", 0, 4, 3)); l.Add(E("grouper", 2, 4, 1)); l.Add(E("puffer", 1, 4, 4)); l.Add(E("shark", 2, 4, 1)); hunter = "barracuda"; break;
             }
-            return l.ToArray();
+            if (tide == Tide.Hunted) l.Add(E(hunter, 0, 4, 1)); if (tide == Tide.Shoal) l.Add(E(hunter, 1, 4, 1)); return l.ToArray();
         }
+
+        // One line per sea, twelve dives each. stage N | eat SPECIES N | bloom N | light N | chain N | last SECONDS STAGE | devour SPECIES, then @seconds for the third star and ~tide.
+        static readonly string[] Dives = {
+            "stage 3 @60 | eat moonfin 12 @65 | bloom 2 @75 | stage 4 @50 | light 5000 @65 | chain 10 @60 | eat sprat 30 @45 ~Shoal | eat puffer 4 @75 | last 75 3 | stage 4 @55 ~Current | bloom 4 @120 ~Shoal | devour grouper @105",
+            "stage 4 @45 | eat mackerel 18 @70 | eat lionfish 5 @80 | chain 16 @45 | bloom 4 @110 | light 9000 @85 ~Current | last 90 3 | eat moonfin 18 @60 ~Murk | stage 4 @55 ~Hunted | eat puffer 6 @105 | bloom 4 @125 ~Current | devour eel @105",
+            "light 7000 @80 ~Shoal | eat moonfin 20 @100 | stage 5 @85 | chain 20 @50 | eat lionfish 6 @85 | bloom 4 @105 ~Thin | eat mackerel 24 @55 ~Current | last 100 3 ~Hunted | light 10000 @105 | eat puffer 7 @95 | bloom 5 @150 ~Shoal | devour barracuda @90",
+            "stage 4 @70 ~Murk | eat mackerel 22 @70 | chain 24 @70 | light 10000 @80 | eat grouper 2 @60 | bloom 5 @150 | last 110 3 ~Thin | eat lionfish 7 @115 ~Current | stage 5 @125 | light 12000 @125 ~Hunted | bloom 5 @150 ~Murk | devour eel @140",
+            "stage 4 @60 ~Cold | eat moonfin 22 @80 | bloom 4 @140 ~Cold | chain 26 @55 | eat barracuda 2 @80 ~Cold | light 11000 @110 ~Current | last 110 3 ~Cold | stage 5 @125 ~Hunted | eat mackerel 28 @90 ~Cold | bloom 5 @130 ~Thin | light 13000 @145 ~Cold | devour shark @105",
+            "stage 4 @70 | eat moonfin 22 @85 | bloom 4 @130 | light 11000 @90 | chain 28 @50 | eat grouper 2 @100 | stage 5 @115 ~Cold | last 100 4 | eat lionfish 7 @150 | bloom 6 @175 | light 14000 @175 | devour angler @115",
+            "light 12000 @130 | eat puffer 8 @105 | chain 30 @145 | stage 5 @100 ~Thin | bloom 5 @160 ~Current | eat mackerel 28 @80 ~Shoal | last 110 4 ~Murk | eat angler 2 @90 | light 14000 @120 ~Cold | eat moonfin 26 @160 ~Current | bloom 6 @180 | devour shark @175 ~Murk",
+            "eat puffer 6 @105 | stage 5 @100 | light 14000 @125 | eat barracuda 4 @150 | chain 34 @65 | bloom 6 @180 | last 130 4 ~Hunted | eat lionfish 8 @105 ~Current | stage 5 @140 ~Thin | light 16000 @155 ~Cold | bloom 7 @205 ~Hunted | devour shark @180 ~Hunted" };
         static void Levels(GameCatalog c)
         {
-            var plan = new (ObjectiveKind k, string sp, int n, float par)[] {
-                (ObjectiveKind.ReachStage, null, 2, 50), (ObjectiveKind.EatSpecies, "moonfin", 12, 75), (ObjectiveKind.BloomCount, null, 2, 85), (ObjectiveKind.ReachStage, null, 3, 85), (ObjectiveKind.Score, null, 5000, 110), (ObjectiveKind.DevourApex, "grouper", 1, 120),
-                (ObjectiveKind.ReachStage, null, 3, 95), (ObjectiveKind.EatSpecies, "mackerel", 18, 95), (ObjectiveKind.EatSpecies, "lionfish", 5, 115), (ObjectiveKind.BloomCount, null, 4, 125), (ObjectiveKind.Score, null, 9000, 145), (ObjectiveKind.DevourApex, "eel", 1, 120),
-                (ObjectiveKind.ReachStage, null, 3, 95), (ObjectiveKind.EatSpecies, "moonfin", 22, 145), (ObjectiveKind.BloomCount, null, 4, 155), (ObjectiveKind.Score, null, 11000, 150), (ObjectiveKind.ReachStage, null, 4, 150), (ObjectiveKind.DevourApex, "angler", 1, 160),
-                (ObjectiveKind.EatSpecies, "puffer", 6, 160), (ObjectiveKind.ReachStage, null, 4, 160), (ObjectiveKind.Score, null, 14000, 180), (ObjectiveKind.EatSpecies, "barracuda", 4, 180), (ObjectiveKind.BloomCount, null, 6, 200), (ObjectiveKind.DevourApex, "shark", 1, 230) };
-            c.levels = new LevelDef[24];
-            for (int i = 0; i < 24; i++)
+            c.levels = new LevelDef[Dives.Length * LevelDef.PerSea];
+            for (int i = 0; i < c.levels.Length; i++)
             {
-                var b = c.biomes[i / 6]; int n = i % 6; var l = c.levels[i] = Asset<LevelDef>($"{Gen}Level_{i + 1:00}.asset"); var q = plan[i]; l.biome = b; l.index = i; l.seed = 11 + i * 17; l.objective = q.k; l.targetSpecies = q.sp == null ? null : sp[q.sp]; l.target = q.n; l.parSeconds = q.par; l.endless = false;
-                float g = 1 + i * .022f; l.growth = new[] { Mathf.RoundToInt(80 * g), Mathf.RoundToInt(190 * g), Mathf.RoundToInt(340 * g), Mathf.RoundToInt(520 * g) }; l.spawns = Pop(b.id, n); EditorUtility.SetDirty(l);
+                var b = c.biomes[i / LevelDef.PerSea]; int n = i % LevelDef.PerSea; var l = c.levels[i] = Asset<LevelDef>($"{Gen}Level_{i + 1:00}.asset"); var w = Dives[i / LevelDef.PerSea].Split('|')[n].Trim().Split(' '); int arg = 1; string Next() => w[arg++];
+                l.biome = b; l.index = i; l.seed = 11 + i * 17; l.endless = false; l.targetSpecies = null; l.bonusStage = 0; l.parSeconds = 0; l.tide = Tide.Calm;
+                l.objective = w[0] switch { "stage" => ObjectiveKind.ReachStage, "eat" => ObjectiveKind.EatSpecies, "bloom" => ObjectiveKind.BloomCount, "light" => ObjectiveKind.Score, "chain" => ObjectiveKind.Chain, "last" => ObjectiveKind.Survive, "devour" => ObjectiveKind.DevourApex, _ => throw new Exception("dive " + w[0]) };
+                if (w[0] is "eat" or "devour") l.targetSpecies = sp[Next()]; l.target = w[0] == "devour" ? 1 : int.Parse(Next()); if (w[0] == "last") l.bonusStage = int.Parse(Next()) - 1;
+                foreach (var t in w) { if (t[0] == '@') l.parSeconds = float.Parse(t[1..]); if (t[0] == '~') l.tide = Enum.Parse<Tide>(t[1..]); }
+                if (l.objective == ObjectiveKind.ReachStage) l.target--; float g = 1 + i * .0055f; l.growth = new[] { Mathf.RoundToInt(80 * g), Mathf.RoundToInt(190 * g), Mathf.RoundToInt(340 * g), Mathf.RoundToInt(520 * g) }; l.spawns = Pop(b.id, n / 2, l.tide); EditorUtility.SetDirty(l);
             }
             var e = c.endless = Asset<LevelDef>(Gen + "Level_Endless.asset"); e.biome = c.biomes[0]; e.index = -1; e.seed = 404; e.endless = true; e.objective = ObjectiveKind.Score; e.target = 0; e.growth = new[] { 70, 150, 270, 450 }; e.spawns = Pop("reef", 5).Concat(new[] { E("eel", 2, 4, 1), E("shark", 3, 4, 1) }).ToArray(); EditorUtility.SetDirty(e);
         }
@@ -185,7 +204,7 @@ namespace Lumivore.EditorTools
 
         static void Player()
         {
-            PlayerSettings.companyName = "Emberfin"; PlayerSettings.productName = "Emberfin"; PlayerSettings.bundleVersion = "0.1.0"; PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation; PlayerSettings.allowedAutorotateToLandscapeLeft = PlayerSettings.allowedAutorotateToLandscapeRight = true; PlayerSettings.allowedAutorotateToPortrait = PlayerSettings.allowedAutorotateToPortraitUpsideDown = false; PlayerSettings.runInBackground = false; PlayerSettings.colorSpace = ColorSpace.Linear; PlayerSettings.SplashScreen.backgroundColor = C("050a33"); PlayerSettings.SplashScreen.showUnityLogo = false; PlayerSettings.SplashScreen.show = false;
+            PlayerSettings.companyName = "Emberfin"; PlayerSettings.productName = "Emberfin"; PlayerSettings.bundleVersion = "1.0.0"; PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation; PlayerSettings.allowedAutorotateToLandscapeLeft = PlayerSettings.allowedAutorotateToLandscapeRight = true; PlayerSettings.allowedAutorotateToPortrait = PlayerSettings.allowedAutorotateToPortraitUpsideDown = false; PlayerSettings.runInBackground = false; PlayerSettings.colorSpace = ColorSpace.Linear; PlayerSettings.SplashScreen.backgroundColor = C("050a33"); PlayerSettings.SplashScreen.showUnityLogo = false; PlayerSettings.SplashScreen.show = false;
             var icon = Load<Texture2D>(A + "Art/Icon/icon.png");
             foreach (var t in new[] { UnityEditor.Build.NamedBuildTarget.Android, UnityEditor.Build.NamedBuildTarget.iOS }) { PlayerSettings.SetApplicationIdentifier(t, "com.alhasan.emberfin"); PlayerSettings.SetScriptingBackend(t, ScriptingImplementation.IL2CPP); PlayerSettings.SetManagedStrippingLevel(t, ManagedStrippingLevel.Medium); }
             PlayerSettings.SetIcons(UnityEditor.Build.NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any);

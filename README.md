@@ -29,7 +29,7 @@ Unity 6000.5.0f1, URP. Art is generated in Blender from `Art/src`; everything el
 
 Edit the tables in `Editor/ProjectBuilder.cs`, then run **Lumivore > Rebuild project content**. Hand edits to assets in `Data/` are overwritten by that command.
 
-- New level: add a row in `Levels`. New biome: a row in `Biomes` plus its images in `Art/Env`.
+- New dive: edit a line in `Dives` (twelve per sea; the format is described above it). New biome: a row in `Biomes` plus its images in `Art/Env`.
 - New fish: model it in `Art/src/species.py`, export, add a row in `Species`.
 - New playable fish or change: a row in `Progression`.
 
@@ -39,7 +39,7 @@ Edit the tables in `Editor/ProjectBuilder.cs`, then run **Lumivore > Rebuild pro
 ./unity.sh Setup            rebuild content
 ./cycle.sh setup            rebuild content and the Windows test player
 ./play.sh out -level 4 -seconds 40    the bot plays one dive and saves screenshots to Build/shots/out
-./balance.sh 2              the bot plays all 24 dives twice, headless, one result line each
+./balance.sh 1              the bot plays all 96 dives, headless, one result line each
 ```
 
 Unit and content tests: Window > General > Test Runner > EditMode.

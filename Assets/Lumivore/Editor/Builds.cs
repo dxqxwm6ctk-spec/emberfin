@@ -12,6 +12,8 @@ namespace Lumivore.EditorTools
         static readonly string[] Scenes = { "Assets/Lumivore/Scenes/Main.unity" };
         static void Make(string path, BuildTarget t, BuildOptions o) { Directory.CreateDirectory(Path.GetDirectoryName(path)); var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = Scenes, locationPathName = path, target = t, options = o }); Debug.Log($"[Lumivore] build {r.summary.result} {r.summary.totalSize / 1048576} MB {r.summary.totalTime}"); if (r.summary.result != BuildResult.Succeeded) throw new Exception("Build failed"); }
         [MenuItem("Lumivore/Build/Windows playtest")] public static void Playtest() => Make("Build/Playtest/Emberfin.exe", BuildTarget.StandaloneWindows64, BuildOptions.Development);
+        /// <summary>Release player with the bot, for store screenshots without the development watermark.</summary>
+        public static void Capture() { var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = Scenes, locationPathName = "Build/Capture/Emberfin.exe", target = BuildTarget.StandaloneWindows64, extraScriptingDefines = new[] { "LUMI_CAPTURE" } }); Debug.Log($"[Lumivore] build {r.summary.result} capture"); }
         public static void Setup() => ProjectBuilder.Run();
         public static void SetupAndPlaytest() { ProjectBuilder.Run(); Playtest(); }
         static void NdkPath(string p) { var ty = Type.GetType("UnityEditor.Android.AndroidExternalToolsSettings, UnityEditor.Android.Extensions"); ty?.GetProperty("ndkRootPath")?.SetValue(null, p); }

@@ -87,4 +87,4 @@ MonoBehaviour:
     glow: 0
     sway: 0.1
   music: {fileID: 8300000, guid: bc35af1100d2a8b4fa38842a44bf29b1, type: 3}
-  starsToUnlock: 7
+  starsToUnlock: 14

@@ -1,0 +1,74 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4f9121ca5eaf134ca2f194f855cecc2, type: 3}
+  m_Name: Biome_ice
+  m_EditorClassIdentifier: Lumivore::Lumivore.BiomeDef
+  id: ice
+  displayName: Frostlight Shelf
+  tagline: Clear, still and very cold
+  top: {r: 0.56078434, g: 0.8039216, b: 0.91764706, a: 1}
+  mid: {r: 0.24705882, g: 0.54901963, b: 0.7607843, a: 1}
+  deep: {r: 0.09019608, g: 0.24705882, b: 0.5019608, a: 1}
+  sun: {r: 0.72784317, g: 0.7717647, b: 0.8, a: 1}
+  rim: {r: 0.8235294, g: 0.9490196, b: 1, a: 1}
+  fog: 0.036
+  caustics: 0.5
+  rays: 0.2
+  darkness: 0
+  moteColor: {r: 1, g: 1, b: 1, a: 1}
+  bed: {fileID: 2800000, guid: d0089f17ca093e9488315f0ac8fccdb5, type: 3}
+  landmarks:
+  - texture: {fileID: 2800000, guid: e28d000cd7534b24d82a1cc4b3815f48, type: 3}
+    size: {x: 7.249, y: 3.714}
+    glow: 0
+    sway: 0
+  - texture: {fileID: 2800000, guid: 4868a8f50de507442980716a7c33edd1, type: 3}
+    size: {x: 5.149, y: 3.286}
+    glow: 0
+    sway: 0
+  - texture: {fileID: 2800000, guid: 24cba757eb3d47a428a2e36cbfcd84bc, type: 3}
+    size: {x: 3.822, y: 2.09}
+    glow: 0
+    sway: 0
+  clusters:
+  - texture: {fileID: 2800000, guid: 24cba757eb3d47a428a2e36cbfcd84bc, type: 3}
+    size: {x: 3.822, y: 2.09}
+    glow: 0
+    sway: 0
+  - texture: {fileID: 2800000, guid: 2d0acb31b4e7c994ead4459dbcc2b93f, type: 3}
+    size: {x: 5.147, y: 1.567}
+    glow: 0
+    sway: 0
+  - texture: {fileID: 2800000, guid: 4868a8f50de507442980716a7c33edd1, type: 3}
+    size: {x: 5.149, y: 3.286}
+    glow: 0
+    sway: 0
+  plants:
+  - texture: {fileID: 2800000, guid: 2d0acb31b4e7c994ead4459dbcc2b93f, type: 3}
+    size: {x: 5.147, y: 1.567}
+    glow: 0
+    sway: 0
+  - texture: {fileID: 2800000, guid: 6e988b08fce8a574fbdeb83372147279, type: 3}
+    size: {x: 1.738, y: 0.736}
+    glow: 0
+    sway: 0
+  - texture: {fileID: 2800000, guid: 4ac1d3202ce09d840b63eaf3ff1daa65, type: 3}
+    size: {x: 1.418, y: 0.605}
+    glow: 0
+    sway: 0.1
+  foreground:
+  - texture: {fileID: 2800000, guid: 041bd0ea710896347886caea02acbee8, type: 3}
+    size: {x: 1.006, y: 1.081}
+    glow: 0
+    sway: 0.1
+  music: {fileID: 8300000, guid: dd0266a0696b27045be449439b36668f, type: 3}
+  starsToUnlock: 70

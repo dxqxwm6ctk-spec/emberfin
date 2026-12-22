@@ -12,14 +12,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 90ecb06c75a3b7e469b9bd39f1c0f507, type: 3}
   m_Name: Level_12
   m_EditorClassIdentifier: Lumivore::Lumivore.LevelDef
-  biome: {fileID: 11400000, guid: 00ea1baa32a61ae4cab218ecc61ca8f3, type: 2}
+  biome: {fileID: 11400000, guid: 242be86f92b22ec49a36c65f3466a2b7, type: 2}
+  tide: 0
   index: 11
   seed: 198
   objective: 4
-  targetSpecies: {fileID: 11400000, guid: 89e9ad437c2940c48916bc71557f5a64, type: 2}
+  targetSpecies: {fileID: 11400000, guid: 9a2c1c23db21ffc4a826665c30b113fa, type: 2}
   target: 1
-  growth: 63000000ec000000a601000086020000
-  parSeconds: 120
+  growth: 55000000c90000006901000027020000
+  parSeconds: 105
+  bonusStage: 0
   endless: 0
   spawns:
   - species: {fileID: 11400000, guid: 112405dc3663ce748aaadf68096f6da4, type: 2}
@@ -46,32 +48,26 @@ MonoBehaviour:
     count: 12
     group: 5
     sizeScale: 1
+  - species: {fileID: 11400000, guid: fba4ced8065cbc043aef4c2b7dc04e2b, type: 2}
+    fromStage: 0
+    toStage: 4
+    count: 4
+    group: 1
+    sizeScale: 1
+  - species: {fileID: 11400000, guid: 9a2c1c23db21ffc4a826665c30b113fa, type: 2}
+    fromStage: 0
+    toStage: 4
+    count: 2
+    group: 1
+    sizeScale: 1
   - species: {fileID: 11400000, guid: d6f4643baee3154448fd0716a9322576, type: 2}
-    fromStage: 0
-    toStage: 4
-    count: 3
-    group: 1
-    sizeScale: 1
-  - species: {fileID: 11400000, guid: 89e9ad437c2940c48916bc71557f5a64, type: 2}
-    fromStage: 0
-    toStage: 4
-    count: 1
-    group: 1
-    sizeScale: 1
-  - species: {fileID: 11400000, guid: 5038a2db8b0642c499407dcb71b49bff, type: 2}
     fromStage: 1
     toStage: 4
     count: 2
     group: 1
     sizeScale: 1
-  - species: {fileID: 11400000, guid: fba4ced8065cbc043aef4c2b7dc04e2b, type: 2}
+  - species: {fileID: 11400000, guid: 5038a2db8b0642c499407dcb71b49bff, type: 2}
     fromStage: 1
-    toStage: 4
-    count: 3
-    group: 1
-    sizeScale: 1
-  - species: {fileID: 11400000, guid: 9a2c1c23db21ffc4a826665c30b113fa, type: 2}
-    fromStage: 2
     toStage: 4
     count: 1
     group: 1

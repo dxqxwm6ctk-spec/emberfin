@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Level_Endless
   m_EditorClassIdentifier: Lumivore::Lumivore.LevelDef
   biome: {fileID: 11400000, guid: 242be86f92b22ec49a36c65f3466a2b7, type: 2}
+  tide: 0
   index: -1
   seed: 404
   objective: 3
@@ -20,6 +21,7 @@ MonoBehaviour:
   target: 0
   growth: 46000000960000000e010000c2010000
   parSeconds: 150
+  bonusStage: 0
   endless: 1
   spawns:
   - species: {fileID: 11400000, guid: 112405dc3663ce748aaadf68096f6da4, type: 2}

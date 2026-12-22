@@ -30,20 +30,20 @@ namespace Lumivore
         void Back() { if (Settings.Open) Settings.Hide(); else if (Game.State == SessionState.Playing) PauseGame(); else if (Pause.Open) { Pause.Hide(); Game.Pause(false); } else if (current is not HomeScreen && Game.State == SessionState.Attract) Home_(); }
 
         public LevelDef NextLevel { get { var c = Ui.Cat; for (int i = 0; i < c.levels.Length; i++) if (SaveService.Data.StarsAt(i) == 0 && IsOpen(i)) return c.levels[i]; for (int i = 0; i < c.levels.Length; i++) if (SaveService.Data.StarsAt(i) < 3 && IsOpen(i)) return c.levels[i]; return c.levels[^1]; } }
-        public bool IsOpen(int i) => i == 0 || SaveService.Data.TotalStars >= Ui.Cat.biomes[i / 6].starsToUnlock && (i % 6 == 0 || SaveService.Data.StarsAt(i - 1) > 0);
+        public bool IsOpen(int i) => i == 0 || SaveService.Data.TotalStars >= Ui.Cat.biomes[i / LevelDef.PerSea].starsToUnlock && (i % LevelDef.PerSea == 0 || SaveService.Data.StarsAt(i - 1) > 0);
         public void Open(Screen_ s) { if (s == Settings) { s.Show(); return; } foreach (var x in all) if (x != s) x.Hide(); current = s; Game.ShowActors(s != Map && s != Missions); s.Show(); }
         /// <summary>Menus always sit over a living scene; changing biome swaps the sea behind them.</summary>
         public void Backdrop(LevelDef l) { if (Game.State == SessionState.Attract && shownScene && shownScene.biome == l.biome) return; shownScene = l; Game.Attract(l); }
         public void Home_() { Backdrop(NextLevel); Game.ShowHero(Ui.Cat.heroes[SaveService.Data.hero], Ui.Cat.skins[SaveService.Data.skin]); AudioDirector.I.Music(Ui.Cat.menuMusic); Open(Home); }
         void Fade(System.Action mid) { veil.raycastTarget = true; Tweens.Run(veil, .28f, k => veil.color = Ui.Abyss.A(k), 0, () => { mid(); Tweens.Run(veil, .45f, k => veil.color = Ui.Abyss.A(1 - k), .05f, () => veil.raycastTarget = false); }); }
-        public void Dive(LevelDef l) => Fade(() => { finished = false; shownScene = null; Game.Begin(l); Open(Hud); Hud.Banner(l.endless ? "Endless drift" : $"{l.biome.displayName}", l.Describe(), 1.9f); StartCoach(l); });
+        public void Dive(LevelDef l) => Fade(() => { finished = false; shownScene = null; Game.Begin(l); Open(Hud); Hud.Banner(l.endless ? "Endless drift" : $"{l.biome.displayName}", l.tide == Tide.Calm ? l.Describe() : $"{l.Describe()}. {l.TideName}.", 1.9f); StartCoach(l); if (l.tide != Tide.Calm) Hud.Hint("tide_" + l.tide, l.TideLine); });
         public void Leave(bool map = false) => Fade(() => { Game.Quit(); SaveService.Write(); Game.Attract(NextLevel); shownScene = NextLevel; if (map) { AudioDirector.I.Music(Ui.Cat.menuMusic); Open(Map); } else Home_(); });
         public void PauseGame() { if (Game.State != SessionState.Playing) return; Game.Pause(true); Pause.Show(); }
         void OnApplicationFocus(bool f) { if (!f && !PlaytestBot.Active && Game && Game.State == SessionState.Playing) PauseGame(); }
 
         void Finished(bool won)
         {
-            if (finished) return; finished = true; var g = Game; var s = SaveService.Data; int stars = Rules.Stars(won, g.HeartsLost, g.Elapsed, g.Level.parSeconds); int pearls = Rules.Pearls(g.Score, stars, g.Collected, 1 + .06f * s.upgrades[3]); bool best = g.Level.endless && g.Score >= s.bestEndless && g.Score > 0;
+            if (finished) return; finished = true; var g = Game; var s = SaveService.Data; int stars = Rules.Stars(won, g.HeartsLost, g.Level.EarnsThird(g.Elapsed, g.Stage)); int pearls = Rules.Pearls(g.Score, stars, g.Collected, 1 + .06f * s.upgrades[3]); bool best = g.Level.endless && g.Score >= s.bestEndless && g.Score > 0;
             if (won) { s.AddStat("win"); if (g.HeartsLost == 0) s.AddStat("flawless"); s.SetStars(g.Level.index, stars); } s.pearls += pearls; SaveService.Write(); Hud.Quiet(); Tweens.Run("results", won ? 1.1f : .3f, _ => { }, 0, () => { Hud.Hide(); Result.Show(); Result.Fill(won, stars, pearls, best); });
         }
 

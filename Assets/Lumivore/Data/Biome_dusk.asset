@@ -1,0 +1,82 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4f9121ca5eaf134ca2f194f855cecc2, type: 3}
+  m_Name: Biome_dusk
+  m_EditorClassIdentifier: Lumivore::Lumivore.BiomeDef
+  id: dusk
+  displayName: Dusk Gardens
+  tagline: The warm hour, all day long
+  top: {r: 0.91764706, g: 0.50980395, b: 0.4, a: 1}
+  mid: {r: 0.5764706, g: 0.2509804, b: 0.43529412, a: 1}
+  deep: {r: 0.18431373, g: 0.11372549, b: 0.34509805, a: 1}
+  sun: {r: 1, g: 0.8392157, b: 0.627451, a: 1}
+  rim: {r: 1, g: 0.76862746, b: 0.6431373, a: 1}
+  fog: 0.036
+  caustics: 0.7
+  rays: 0.34
+  darkness: 0.05
+  moteColor: {r: 1, g: 0.8862745, b: 0.7372549, a: 1}
+  bed: {fileID: 2800000, guid: d5db4594132cace46af9858c151d7d15, type: 3}
+  landmarks:
+  - texture: {fileID: 2800000, guid: fa0c32770d47e0e49b8f3ce11af8399d, type: 3}
+    size: {x: 4.172, y: 3.339}
+    glow: 0
+    sway: 0
+  - texture: {fileID: 2800000, guid: 1e7e88e8a857a15469122535370790d2, type: 3}
+    size: {x: 4.532, y: 2.038}
+    glow: 0
+    sway: 0
+  - texture: {fileID: 2800000, guid: fa0c32770d47e0e49b8f3ce11af8399d, type: 3}
+    size: {x: 4.172, y: 3.339}
+    glow: 0
+    sway: 0
+  clusters:
+  - texture: {fileID: 2800000, guid: 1e7e88e8a857a15469122535370790d2, type: 3}
+    size: {x: 4.532, y: 2.038}
+    glow: 0
+    sway: 0
+  - texture: {fileID: 2800000, guid: cb8a586674a627a4187df6f61aa90ebc, type: 3}
+    size: {x: 6.231, y: 1.768}
+    glow: 0
+    sway: 0
+  - texture: {fileID: 2800000, guid: fa0c32770d47e0e49b8f3ce11af8399d, type: 3}
+    size: {x: 4.172, y: 3.339}
+    glow: 0
+    sway: 0
+  plants:
+  - texture: {fileID: 2800000, guid: f803d413da1fc144ebcb68ec44a788f9, type: 3}
+    size: {x: 1.181, y: 1.315}
+    glow: 0
+    sway: 0.05
+  - texture: {fileID: 2800000, guid: 4ac1d3202ce09d840b63eaf3ff1daa65, type: 3}
+    size: {x: 1.418, y: 0.605}
+    glow: 0
+    sway: 0.12
+  - texture: {fileID: 2800000, guid: 9133708636fb61a4e9d53fdf22089c3f, type: 3}
+    size: {x: 0.693, y: 1.078}
+    glow: 0
+    sway: 0
+  - texture: {fileID: 2800000, guid: 041bd0ea710896347886caea02acbee8, type: 3}
+    size: {x: 1.006, y: 1.081}
+    glow: 0
+    sway: 0.16
+  foreground:
+  - texture: {fileID: 2800000, guid: f803d413da1fc144ebcb68ec44a788f9, type: 3}
+    size: {x: 1.181, y: 1.315}
+    glow: 0
+    sway: 0.05
+  - texture: {fileID: 2800000, guid: 041bd0ea710896347886caea02acbee8, type: 3}
+    size: {x: 1.006, y: 1.081}
+    glow: 0
+    sway: 0.1
+  music: {fileID: 8300000, guid: 12686a4da6f2f4041a4b4f25c701493c, type: 3}
+  starsToUnlock: 32

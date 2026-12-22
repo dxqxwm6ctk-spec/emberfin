@@ -25,7 +25,7 @@ namespace Lumivore
         }
         void Bed(BiomeDef b, float z, float s, float y, float bias, float off)
         {
-            float w = 12 * s, h = 3.75f * s; var m = Mat(b.bed, new Color(.84f, .84f, .86f), 0, z > 15 ? 1.2f : 0, b.id is "abyss" or "vent" ? 1 : 0, bias); float span = World.HalfWidth * 1.3f + z * 1.4f; int i = 0;
+            float w = 12 * s, h = 3.75f * s; var m = Mat(b.bed, new Color(.84f, .84f, .86f), 0, z > 15 ? 1.2f : 0, b.id is "abyss" or "vent" or "crystal" ? 1 : 0, bias); float span = World.HalfWidth * 1.3f + z * 1.4f; int i = 0;
             for (float x = -span + off; x < span + w; x += w, i++) { var t = Plane("Bed", m, new Vector3(x, y, z), new Vector3(w * 1.002f, h, 1), strip, Order(z)); }
         }
         void Row(PropRef[] set, float x0, float x1, float gap, float z0, float z1, float s0, float s1, float y, float bias) { if (set.Length == 0) return; int last = -1; for (float x = x0 + R(0, gap); x < x1; x += gap * R(.65f, 1.4f)) { int i = rng.Next(set.Length); if (i == last) i = (i + 1) % set.Length; last = i; float z = R(z0, z1); Prop(set[i], new Vector3(x, y - z * .02f, z), R(s0, s1), Color.Lerp(Color.white, new Color(.82f, .9f, 1), R(0, 1)), z > 24 ? 1.6f : z > 12 ? .8f : 0, bias); } }

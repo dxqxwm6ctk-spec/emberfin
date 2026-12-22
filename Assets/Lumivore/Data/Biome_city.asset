@@ -1,0 +1,86 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4f9121ca5eaf134ca2f194f855cecc2, type: 3}
+  m_Name: Biome_city
+  m_EditorClassIdentifier: Lumivore::Lumivore.BiomeDef
+  id: city
+  displayName: Sunken City
+  tagline: Someone lived here once
+  top: {r: 0.38431373, g: 0.7490196, b: 0.6509804, a: 1}
+  mid: {r: 0.12156863, g: 0.40784314, b: 0.4627451, a: 1}
+  deep: {r: 0.039215688, g: 0.15686275, b: 0.26666668, a: 1}
+  sun: {r: 0.9490196, g: 1, b: 0.83137256, a: 1}
+  rim: {r: 0.72156864, g: 1, b: 0.8784314, a: 1}
+  fog: 0.042
+  caustics: 0.55
+  rays: 0.42
+  darkness: 0.2
+  moteColor: {r: 0.8784314, g: 1, b: 0.9098039, a: 1}
+  bed: {fileID: 2800000, guid: c7152500816b47a40869e76b091ec852, type: 3}
+  landmarks:
+  - texture: {fileID: 2800000, guid: cd00d56163438204c9cf8a29cad022c9, type: 3}
+    size: {x: 7.806, y: 6.456}
+    glow: 0
+    sway: 0
+  - texture: {fileID: 2800000, guid: be0453688b9245744adaa288d76d77ab, type: 3}
+    size: {x: 7.595, y: 4.857}
+    glow: 0
+    sway: 0
+  - texture: {fileID: 2800000, guid: 24f99fc18003e88479cab4f239b8359e, type: 3}
+    size: {x: 6.08, y: 4.963}
+    glow: 0
+    sway: 0
+  clusters:
+  - texture: {fileID: 2800000, guid: eae90c0a96c65d34799a10a5684a3cac, type: 3}
+    size: {x: 4.878, y: 2.526}
+    glow: 0
+    sway: 0
+  - texture: {fileID: 2800000, guid: 641d77b98db2e6643938516f5cde18c8, type: 3}
+    size: {x: 5.089, y: 1.443}
+    glow: 0
+    sway: 0
+  - texture: {fileID: 2800000, guid: 24f99fc18003e88479cab4f239b8359e, type: 3}
+    size: {x: 6.08, y: 4.963}
+    glow: 0
+    sway: 0
+  - texture: {fileID: 2800000, guid: 60f8a0f93df5fff4a85c899fe8f1fe4b, type: 3}
+    size: {x: 3.654, y: 2.319}
+    glow: 0
+    sway: 0
+  plants:
+  - texture: {fileID: 2800000, guid: ee2dafc193ebcff469b383691a4f6a94, type: 3}
+    size: {x: 2.795, y: 1.399}
+    glow: 0
+    sway: 0.22
+  - texture: {fileID: 2800000, guid: 9133708636fb61a4e9d53fdf22089c3f, type: 3}
+    size: {x: 0.693, y: 1.078}
+    glow: 0
+    sway: 0
+  - texture: {fileID: 2800000, guid: 6e988b08fce8a574fbdeb83372147279, type: 3}
+    size: {x: 1.738, y: 0.736}
+    glow: 0
+    sway: 0
+  - texture: {fileID: 2800000, guid: 4ac1d3202ce09d840b63eaf3ff1daa65, type: 3}
+    size: {x: 1.418, y: 0.605}
+    glow: 0
+    sway: 0.12
+  foreground:
+  - texture: {fileID: 2800000, guid: ee2dafc193ebcff469b383691a4f6a94, type: 3}
+    size: {x: 2.795, y: 1.399}
+    glow: 0
+    sway: 0.2
+  - texture: {fileID: 2800000, guid: 041bd0ea710896347886caea02acbee8, type: 3}
+    size: {x: 1.006, y: 1.081}
+    glow: 0
+    sway: 0.1
+  music: {fileID: 8300000, guid: 88696568369f8394983d8f466644f18a, type: 3}
+  starsToUnlock: 50

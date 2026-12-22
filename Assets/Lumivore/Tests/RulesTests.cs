@@ -11,7 +11,7 @@ namespace Lumivore.Tests
         [Test] public void SizeGrowsEveryStageAndNeverShrinks() { float last = 0; for (int s = 0; s < Rules.Stages; s++) for (float p = 0; p <= 1; p += .25f) { float v = Rules.SizeFor(s, p); Assert.Greater(v, last - 1e-5f); last = v; } }
         [Test] public void EqualFishCannotEatEachOther() { Assert.IsFalse(Rules.CanEat(1, 1)); Assert.IsTrue(Rules.CanEat(1, .9f)); }
         [TestCase(0, 1)] [TestCase(2, 1)] [TestCase(3, 2)] [TestCase(7, 3)] [TestCase(14, 4)] [TestCase(24, 5)] [TestCase(99, 5)] public void ChainMultiplier(int chain, int x) => Assert.AreEqual(x, Rules.ChainMultiplier(chain));
-        [Test] public void Stars() { Assert.AreEqual(0, Rules.Stars(false, 0, 1, 99)); Assert.AreEqual(3, Rules.Stars(true, 0, 50, 60)); Assert.AreEqual(1, Rules.Stars(true, 2, 70, 60)); }
+        [Test] public void Stars() { Assert.AreEqual(0, Rules.Stars(false, 0, true)); Assert.AreEqual(3, Rules.Stars(true, 0, true)); Assert.AreEqual(1, Rules.Stars(true, 2, false)); }
         [Test] public void DraftIsDistinctRespectsStacksAndHoldsOneEpicAtMost()
         {
             var pool = new List<MutationDef>(); for (int i = 0; i < 14; i++) pool.Add(new MutationDef { id = (MutationId)i, maxStacks = 2, epic = i % 3 == 0 }); var owned = new Dictionary<MutationId, int> { [MutationId.Lantern] = 2 };
@@ -29,8 +29,10 @@ namespace Lumivore.Tests
         static float Bulk(SpeciesDef s, float scale) => s.sizeMin * s.bulk * (scale <= 0 ? 1 : scale);
         [Test] public void EveryLevelHasFoodAtEveryStage() { foreach (var l in Cat.levels.Append(Cat.endless)) for (int s = 0; s < Rules.Stages; s++) { int n = l.spawns.Where(e => s >= e.fromStage && s <= e.toStage && e.species.brain != BrainKind.Jelly && Rules.CanEat(Rules.SizeFor(s, 0), Bulk(e.species, e.sizeScale))).Sum(e => e.count); Assert.GreaterOrEqual(n, 8, $"{l.name} stage {s}"); } }
         [Test] public void EveryTargetSpawnsAndCanBeEatenByTheLastStage() { foreach (var l in Cat.levels.Where(l => l.targetSpecies)) { Assert.IsTrue(l.spawns.Any(e => e.species == l.targetSpecies), l.name); Assert.IsTrue(Rules.CanEat(Rules.SizeFor(4, 1), Bulk(l.targetSpecies, 1), Rules.EdibleRatio * 1.38f), l.name); } }
-        [Test] public void EverythingIsWired() { var c = Cat; Assert.AreEqual(24, c.levels.Length); foreach (var s in c.species) { Assert.IsNotNull(s.mesh, s.id); Assert.IsNotNull(s.material, s.id); } foreach (var b in c.biomes) { Assert.IsNotNull(b.bed); Assert.IsNotNull(b.music); Assert.IsTrue(b.landmarks.Concat(b.clusters).Concat(b.plants).All(p => p.texture && p.size.x > 0)); } Assert.IsTrue(c.heroes.All(h => h.species.portrait)); }
-        [Test] public void BiomesUnlockWithinReach() { for (int i = 1; i < 4; i++) Assert.LessOrEqual(Cat.biomes[i].starsToUnlock, i * 18 * .65f); }
+        [Test] public void EverythingIsWired() { var c = Cat; Assert.AreEqual(96, c.levels.Length); Assert.AreEqual(c.biomes.Length * LevelDef.PerSea, c.levels.Length); Assert.IsTrue(c.levels.All(l => l && l.biome == c.biomes[l.Sea])); foreach (var s in c.species) { Assert.IsNotNull(s.mesh, s.id); Assert.IsNotNull(s.material, s.id); } foreach (var b in c.biomes) { Assert.IsNotNull(b.bed); Assert.IsNotNull(b.music); Assert.IsTrue(b.landmarks.Concat(b.clusters).Concat(b.plants).All(p => p.texture && p.size.x > 0)); } Assert.IsTrue(c.heroes.All(h => h.species.portrait)); }
+        [Test] public void BiomesUnlockWithinReach() { for (int i = 1; i < Cat.biomes.Length; i++) Assert.LessOrEqual(Cat.biomes[i].starsToUnlock, i * LevelDef.PerSea * 3 * .65f); }
+        [Test] public void SurviveDivesAskForAReachableStage() { foreach (var l in Cat.levels.Where(l => l.objective == ObjectiveKind.Survive)) { Assert.IsFalse(l.EarnsThird(0, 0), l.name); Assert.That(l.bonusStage, Is.InRange(1, 4), l.name); } }
+        [Test] public void NoTwoNeighbouringDivesAreTheSame() { var c = Cat.levels; for (int i = 1; i < c.Length; i++) Assert.IsFalse(c[i].objective == c[i - 1].objective && c[i].targetSpecies == c[i - 1].targetSpecies && c[i].tide == c[i - 1].tide, c[i].name); }
         [Test] public void MutationsCoverEveryId() => Assert.AreEqual(System.Enum.GetValues(typeof(MutationId)).Length, Cat.mutations.Select(m => m.id).Distinct().Count());
     }
 }

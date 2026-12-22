@@ -21,7 +21,7 @@ namespace Lumivore
         public static int ChainMultiplier(int chain) => chain >= 24 ? 5 : chain >= 14 ? 4 : chain >= 7 ? 3 : chain >= 3 ? 2 : 1;
         public static float BloomGain(int points, int chain, float hunger) => (.018f + points * .0011f) * (1 + Math.Min(chain, 24) * .05f) * hunger;
 
-        public static int Stars(bool won, int heartsLost, float seconds, float par) => !won ? 0 : 1 + (heartsLost == 0 ? 1 : 0) + (seconds <= par ? 1 : 0);
+        public static int Stars(bool won, int heartsLost, bool third) => !won ? 0 : 1 + (heartsLost == 0 ? 1 : 0) + (third ? 1 : 0);
         public static int Pearls(int score, int stars, int collected, float scale) => (int)Math.Round((score / 90f + stars * 15 + collected) * scale);
 
         /// <summary>Picks distinct mutations the player can still stack. Epics are rarer and never fill the whole hand.</summary>
