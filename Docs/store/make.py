@@ -10,7 +10,7 @@ S=[('play','Eat small.<br>Grow big.','Start as the littlest fish in the sea.',di
 ('play','Dodge what<br>hunts you.','Red edges mean trouble.',dict(i='i_09/L09_12',p='p_09/L09_08',d='d_09/L15_17',g='g_04/L04_16')),
 ('play','Light up<br>the sea.','Fill the Bloom and eat anything.',dict(i='i_04/L04_16',p='p_09/L09_bloom',d='d_16/L64_bloom',g='g_21/L21_end')),
 ('menu','Choose how<br>you change.','A new gift at every stage.',dict(i='i_16/L16_draft',p='p_09/L09_04',d='d_city/L42_draft',g='g_06/L06_06')),
-('play','Eight seas<br>to cross.','96 dives, each with its own goal.',dict(i='i_dusk/L27_11',p='p_dusk/L27_08',d='d_dusk/L27_08',g='g_city/L42_17')),
+('play','Nine seas<br>to cross.','108 dives, each with its own goal.',dict(i='i_dawn/L97_04',p='p_dawn/L97_20',d='d_dawn/L97_21',g='g_dawn/L97_12')),
 ('play','Swim the<br>Sunken City.','Someone lived here once.',dict(i='i_city/L42_08',p='p_city/L42_13',d='d_city/L42_18')),
 ('play','Not every<br>light is food.','Go deeper. Trust nothing that glows.',dict(i='i_16/L16_17',p='p_16/L16_15',d='d_16/L64_05')),
 ('play','Brave the<br>Ember Vents.','Every sea has its own hunters.',dict(i='i_21/L21_18',p='p_21/L21_10',d='d_21/L87_11',g='g_21/L21_07')),
