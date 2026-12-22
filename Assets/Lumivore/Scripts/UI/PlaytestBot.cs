@@ -2,6 +2,8 @@ using System;
 using System.Collections;
 using System.IO;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 
 namespace Lumivore
 {
@@ -14,12 +16,12 @@ namespace Lumivore
 #else
         static bool Allowed => Debug.isDebugBuild;
 #endif
-        static int super = 1; public static string Lang => Active ? Arg("lang", "en") : null;
+        static int super = 1; public static bool SkipsCards => Active && mode != "hands"; public static string Lang => Active ? Arg("lang", "en") : null;
         static string Arg(string k, string d = null) { var a = Environment.GetCommandLineArgs(); int i = Array.IndexOf(a, "-" + k); return i >= 0 && i + 1 < a.Length ? a[i + 1] : d; }
         public static void Prepare() { if (!Allowed) return; dir = Arg("playtest"); if (dir == null) return; Active = true; mode = Arg("mode", "play"); level = int.Parse(Arg("level", "0")); seconds = float.Parse(Arg("seconds", "60")); speed = float.Parse(Arg("speed", "1")); super = int.Parse(Arg("super", "1")); dir = Path.GetFullPath(dir); Directory.CreateDirectory(dir); SaveService.Folder = "playtest_" + System.Diagnostics.Process.GetCurrentProcess().Id; Application.runInBackground = true; UnityEngine.Random.InitState(int.Parse(Arg("seed", "7"))); AudioListener.volume = 0; }
         public static void Attach(App a) { if (!Active) return; a.gameObject.AddComponent<PlaytestBot>().app = a; }
         void Shot(string n) => ScreenCapture.CaptureScreenshot(Path.Combine(dir, n + ".png"), super);
-        IEnumerator Start() { var s = SaveService.Data; s.pearls = 860; s.stars = new int[Ui.Cat.levels.Length]; int until = mode == "menus" ? 20 : level; for (int i = 0; i < until; i++) s.stars[i] = 3 - i % 2; for (int i = until; i < level; i++) s.stars[i] = 1; if (mode != "menus") for (int i = 0; i < level; i++) s.stars[i] = 3; s.heroes.Add(1); s.AddStat("eat", 412); s.AddStat("eat_sprat", 100); Missions.Roll(); if (mode == "menus") yield return Menus(); else if (mode == "balance") yield return Balance(); else yield return Play(); Application.Quit(); }
+        IEnumerator Start() { var s = SaveService.Data; s.pearls = 860; s.stars = new int[Ui.Cat.levels.Length]; int until = mode == "menus" ? 20 : level; for (int i = 0; i < until; i++) s.stars[i] = 3 - i % 2; for (int i = until; i < level; i++) s.stars[i] = 1; if (mode != "menus") for (int i = 0; i < level; i++) s.stars[i] = 3; s.heroes.Add(1); s.AddStat("eat", 412); s.AddStat("eat_sprat", 100); Missions.Roll(); if (mode == "menus") yield return Menus(); else if (mode == "hands") yield return HandsOn(); else if (mode == "balance") yield return Balance(); else yield return Play(); Application.Quit(); }
         IEnumerator Menus()
         {
             app.Home_(); yield return Wait(2.5f); Shot("home"); yield return Wait(.3f); app.Open(app.Map); yield return Wait(1.5f); Shot("map"); yield return Wait(.3f); app.Map.Peek(LevelDef.SeasPerChart); yield return Wait(1.5f); Shot("map_night"); yield return Wait(.3f); app.Open(app.Fish); yield return Wait(1.2f); Shot("fish"); yield return Wait(.3f); app.Open(app.Missions); yield return Wait(1); Shot("missions"); yield return Wait(.3f); app.Home_(); app.Open(app.Settings); yield return Wait(1); Shot("settings"); yield return Wait(.3f); app.Settings.Hide();
@@ -27,6 +29,32 @@ namespace Lumivore
             app.Dive(Ui.Cat.levels[0]); yield return Wait(2.2f); Shot("intro"); yield return Wait(.3f); foreach (int b in new[] { 3, 4, 5, 9, 11, 30, 81 }) { app.Game.Begin(Ui.Cat.levels[b]); app.Open(app.Hud); app.Game.Pause(true); yield return Wait(.5f); Shot("goal_" + b); yield return Wait(.3f); app.Brief.For(app.Game.Level, () => { }); yield return Wait(.7f); Shot("brief_" + b); yield return Wait(.3f); app.Brief.Hide(); app.Game.Pause(false); } app.PauseGame(); yield return Wait(.8f); Shot("pause"); yield return Wait(.3f); app.Pause.Hide(); app.Game.Pause(false); app.Draft.Show(); app.Draft.Deal(Rules.Draft(Ui.Cat.mutations, app.Game.Player.Mutations, new System.Random(5))); yield return Wait(1.2f); Shot("draft"); yield return Wait(.3f); app.Draft.Hide(); app.Revive.Show(); yield return Wait(.8f); Shot("revive"); yield return Wait(.3f); app.Revive.Hide(); app.Result.Show(); app.Result.Fill(true, 2, 128, false); yield return Wait(2.6f); Shot("result"); yield return Wait(.4f); app.Result.Fill(false, 0, 12, false); yield return Wait(1.6f); Shot("lost"); yield return Wait(.3f); app.Result.Hide(); app.Open(app.Home); app.Speak(Loc.Arabic ? "en" : "ar"); yield return Wait(1); Shot("switched"); yield return Wait(.4f); File.WriteAllLines(Path.Combine(dir, "missing.txt"), Loc.Missing);
         }
         static IEnumerator Wait(float s) { for (float t = 0; t < s; t += Time.unscaledDeltaTime) yield return null; }
+        /// <summary>Plays without the bot's shortcuts: a virtual keyboard, gamepad or Mac-style pointer goes through the menus and swims. -hands keys|pad|pointer</summary>
+        IEnumerator HandsOn()
+        {
+            string hands = Arg("hands", "keys"); InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus; var kb = InputSystem.AddDevice<Keyboard>("BotKeys"); var pad = hands == "pad" ? InputSystem.AddDevice<Gamepad>("BotPad") : null; var log = new System.Text.StringBuilder(); var g = app.Game; int bad = 0;
+            void Hold(string b)
+            {
+                if (pad != null) { var st = new GamepadState(); st = b switch { "left" => st.WithButton(GamepadButton.DpadLeft), "right" => st.WithButton(GamepadButton.DpadRight), "up" => st.WithButton(GamepadButton.DpadUp), "down" => st.WithButton(GamepadButton.DpadDown), "ok" or "dash" => st.WithButton(GamepadButton.South), "back" => st.WithButton(GamepadButton.East), "pause" => st.WithButton(GamepadButton.Start), _ => st }; InputSystem.QueueStateEvent(pad, st); }
+                else InputSystem.QueueStateEvent(kb, b switch { "left" => new KeyboardState(Key.LeftArrow), "right" => new KeyboardState(Key.RightArrow), "up" => new KeyboardState(Key.UpArrow), "down" => new KeyboardState(Key.DownArrow), "ok" => new KeyboardState(Key.Enter), "dash" => new KeyboardState(Key.Space), "back" or "pause" => new KeyboardState(Key.Escape), _ => new KeyboardState() });
+            }
+            IEnumerator Tap(params string[] keys) { foreach (var k in keys) { Hold(k); yield return Wait(.09f); Hold(""); yield return Wait(.16f); } }
+            void Check(string what, bool ok) { if (!ok) bad++; log.AppendLine($"{(ok ? "ok  " : "FAIL")} {what}"); }
+            yield return Wait(2); yield return Tap("down"); Shot("home"); yield return Tap("ok"); yield return Wait(1.6f); Check("accept on Home opens the goal card", app.Brief.Open); yield return Tap("ok"); yield return Wait(1); Check("accept starts the dive", g.State == SessionState.Playing);
+            float x = g.Player.Body.Pos.x; Hold("right"); yield return Wait(.8f); Check("right swims right", g.Player.Body.Pos.x > x + 1); x = g.Player.Body.Pos.x; Hold("left"); yield return Wait(1); Check("left swims left", g.Player.Body.Pos.x < x - 1); Hold(""); float y = g.Player.Body.Pos.y; Hold("up"); yield return Wait(.7f); Check("up swims up", g.Player.Body.Pos.y > y + .5f); Hold("");
+            float light = g.Player.Light01; yield return Tap("dash"); Check($"dash spends light {light:0.00} to {g.Player.Light01:0.00}", g.Player.Light01 < light - .03f); Shot("swim"); yield return Wait(3);
+            if (hands == "pointer")
+            {
+                Controls.Pretend(); var ts = InputSystem.AddDevice<Touchscreen>("BotTouch"); void Finger(UnityEngine.InputSystem.TouchPhase ph, Vector2 at) => InputSystem.QueueStateEvent(ts, new TouchState { touchId = 5, phase = ph, position = at });
+                var spot = new Vector2(Screen.width * .8f, Screen.height * .5f); x = g.Player.Body.Pos.x; Finger(UnityEngine.InputSystem.TouchPhase.Began, spot); yield return Wait(.9f); Check("holding a click swims toward it", g.Player.Body.Pos.x > x + 1); Finger(UnityEngine.InputSystem.TouchPhase.Ended, spot); yield return Wait(.6f); light = g.Player.Light01;
+                for (int i = 0; i < 2; i++) { Finger(UnityEngine.InputSystem.TouchPhase.Began, spot); yield return Wait(.05f); Finger(UnityEngine.InputSystem.TouchPhase.Ended, spot); yield return Wait(.05f); } Check($"double click dashes {light:0.00} to {g.Player.Light01:0.00}", g.Player.Light01 < light - .03f);
+            }
+            yield return Tap("pause"); yield return Wait(.6f); Check("pause opens the pause menu", app.Pause.Open); yield return Tap("down"); Shot("pause"); yield return Tap("down", "down"); yield return Tap("ok"); yield return Wait(.7f); Check("third button is Settings", app.Settings.Open);
+            float music = SaveService.Data.music; yield return Tap("down"); Shot("settings"); yield return Tap("up", "up", "up", "up", "up", "up", "left", "left"); Shot("slider"); Check($"slider moves {music:0.00} to {SaveService.Data.music:0.00}", SaveService.Data.music < music - .1f); yield return Tap("back"); yield return Wait(.5f); Check("back closes Settings", !app.Settings.Open && app.Pause.Open); yield return Tap("back"); yield return Wait(.5f); Check("back returns to the dive", g.State == SessionState.Playing);
+            app.Leave(true); yield return Wait(1.6f); yield return Tap("down"); Shot("map"); yield return Tap("left", "left", "left"); Shot("map_node"); yield return Tap("back"); yield return Wait(.6f); Check("back leaves the map", app.Home.Open);
+            app.Open(app.Missions); yield return Wait(.7f); yield return Tap("down", "right", "down", "down", "down", "down", "down", "down"); yield return Wait(.3f); Shot("missions"); yield return Wait(.3f); app.Open(app.Fish); yield return Wait(.7f); yield return Tap("down", "right"); Shot("fish"); yield return Wait(.3f);
+            log.AppendLine($"{hands}: {(bad == 0 ? "all passed" : bad + " failed")}"); File.WriteAllText(Path.Combine(dir, "L_hands.txt"), log.ToString());
+        }
         IEnumerator Play()
         {
             var g = app.Game; bool over = false, won = false; float every = float.Parse(Arg("every", "6")); g.Ended += w => { over = true; won = w; }; g.DraftReady += h => StartCoroutine(Pick(h)); g.Died += () => StartCoroutine(Decline()); g.BloomStarted += () => StartCoroutine(Later("bloom", .9f)); g.Input.Override = Steer; app.Dive(level < 0 ? Ui.Cat.endless : Ui.Cat.levels[level]); yield return Wait(1.2f); g.Input.Override = Steer; float t = 0, next = 2.5f; int n = 0; var log = new System.Text.StringBuilder(); int stage = 0;

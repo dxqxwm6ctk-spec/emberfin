@@ -12,19 +12,19 @@ namespace Lumivore
     public sealed class App : MonoBehaviour
     {
         public GameSession Game { get; private set; } public HomeScreen Home { get; private set; } public MapScreen Map { get; private set; } public FishScreen Fish { get; private set; } public MissionScreen Missions { get; private set; } public SettingsScreen Settings { get; private set; } public Hud Hud { get; private set; } public DraftScreen Draft { get; private set; } public PauseScreen Pause { get; private set; } public BriefScreen Brief { get; private set; } public ReviveScreen Revive { get; private set; } public ResultScreen Result { get; private set; } public Canvas Canvas { get; private set; }
-        Screen_[] all; Screen_ current; RectTransform safe; Rect lastSafe; Image veil; bool finished; LevelDef shownScene; string[] coach; int coachAt; float coachT; int briefed = -2;
+        Screen_[] all; Screen_ current; RectTransform safe; Rect lastSafe; Image veil; bool finished; LevelDef shownScene; string[] coach; int coachAt; float coachT; int briefed = -2; Focus focus;
 
         void Awake()
         {
             Game = GetComponent<GameSession>(); PlaytestBot.Prepare(); System.Globalization.CultureInfo.DefaultThreadCurrentCulture = System.Threading.Thread.CurrentThread.CurrentCulture = System.Globalization.CultureInfo.InvariantCulture; Loc.Apply(PlaytestBot.Lang ?? SaveService.Data.lang); Performance.Apply(); Screen.sleepTimeout = SleepTimeout.NeverSleep; Ui.Cat = Game.Catalog; Tweens.Create(transform); AudioDirector.Create(Ui.Cat, transform); Game.Boot();
-            if (!EventSystem.current) { var e = new GameObject("Events"); e.transform.SetParent(transform); e.AddComponent<EventSystem>(); e.AddComponent<InputSystemUIInputModule>().AssignDefaultActions(); }
+            if (!EventSystem.current) { var e = new GameObject("Events"); e.transform.SetParent(transform); e.AddComponent<EventSystem>().sendNavigationEvents = false; /* Focus moves between buttons */ e.AddComponent<InputSystemUIInputModule>().AssignDefaultActions(); }
             Lumivore.Missions.Roll(); Build(); Home_(); Tweens.Run(veil, .9f, k => veil.color = Ui.Abyss.A(1 - k)); PlaytestBot.Attach(this);
         }
         void Build()
         {
             lastSafe = default; var cg = new GameObject("Canvas"); cg.transform.SetParent(transform); Canvas = cg.AddComponent<Canvas>(); Canvas.renderMode = RenderMode.ScreenSpaceOverlay; Canvas.additionalShaderChannels = AdditionalCanvasShaderChannels.TexCoord1; var cs = cg.AddComponent<CanvasScaler>(); cs.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; cs.referenceResolution = new Vector2(1920, 1080); cs.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand; cg.AddComponent<GraphicRaycaster>();
             safe = Ui.Fill(cg.transform, "Safe"); Canvas.ForceUpdateCanvases(); Hud = new Hud(this, safe, (RectTransform)cg.transform); Home = new HomeScreen(this, safe); Map = new MapScreen(this, safe); Fish = new FishScreen(this, safe); Missions = new MissionScreen(this, safe); Draft = new DraftScreen(this, safe); Pause = new PauseScreen(this, safe); Brief = new BriefScreen(this, safe); Revive = new ReviveScreen(this, safe); Result = new ResultScreen(this, safe); Settings = new SettingsScreen(this, safe); all = new Screen_[] { Hud, Home, Map, Fish, Missions, Draft, Pause, Brief, Revive, Result, Settings };
-            veil = Ui.Fill(cg.transform, "Veil").Paint(Ui.Abyss); veil.raycastTarget = false;
+            focus = new Focus(this, cg.transform); veil = Ui.Fill(cg.transform, "Veil").Paint(Ui.Abyss); veil.raycastTarget = false;
             Game.DraftReady += h => { Hud.Quiet(); Draft.Show(); Draft.Deal(h); }; Game.Died += () => { Hud.Quiet(); Revive.Show(); }; Game.Ended += Finished;
         }
         /// <summary>Changes the language and rebuilds the interface in place, so it works from a paused dive too.</summary>
@@ -35,7 +35,7 @@ namespace Lumivore
         }
         void Update()
         {
-            if (Screen.safeArea != lastSafe) { lastSafe = Screen.safeArea; safe.anchorMin = new Vector2(lastSafe.xMin / Screen.width, 0); safe.anchorMax = new Vector2(lastSafe.xMax / Screen.width, 1); } foreach (var s in all) if (s.Open) s.Tick(); Coach(); var k = UnityEngine.InputSystem.Keyboard.current; if (k != null && k.escapeKey.wasPressedThisFrame) Back();
+            if (Screen.safeArea != lastSafe) { lastSafe = Screen.safeArea; safe.anchorMin = new Vector2(lastSafe.xMin / Screen.width, 0); safe.anchorMax = new Vector2(lastSafe.xMax / Screen.width, 1); } foreach (var s in all) if (s.Open) s.Tick(); Coach(); Screen_ front = null; if (!veil.raycastTarget) foreach (var s in all) if (s.Open && s != Hud) front = s; focus.Tick(front); if (Controls.Back || Controls.Close && Game.State != SessionState.Playing) { Controls.Use(); Back(); }
         }
         void Back() { if (Brief.Open) Brief.Go(); else if (Settings.Open) Settings.Hide(); else if (Game.State == SessionState.Playing) PauseGame(); else if (Pause.Open) { Pause.Hide(); Game.Pause(false); } else if (current is not HomeScreen && Game.State == SessionState.Attract) Home_(); }
 
@@ -48,7 +48,7 @@ namespace Lumivore
         /// <summary>The dive's own display steps aside for these, so two texts never sit on top of each other.</summary>
         public bool DialogOpen => Draft.Open || Pause.Open || Brief.Open || Revive.Open || Result.Open;
         void Fade(System.Action mid) { veil.raycastTarget = true; Tweens.Run(veil, .28f, k => veil.color = Ui.Abyss.A(k), 0, () => { mid(); Tweens.Run(veil, .45f, k => veil.color = Ui.Abyss.A(1 - k), .05f, () => veil.raycastTarget = false); }); }
-        public void Dive(LevelDef l) => Fade(() => { finished = false; shownScene = null; Game.Begin(l); Open(Hud); bool again = briefed == l.index; briefed = l.index; if (PlaytestBot.Active || again) Go(l); else { Game.Pause(true); Brief.For(l, () => { Game.Pause(false); Go(l); }); } });
+        public void Dive(LevelDef l) => Fade(() => { finished = false; shownScene = null; Game.Begin(l); Open(Hud); bool again = briefed == l.index; briefed = l.index; if (PlaytestBot.SkipsCards || again) Go(l); else { Game.Pause(true); Brief.For(l, () => { Game.Pause(false); Go(l); }); } });
         void Go(LevelDef l) { Hud.Banner(l.endless ? "Endless drift" : l.biome.displayName, l.tide == Tide.Calm ? l.Describe() : $"{l.Describe()}. {Loc.T(l.TideName)}.", 1.9f); StartCoach(l); if (l.tide != Tide.Calm) Hud.Hint("tide_" + l.tide, l.TideLine); }
         public void Leave(bool map = false) => Fade(() => { Game.Quit(); SaveService.Write(); Game.Attract(NextLevel); shownScene = NextLevel; if (map) { AudioDirector.I.Music(Ui.Cat.menuMusic); Open(Map); } else Home_(); });
         public void PauseGame() { if (Game.State != SessionState.Playing) return; Game.Pause(true); Pause.Show(); }
@@ -61,7 +61,7 @@ namespace Lumivore
         }
 
         // First dives teach by doing: one line at a time, each cleared by the action it asks for.
-        void StartCoach(LevelDef l) { coachAt = 0; coachT = 2.6f; bool pad = !Application.isMobilePlatform; coach = SaveService.Data.seenHints.Contains("coach") || l.index != 0 ? null : new[] { pad ? "Hold the mouse or use the arrow keys to swim" : "Drag your left thumb to swim", "Eat fish edged in teal. They are smaller than you.", "Stay away from anything edged in red. It can eat you.", pad ? "Space to dash. It spends your light." : "Tap the right side to dash. It spends your light." }; }
+        void StartCoach(LevelDef l) { coachAt = 0; coachT = 2.6f; var h = Controls.Last; coach = SaveService.Data.seenHints.Contains("coach") || l.index != 0 ? null : new[] { h == Hands.Pad ? "Move the left stick to swim" : h == Hands.Keys ? "Hold the mouse or use the arrow keys to swim" : "Drag your left thumb to swim", "Eat fish edged in teal. They are smaller than you.", "Stay away from anything edged in red. It can eat you.", h == Hands.Pad ? "Press the bottom button to dash. It spends your light." : h == Hands.Keys ? "Space to dash. It spends your light." : "Tap the right side to dash. It spends your light." }; }
         void Coach() { if (coach == null || Game.State != SessionState.Playing) return; if ((coachT -= Time.unscaledDeltaTime) > 0) return; if (coachAt >= coach.Length) { SaveService.Data.seenHints.Add("coach"); coach = null; return; } Hud.Hint(null, coach[coachAt++], 4.6f); coachT = 6.5f; }
     }
 

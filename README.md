@@ -56,3 +56,19 @@ The bot only exists in development builds and uses its own save folder.
 - Check that the name "Emberfin" is free as a trademark and in both stores; the bundle id `com.alhasan.emberfin` cannot change after the first upload.
 - Rewarded ads: implement `IRewardedAds` with your ad SDK and assign it to `Services.Ads`. Until then release builds hide every ad offer.
 - Fonts are based on Inter (SIL Open Font License); keep the licence with the game.
+
+## Devices
+
+One build per store covers every screen shape from square to ultra-wide.
+
+- App Store: iPhone, iPad, and Macs with Apple silicon through the iPad app
+- Google Play: phones, tablets, foldables, Chromebooks, and Windows through Google Play Games
+
+| | Swim | Dash | Menus |
+|---|---|---|---|
+| Touch | drag the left thumb | tap the right side | tap |
+| Mouse | hold and point | right click, or double click on a Mac | click |
+| Keyboard | arrows or WASD | Space | arrows, Enter, Escape |
+| Gamepad | left stick or d-pad | bottom button | d-pad, bottom button, right button to go back |
+
+`./play.sh OUT -mode hands -hands keys|pad|pointer` drives the real menus and a dive through each of these.
