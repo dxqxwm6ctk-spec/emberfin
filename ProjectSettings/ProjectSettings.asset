@@ -169,8 +169,8 @@ PlayerSettings:
   androidMaxAspectRatio: 2.4
   androidMinAspectRatio: 1
   applicationIdentifier:
-    Android: com.emberfin.game
-    iPhone: com.emberfin.game
+    Android: com.alhasan.emberfin
+    iPhone: com.alhasan.emberfin
   buildNumber:
     Standalone: 0
     VisionOS: 0

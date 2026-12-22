@@ -53,6 +53,6 @@ The bot only exists in development builds and uses its own save folder.
 
 ## Before release
 
-- Check that the name "Emberfin" is free as a trademark and in both stores; the bundle id `com.emberfin.game` is a placeholder and cannot change after the first upload.
+- Check that the name "Emberfin" is free as a trademark and in both stores; the bundle id `com.alhasan.emberfin` cannot change after the first upload.
 - Rewarded ads: implement `IRewardedAds` with your ad SDK and assign it to `Services.Ads`. Until then release builds hide every ad offer.
 - Fonts are based on Inter (SIL Open Font License); keep the licence with the game.
