@@ -146,7 +146,7 @@ namespace Lumivore
         public override void Refresh()
         {
             Ui.Clear(panel); Ui.Text(panel, "Settings", 64, Ui.Glow, Ui.TL, 60, -48, 600, 76, TextAlignmentOptions.Left, true); Slide(-168, "Music", Save.music, v => Save.music = v); Slide(-268, "Sound", Save.sfx, v => Save.sfx = v); Toggle(-368, "Vibration", Save.haptics, v => Save.haptics = v); Toggle(-468, "Less camera motion", Save.reducedMotion, v => Save.reducedMotion = v);
-            Ui.Button(panel, "Done", Ui.Style.Primary, Ui.BC, 0, 44, 360, 108, () => { SaveService.Write(); Hide(); Back?.Invoke(); });
+            Ui.Button(panel, "Privacy policy", Ui.Style.Quiet, Ui.BC, -205, 52, 380, 92, () => Application.OpenURL("https://dxqxwm6ctk-spec.github.io/emberfin/privacy.html")); Ui.Button(panel, "Done", Ui.Style.Primary, Ui.BC, 205, 44, 380, 108, () => { SaveService.Write(); Hide(); Back?.Invoke(); });
         }
         void Slide(float y, string s, float v, Action<float> set)
         {
