@@ -21,7 +21,4 @@ __pycache__/
 /signing/
 *.jks
 
-# The captain wears a real person's face: his pictures stay on this computer
-/Assets/Lumivore/Art/Deep/crew_captain*
-/Assets/Lumivore/Data/Deep/*crew_captain*
 *.npy
