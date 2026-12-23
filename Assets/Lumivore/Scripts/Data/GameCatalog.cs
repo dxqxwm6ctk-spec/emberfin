@@ -16,11 +16,12 @@ namespace Lumivore
         public SkinDef[] skins;
         public MutationDef[] mutations;
         public MissionDef[] missions, achievements;
-        [Header("Shared rendering")] public Material backdrop, rays, surface, prop, jelly, moteAdd, bubble;
-        public Texture2D caustics;
+        [Header("Shared rendering")] public Material backdrop, rays, surface, prop, jelly, moteAdd, bubble, air;
+        public Texture2D caustics; [Tooltip("Leap curves baked by Art/src/leap.py")] public TextAsset leap;
         [Header("Interface")] public TMP_FontAsset display, text; public Material displayShade, textShade;
         public Sprite round, disc, ring, vignette, gradient, star, heart, pause, pearl, dash, back, gear, locked;
         [Header("Opening")] public UnityEngine.Video.VideoClip splash;
+        [Header("The Deep")] public DeepCatalog deep;
         [Header("Audio")] public AudioClip menuMusic;
         public AudioClip[] sfx;
 

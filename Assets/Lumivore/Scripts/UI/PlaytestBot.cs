@@ -17,7 +17,7 @@ namespace Lumivore
         static bool Allowed => Debug.isDebugBuild;
 #endif
         static int super = 1; public static bool ShowsSplash => Active && mode == "splash"; public static bool SkipsCards => Active && mode != "hands"; public static string Lang => Active ? Arg("lang", "en") : null;
-        static string Arg(string k, string d = null) { var a = Environment.GetCommandLineArgs(); int i = Array.IndexOf(a, "-" + k); return i >= 0 && i + 1 < a.Length ? a[i + 1] : d; }
+        public static string Arg(string k, string d = null) { var a = Environment.GetCommandLineArgs(); int i = Array.IndexOf(a, "-" + k); return i >= 0 && i + 1 < a.Length ? a[i + 1] : d; }
         public static void Prepare() { if (!Allowed) return; dir = Arg("playtest"); if (dir == null) return; Active = true; mode = Arg("mode", "play"); level = int.Parse(Arg("level", "0")); seconds = float.Parse(Arg("seconds", "60")); speed = float.Parse(Arg("speed", "1")); super = int.Parse(Arg("super", "1")); dir = Path.GetFullPath(dir); Directory.CreateDirectory(dir); SaveService.Folder = "playtest_" + System.Diagnostics.Process.GetCurrentProcess().Id; Application.runInBackground = true; UnityEngine.Random.InitState(int.Parse(Arg("seed", "7"))); AudioListener.volume = 0; }
         public static void Attach(App a) { if (!Active) return; a.gameObject.AddComponent<PlaytestBot>().app = a; }
         void Shot(string n) => ScreenCapture.CaptureScreenshot(Path.Combine(dir, n + ".png"), super);
@@ -26,8 +26,12 @@ namespace Lumivore
 #if LUMI_CAPTURE
             if (mode == "clip") { yield return Film.Clip(app, dir, Steer, level, seconds); Application.Quit(); yield break; }
 #endif
+#if LUMI_CAPTURE
+            if (mode == "filmdeep") { yield return Film.Deep(app, dir); Application.Quit(); yield break; }
+#endif
+            if (mode.StartsWith("deep")) { yield return DeepBot.Run(app, dir, mode, seconds); Application.Quit(); yield break; }
             if (mode == "splash") { yield return Opening(); Application.Quit(); yield break; }
-            var s = SaveService.Data; s.pearls = 860; s.stars = new int[Ui.Cat.levels.Length]; int until = mode == "menus" ? 20 : level; for (int i = 0; i < until; i++) s.stars[i] = 3 - i % 2; for (int i = until; i < level; i++) s.stars[i] = 1; if (mode != "menus") for (int i = 0; i < level; i++) s.stars[i] = 3; s.heroes.Add(1); s.AddStat("eat", 412); s.AddStat("eat_sprat", 100); Missions.Roll(); if (mode == "menus") yield return Menus(); else if (mode == "hands") yield return HandsOn(); else if (mode == "balance") yield return Balance(); else yield return Play(); Application.Quit(); }
+            var s = SaveService.Data; s.pearls = 860; s.stars = new int[Ui.Cat.levels.Length]; int until = mode == "menus" ? 20 : level; for (int i = 0; i < until; i++) s.stars[i] = 3 - i % 2; for (int i = until; i < level; i++) s.stars[i] = 1; if (mode != "menus") for (int i = 0; i < level; i++) s.stars[i] = 3; s.heroes.Add(1); s.AddStat("eat", 412); s.AddStat("eat_sprat", 100); Missions.Roll(); if (mode == "menus") yield return Menus(); else if (mode == "hands") yield return HandsOn(); else if (mode == "leap") yield return Leaps(); else if (mode == "balance") yield return Balance(); else yield return Play(); Application.Quit(); }
         /// <summary>Photographs the opening film every quarter second. -skip 1 presses a key early on.</summary>
         IEnumerator Opening()
         {
@@ -67,6 +71,20 @@ namespace Lumivore
             app.Leave(true); yield return Wait(1.6f); yield return Tap("down"); Shot("map"); yield return Tap("left", "left", "left"); Shot("map_node"); yield return Tap("back"); yield return Wait(.6f); Check("back leaves the map", app.Home.Open);
             app.Open(app.Missions); yield return Wait(.7f); yield return Tap("down", "right", "down", "down", "down", "down", "down", "down"); yield return Wait(.3f); Shot("missions"); yield return Wait(.3f); app.Open(app.Fish); yield return Wait(.7f); yield return Tap("down", "right"); Shot("fish"); yield return Wait(.3f);
             log.AppendLine($"{hands}: {(bad == 0 ? "all passed" : bad + " failed")}"); File.WriteAllText(Path.Combine(dir, "L_hands.txt"), log.ToString());
+        }
+        /// <summary>Swims to the surface and photographs one roll and one somersault. -mode leap -level N -stage 0..4</summary>
+        IEnumerator Leaps()
+        {
+            var g = app.Game; var log = new System.Text.StringBuilder(); Vector2 stick = Vector2.zero; int bad = 0; void Check(string what, bool ok) { if (!ok) bad++; log.AppendLine($"{(ok ? "ok  " : "FAIL")} {what}"); }
+            app.Dive(Ui.Cat.levels[level]); yield return Wait(1.2f); g.Input.Override = () => stick; g.Player.Stage = int.Parse(Arg("stage", "0"));
+            for (int k = 0; k < 2; k++)
+            {
+                var p = g.Player; bool dash = k == 1; int before = p.Leap.Count, hearts = p.Hearts, n = 0; p.Invulnerable = 60; p.Light01 = 1; stick = Vector2.zero; p.Body.Pos = new Vector2(dash ? 6 : -6, World.Top - (dash ? 2.2f : 5)); yield return Wait(1.6f); stick = new Vector2(dash ? -.55f : .6f, .8f); if (dash) g.Input.OverrideDash = true;
+                for (float w = 0; w < 4 && p.Leap.Count == before; w += Time.unscaledDeltaTime) yield return null; Check(dash ? "a dash through the surface leaps" : "swimming up at the surface leaps", p.Leap.Count == before + 1); Check(dash ? "it is a somersault" : "it is a roll", p.Leap.Flipping == dash);
+                float top = 0, next = 0, tt = 0; stick = new Vector2(stick.x, 0); while (p.Leap.Active) { top = Mathf.Max(top, p.Body.Pos.y); if (tt >= next) { next += .12f; Shot($"leap{k}_{n++:00}"); } tt += Time.deltaTime; yield return null; }
+                Check($"clears the water by {top - World.Line:0.0} in {tt:0.00}s", top > World.Line + 2); for (int i = 0; i < 4; i++) { Shot($"leap{k}_{n++:00}"); yield return Wait(.15f); } Check("is back under water and unhurt", p.Body.Pos.y < World.Top && p.Hearts == hearts); yield return Wait(1);
+            }
+            log.AppendLine(bad == 0 ? "all passed" : bad + " failed"); File.WriteAllText(Path.Combine(dir, "L_leap.txt"), log.ToString());
         }
         IEnumerator Play()
         {

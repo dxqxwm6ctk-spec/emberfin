@@ -15,6 +15,7 @@ namespace Lumivore
             for (int i = root.childCount - 1; i >= 0; i--) Object.Destroy(root.GetChild(i).gameObject); foreach (var o in owned) Object.Destroy(o); owned.Clear(); rng = new System.Random(seed * 7919 + b.id.GetHashCode() % 997);
             backdrop = Plane("Backdrop", cat.backdrop, new Vector3(0, 0, 60), new Vector3(260, 150, 1), quad, -200).transform;
             var surf = Plane("Surface", cat.surface, new Vector3(0, World.Top + 1.6f, 26), new Vector3(200, 72, 1), Grid(), -150); surf.transform.rotation = Quaternion.Euler(-90, 0, 0);
+            Plane("Air", cat.air, new Vector3(0, World.Line + 19, 3), new Vector3(200, 42, 1), quad, Order(3));
             for (int i = 0; i < 3; i++) { var m = new Material(cat.rays); owned.Add(m); m.SetFloat("_Strength", b.rays * (i == 0 ? .9f : i == 1 ? .55f : .28f)); m.SetFloat("_Seed", i * .37f); Plane("Rays", m, new Vector3(0, 2, i == 0 ? 16 : i == 1 ? 4 : -2.5f), new Vector3(170, 44, 1), quad, i == 0 ? -105 : i == 1 ? -42 : 30); }
             // Seabed rows. Each is wider and higher the further back it sits.
             Bed(b, 1.2f, 1.6f, World.Bottom - 5.0f, 0, 0); Bed(b, 8f, 2.6f, World.Bottom - 8.0f, .1f, 5); Bed(b, 20f, 4.4f, World.Bottom - 13.4f, .5f, 11); Bed(b, 38f, 7f, World.Bottom - 21f, 1f, 3);

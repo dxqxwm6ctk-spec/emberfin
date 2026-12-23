@@ -12,7 +12,7 @@ using UnityEngine.Rendering.Universal;
 namespace Lumivore.EditorTools
 {
     /// <summary>Generates every derived asset (meshes, materials, content, scene) from the art folder and the tables below. Safe to run again: assets are updated in place.</summary>
-    public static class ProjectBuilder
+    public static partial class ProjectBuilder
     {
         const string A = "Assets/Lumivore/", Gen = A + "Data/", Set = A + "Settings/";
         static readonly Dictionary<string, SpeciesDef> sp = new();
@@ -21,7 +21,7 @@ namespace Lumivore.EditorTools
         public static void Run()
         {
             Directory.CreateDirectory(Gen); Directory.CreateDirectory(Set); Directory.CreateDirectory(A + "Scenes"); AssetDatabase.Refresh();
-            var volume = Pipeline(); var cat = Asset<GameCatalog>(Gen + "Catalog.asset"); Shared(cat); Species(cat); Biomes(cat); Levels(cat); Progression(cat); Fonts(cat); Interface(cat);
+            var volume = Pipeline(); var cat = Asset<GameCatalog>(Gen + "Catalog.asset"); Shared(cat); Species(cat); Biomes(cat); Levels(cat); Progression(cat); Fonts(cat); Interface(cat); TheDeep(cat);
             EditorUtility.SetDirty(cat); AssetDatabase.SaveAssets(); Scene(cat, volume); Player(); AssetDatabase.SaveAssets();
             // A dive without a sea crashes on start; never ship one.
             foreach (var l in Load<GameCatalog>(Gen + "Catalog.asset").levels) if (!File.ReadAllText(AssetDatabase.GetAssetPath(l)).Contains("biome: {fileID: 11400000")) throw new Exception(l.name + " was saved empty");
@@ -57,6 +57,7 @@ namespace Lumivore.EditorTools
         {
             c.caustics = Tex("caustics"); c.backdrop = Mat("Backdrop", "Backdrop"); c.backdrop.SetTexture("_NoiseTex", Tex("noise")); c.rays = Mat("Rays", "Rays"); c.rays.SetTexture("_NoiseTex", Tex("noise")); c.surface = Mat("Surface", "Surface"); c.prop = Mat("Prop", "Prop"); c.jelly = Mat("Jelly", "Jelly"); c.jelly.enableInstancing = true;
             c.moteAdd = Mat("Mote", "Particle"); c.moteAdd.mainTexture = Tex("dot"); c.moteAdd.SetFloat("_Add", 1); c.moteAdd.SetFloat("_Boost", 1.4f); c.bubble = Mat("Bubble", "Particle"); c.bubble.mainTexture = Tex("bubble"); c.bubble.SetFloat("_Add", .6f); c.bubble.SetFloat("_Boost", 1);
+            c.air = Mat("Air", "Air"); c.air.SetTexture("_NoiseTex", Tex("noise")); foreach (var (slot, file) in new[] { ("_ShoreSun", "shore_sun"), ("_ShoreSky", "shore_sky"), ("_ShoreFar", "shore_far") }) c.air.SetTexture(slot, Tex(file)); c.leap = Load<TextAsset>(A + "Art/Fish/leap.json");
         }
 
         // ---------- species
@@ -240,7 +241,7 @@ namespace Lumivore.EditorTools
 
         static void Player()
         {
-            PlayerSettings.SplashScreen.backgroundColor = Splash.Dark; PlayerSettings.companyName = "Emberfin"; PlayerSettings.productName = "Emberfin"; PlayerSettings.bundleVersion = "1.1.0"; PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation; PlayerSettings.allowedAutorotateToLandscapeLeft = PlayerSettings.allowedAutorotateToLandscapeRight = true; PlayerSettings.allowedAutorotateToPortrait = PlayerSettings.allowedAutorotateToPortraitUpsideDown = false; PlayerSettings.runInBackground = false; PlayerSettings.colorSpace = ColorSpace.Linear; PlayerSettings.SplashScreen.backgroundColor = C("050a33"); PlayerSettings.SplashScreen.showUnityLogo = false; PlayerSettings.SplashScreen.show = false;
+            PlayerSettings.SplashScreen.backgroundColor = Splash.Dark; PlayerSettings.companyName = "Emberfin"; PlayerSettings.productName = "Emberfin"; PlayerSettings.bundleVersion = "1.2.0"; PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation; PlayerSettings.allowedAutorotateToLandscapeLeft = PlayerSettings.allowedAutorotateToLandscapeRight = true; PlayerSettings.allowedAutorotateToPortrait = PlayerSettings.allowedAutorotateToPortraitUpsideDown = false; PlayerSettings.runInBackground = false; PlayerSettings.colorSpace = ColorSpace.Linear; PlayerSettings.SplashScreen.backgroundColor = C("050a33"); PlayerSettings.SplashScreen.showUnityLogo = false; PlayerSettings.SplashScreen.show = false;
             var icon = Load<Texture2D>(A + "Art/Icon/icon.png");
             foreach (var t in new[] { UnityEditor.Build.NamedBuildTarget.Android, UnityEditor.Build.NamedBuildTarget.iOS }) { PlayerSettings.SetApplicationIdentifier(t, "com.alhasan.emberfin"); PlayerSettings.SetScriptingBackend(t, ScriptingImplementation.IL2CPP); PlayerSettings.SetManagedStrippingLevel(t, ManagedStrippingLevel.Medium); }
             PlayerSettings.SetIcons(UnityEditor.Build.NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any);

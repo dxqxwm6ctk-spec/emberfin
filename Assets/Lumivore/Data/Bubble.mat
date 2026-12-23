@@ -31,6 +31,7 @@ Material:
     m_Floats:
     - _Add: 0.6
     - _Boost: 1
+    - _Side: 1
     m_Colors:
     - _Tint: {r: 1, g: 1, b: 1, a: 1}
   m_BuildTextureStacks: []

@@ -11,7 +11,7 @@ namespace Lumivore
     [RequireComponent(typeof(GameSession))]
     public sealed class App : MonoBehaviour
     {
-        public GameSession Game { get; private set; } public HomeScreen Home { get; private set; } public MapScreen Map { get; private set; } public FishScreen Fish { get; private set; } public MissionScreen Missions { get; private set; } public SettingsScreen Settings { get; private set; } public Hud Hud { get; private set; } public DraftScreen Draft { get; private set; } public PauseScreen Pause { get; private set; } public BriefScreen Brief { get; private set; } public ReviveScreen Revive { get; private set; } public ResultScreen Result { get; private set; } public Canvas Canvas { get; private set; }
+        public GameSession Game { get; private set; } public HomeScreen Home { get; private set; } public MapScreen Map { get; private set; } public FishScreen Fish { get; private set; } public MissionScreen Missions { get; private set; } public SettingsScreen Settings { get; private set; } public Hud Hud { get; private set; } public DraftScreen Draft { get; private set; } public PauseScreen Pause { get; private set; } public BriefScreen Brief { get; private set; } public ReviveScreen Revive { get; private set; } public ResultScreen Result { get; private set; } public Canvas Canvas { get; private set; } public DeepDive Deep { get; private set; } public DeepCatalog DeepCat => Ui.Cat.deep; public DeepGate DeepGate { get; private set; } public DeepHud DeepHud { get; private set; } public DeepPause DeepPause { get; private set; } public DeepEnd DeepEnd { get; private set; } public DeepBook DeepBook { get; private set; } public DeepShop DeepShop { get; private set; } public DeepPage DeepPage { get; private set; } public DeepPhoto DeepPhoto { get; private set; }
         Screen_[] all; Screen_ current; RectTransform safe; Rect lastSafe; Image veil; bool finished; LevelDef shownScene; string[] coach; int coachAt; float coachT; int briefed = -2; Focus focus;
 
         void Awake()
@@ -23,7 +23,7 @@ namespace Lumivore
         void Build()
         {
             lastSafe = default; var cg = new GameObject("Canvas"); cg.transform.SetParent(transform); Canvas = cg.AddComponent<Canvas>(); Canvas.renderMode = RenderMode.ScreenSpaceOverlay; Canvas.additionalShaderChannels = AdditionalCanvasShaderChannels.TexCoord1; var cs = cg.AddComponent<CanvasScaler>(); cs.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; cs.referenceResolution = new Vector2(1920, 1080); cs.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand; cg.AddComponent<GraphicRaycaster>();
-            safe = Ui.Fill(cg.transform, "Safe"); Canvas.ForceUpdateCanvases(); Hud = new Hud(this, safe, (RectTransform)cg.transform); Home = new HomeScreen(this, safe); Map = new MapScreen(this, safe); Fish = new FishScreen(this, safe); Missions = new MissionScreen(this, safe); Draft = new DraftScreen(this, safe); Pause = new PauseScreen(this, safe); Brief = new BriefScreen(this, safe); Revive = new ReviveScreen(this, safe); Result = new ResultScreen(this, safe); Settings = new SettingsScreen(this, safe); all = new Screen_[] { Hud, Home, Map, Fish, Missions, Draft, Pause, Brief, Revive, Result, Settings };
+            safe = Ui.Fill(cg.transform, "Safe"); Canvas.ForceUpdateCanvases(); Hud = new Hud(this, safe, (RectTransform)cg.transform); Home = new HomeScreen(this, safe); Map = new MapScreen(this, safe); Fish = new FishScreen(this, safe); Missions = new MissionScreen(this, safe); Draft = new DraftScreen(this, safe); Pause = new PauseScreen(this, safe); Brief = new BriefScreen(this, safe); Revive = new ReviveScreen(this, safe); Result = new ResultScreen(this, safe); DeepHud = new DeepHud(this, safe, (RectTransform)cg.transform); DeepGate = new DeepGate(this, safe); DeepPause = new DeepPause(this, safe); DeepEnd = new DeepEnd(this, safe); DeepBook = new DeepBook(this, safe); DeepShop = new DeepShop(this, safe); DeepPage = new DeepPage(this, safe); DeepPhoto = new DeepPhoto(this, safe); Settings = new SettingsScreen(this, safe); all = new Screen_[] { DeepHud, DeepGate, DeepPause, DeepEnd, DeepBook, DeepShop, DeepPage, DeepPhoto, Hud, Home, Map, Fish, Missions, Draft, Pause, Brief, Revive, Result, Settings };
             focus = new Focus(this, cg.transform); veil = Ui.Fill(cg.transform, "Veil").Paint(Ui.Abyss); veil.raycastTarget = false;
             Game.DraftReady += h => { Hud.Quiet(); Draft.Show(); Draft.Deal(h); }; Game.Died += () => { Hud.Quiet(); Revive.Show(); }; Game.Ended += Finished;
         }
@@ -35,9 +35,9 @@ namespace Lumivore
         }
         void Update()
         {
-            if (Screen.safeArea != lastSafe) { lastSafe = Screen.safeArea; safe.anchorMin = new Vector2(lastSafe.xMin / Screen.width, 0); safe.anchorMax = new Vector2(lastSafe.xMax / Screen.width, 1); } foreach (var s in all) if (s.Open) s.Tick(); Coach(); Screen_ front = null; if (!veil.raycastTarget) foreach (var s in all) if (s.Open && s != Hud) front = s; focus.Tick(front); if (!Splash.Showing && (Controls.Back || Controls.Close && Game.State != SessionState.Playing)) { Controls.Use(); Back(); }
+            if (Screen.safeArea != lastSafe) { lastSafe = Screen.safeArea; safe.anchorMin = new Vector2(lastSafe.xMin / Screen.width, 0); safe.anchorMax = new Vector2(lastSafe.xMax / Screen.width, 1); } foreach (var s in all) if (s.Open) s.Tick(); Coach(); Screen_ front = null; if (!veil.raycastTarget) foreach (var s in all) if (s.Open && s != Hud && s != DeepHud) front = s; focus.Tick(front); if (!Splash.Showing && (Controls.Back || Controls.Close && Game.State != SessionState.Playing && !(Deep && Deep.State == DeepState.Diving))) { Controls.Use(); Back(); }
         }
-        void Back() { if (Brief.Open) Brief.Go(); else if (Settings.Open) Settings.Hide(); else if (Game.State == SessionState.Playing) PauseGame(); else if (Pause.Open) { Pause.Hide(); Game.Pause(false); } else if (current is not HomeScreen && Game.State == SessionState.Attract) Home_(); }
+        void Back() { if (Deep && Deep.gameObject.activeSelf && !Settings.Open) { if (DeepPhoto.Open) DeepPhoto.Close(); else if (DeepPage.Open) DeepPage.Close(); else if (DeepShop.Open) Open(DeepGate); else if (DeepBook.Open && DeepBook.Viewing) DeepBook.Leave(); else if (DeepPause.Open) DeepPause.Resume(); else if (Deep.State == DeepState.Diving) PauseDeep(); else if (DeepBook.Open || DeepEnd.Open) GateDeep(); else if (DeepGate.Open) LeaveDeep(); return; } if (Brief.Open) Brief.Go(); else if (Settings.Open) Settings.Hide(); else if (Game.State == SessionState.Playing) PauseGame(); else if (Pause.Open) { Pause.Hide(); Game.Pause(false); } else if (current is not HomeScreen && Game.State == SessionState.Attract) Home_(); }
 
         public LevelDef NextLevel { get { var c = Ui.Cat; for (int i = 0; i < c.levels.Length; i++) if (SaveService.Data.StarsAt(i) == 0 && IsOpen(i)) return c.levels[i]; for (int i = 0; i < c.levels.Length; i++) if (SaveService.Data.StarsAt(i) < 3 && IsOpen(i)) return c.levels[i]; return c.levels[^1]; } }
         public bool IsOpen(int i) => i == 0 || SaveService.Data.TotalStars >= Ui.Cat.biomes[i / LevelDef.PerSea].starsToUnlock && (i % LevelDef.PerSea == 0 || SaveService.Data.StarsAt(i - 1) > 0);
@@ -52,7 +52,21 @@ namespace Lumivore
         void Go(LevelDef l) { Hud.Banner(l.endless ? "Endless drift" : l.biome.displayName, l.tide == Tide.Calm ? l.Describe() : $"{l.Describe()}. {Loc.T(l.TideName)}.", 1.9f); StartCoach(l); if (l.tide != Tide.Calm) Hud.Hint("tide_" + l.tide, l.TideLine); }
         public void Leave(bool map = false) => Fade(() => { Game.Quit(); SaveService.Write(); Game.Attract(NextLevel); shownScene = NextLevel; if (map) { AudioDirector.I.Music(Ui.Cat.menuMusic); Open(Map); } else Home_(); });
         public void PauseGame() { if (Game.State != SessionState.Playing) return; Game.Pause(true); Pause.Show(); }
-        void OnApplicationFocus(bool f) { if (!f && !PlaytestBot.Active && Game && Game.State == SessionState.Playing) PauseGame(); }
+        // ---- The Deep: built the first time someone goes there, so nobody else pays for it
+        public void GateDeep() => Fade(() => { DeepBook.Drop(); DeepAlbum.Forget(); if (!Deep) Deep = DeepDive.Create(this, DeepCat, Game.Cam, Game.Volume); Deep.Lobby(); Open(DeepGate); });
+        public void DiveDeep(bool bell = false) => Fade(() =>
+        {
+            Deep.Lobby(); Deep.Begin(bell); Open(DeepHud); DeepHud.Banner(bell ? "The captain's bell" : "The Deep", bell ? "Swim out below. It hunts by sound" : "Follow the cliff down"); if (bell) return; var h = Controls.Last;
+            DeepHud.Hint("deep_swim", h == Hands.Pad ? "Left stick swims, right stick looks. X sends a pulse of light." : h == Hands.Keys ? "W swims where you look. Click to dash, F for a pulse of light." : "Left thumb swims, right thumb looks around.", 7); DeepHud.Hint("deep_log", DeepStory.Lead, 7);
+        });
+        /// <summary>A short black between two places, for The Deep.</summary>
+        public void Through(System.Action mid) => Fade(mid);
+        public void PhotoDeep() { if (Deep.State != DeepState.Diving) return; Deep.Photo(true); DeepHud.Hide(); DeepPhoto.Show(); }
+        public void PauseDeep() { if (Deep.State != DeepState.Diving) return; Deep.Pause(true); DeepPause.Show(); }
+        public void DeepOver(bool caught) { DeepHud.Hide(); DeepPhoto.Hide(); DeepPage.Hide(); Open(DeepEnd); DeepEnd.Fill(caught); }
+        public void OpenBook(Screen_ from) => Fade(() => { DeepBook.From(from); Open(DeepBook); });
+        public void LeaveDeep() => Fade(() => { DeepBook.Drop(); DeepAlbum.Forget(); Deep.Leave(); Home_(); });
+        void OnApplicationFocus(bool f) { if (!f && !PlaytestBot.Active && Deep && Deep.State == DeepState.Diving) PauseDeep(); if (!f && !PlaytestBot.Active && Game && Game.State == SessionState.Playing) PauseGame(); }
 
         void Finished(bool won)
         {

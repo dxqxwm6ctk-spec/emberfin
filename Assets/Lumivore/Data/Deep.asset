@@ -1,0 +1,829 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: be77d045936e7304dadcfa48d4ec2fe5, type: 3}
+  m_Name: Deep
+  m_EditorClassIdentifier: Lumivore::Lumivore.DeepCatalog
+  species:
+  - id: lanternfish
+    name: Lanternfish
+    depth: 200 to 1000 m
+    fact: Every night they rise hundreds of metres to feed, in one of the largest
+      migrations on Earth.
+    mesh: {fileID: 4300000, guid: 2b943f12f84e7cf489e49da6bd693bf7, type: 2}
+    material: {fileID: 2100000, guid: a0bd34f650dd97a47957f32f3f6dad39, type: 2}
+    way: 0
+    zone: 0
+    scale: 0.62
+    length: 1
+    lamp: {r: 0, g: 0, b: 0, a: 1}
+    lampRadius: 0
+    lampAt: {x: 0, y: 0, z: 0}
+    speed: 2.6
+    pose: {x: -1, y: -0.35}
+  - id: hatchetfish
+    name: Hatchetfish
+    depth: 200 to 1500 m
+    fact: Lights on its belly match the glow from above, so hunters below see no
+      shadow.
+    mesh: {fileID: 4300000, guid: e98e654af2080374ebbe5fe09889272b, type: 2}
+    material: {fileID: 2100000, guid: 886d41fe390a21d4ea1e29a21258d955, type: 2}
+    way: 0
+    zone: 0
+    scale: 0.66
+    length: 1
+    lamp: {r: 0, g: 0, b: 0, a: 1}
+    lampRadius: 0
+    lampAt: {x: 0, y: 0, z: 0}
+    speed: 1.9
+    pose: {x: -1, y: -0.35}
+  - id: atolla
+    name: Atolla jelly
+    depth: 500 to 1500 m
+    fact: When something bites it, rings of blue light race around its bell like
+      an alarm.
+    mesh: {fileID: 4300000, guid: 8e5d6a4cce711c345bc7473fe2cff76b, type: 2}
+    material: {fileID: 2100000, guid: 6873f323b19efdf40851dcb4e42469ee, type: 2}
+    way: 1
+    zone: 0
+    scale: 1.5
+    length: 2.6
+    lamp: {r: 0.22745098, g: 0.49019608, b: 1, a: 1}
+    lampRadius: 6
+    lampAt: {x: -0.1, y: 0, z: 0}
+    speed: 0.5
+    pose: {x: -1, y: -0.35}
+  - id: siphonophore
+    name: Siphonophore
+    depth: 200 to 900 m
+    fact: Not one animal but a chain of many, each with one job. Some grow longer
+      than a blue whale.
+    mesh: {fileID: 4300000, guid: 5652d9d20075ab348854a5d3a985eb46, type: 2}
+    material: {fileID: 2100000, guid: c6566746886b46e4c85c500277d6ba66, type: 2}
+    way: 1
+    zone: 0
+    scale: 1.15
+    length: 14
+    lamp: {r: 1, g: 0.5411765, b: 0.3529412, a: 1}
+    lampRadius: 7
+    lampAt: {x: 3, y: 0.1, z: 0}
+    speed: 0.45
+    pose: {x: -1, y: -0.35}
+  - id: vampire_squid
+    name: Vampire squid
+    depth: 600 to 900 m
+    fact: Ink is useless in the dark, so it throws out glowing mucus and slips away.
+    mesh: {fileID: 4300000, guid: fe9a588b39fcfb247b309f98add953dd, type: 2}
+    material: {fileID: 2100000, guid: 9c113e59a5319df4cb745058afdf7375, type: 2}
+    way: 2
+    zone: 0
+    scale: 1.1
+    length: 2.5
+    lamp: {r: 0, g: 0, b: 0, a: 1}
+    lampRadius: 0
+    lampAt: {x: 0, y: 0, z: 0}
+    speed: 0.7
+    pose: {x: -1, y: -0.35}
+  - id: dumbo_octopus
+    name: Dumbo octopus
+    depth: 1000 to 4000 m
+    fact: It flies on fins that look like ears, and lives deeper than any other octopus.
+    mesh: {fileID: 4300000, guid: 1f78f5c8b814e204ca599cdae300e37b, type: 2}
+    material: {fileID: 2100000, guid: 978b0a93cebf263448fa7d59d59cccde, type: 2}
+    way: 2
+    zone: 0
+    scale: 1.3
+    length: 1.8
+    lamp: {r: 0, g: 0, b: 0, a: 1}
+    lampRadius: 0
+    lampAt: {x: 0, y: 0, z: 0}
+    speed: 0.6
+    pose: {x: -1, y: -0.35}
+  - id: viperfish
+    name: Viperfish
+    depth: 200 to 1500 m
+    fact: Its fangs are too long for its mouth, so they curve up outside its head.
+    mesh: {fileID: 4300000, guid: fc9c05d14a7f458429320103424e9164, type: 2}
+    material: {fileID: 2100000, guid: ba6e9d20844d6ff49a1e2d9fdd20f11e, type: 2}
+    way: 4
+    zone: 0
+    scale: 1.5
+    length: 1.8
+    lamp: {r: 0.49803922, g: 0.9411765, b: 1, a: 1}
+    lampRadius: 5
+    lampAt: {x: 0.94, y: 0.48, z: 0}
+    speed: 1.3
+    pose: {x: -1, y: -0.35}
+  - id: anglerfish
+    name: Deep-sea anglerfish
+    depth: 300 to 2000 m
+    fact: Only females carry the lamp. The light is made by bacteria living inside
+      it.
+    mesh: {fileID: 4300000, guid: f2470865bf411a345933989c4f37e3b6, type: 2}
+    material: {fileID: 2100000, guid: d00442020496a3d4baf70f8a49ab31b8, type: 2}
+    way: 4
+    zone: 0
+    scale: 1.9
+    length: 1.7
+    lamp: {r: 0.5411765, g: 1, b: 0.78431374, a: 1}
+    lampRadius: 8
+    lampAt: {x: 0.95, y: 0.66, z: 0}
+    speed: 1.1
+    pose: {x: -1, y: -0.35}
+  - id: gulper
+    name: Gulper eel
+    depth: 500 to 3000 m
+    fact: Its mouth opens like a net, far wider than the rest of its body.
+    mesh: {fileID: 4300000, guid: c1c02f1ad91023d41a62da88c9eaad2c, type: 2}
+    material: {fileID: 2100000, guid: 5b8104318ca4c16408b7e8a4439d09b5, type: 2}
+    way: 4
+    zone: 0
+    scale: 1.9
+    length: 2.5
+    lamp: {r: 1, g: 0.43529412, b: 0.6039216, a: 1}
+    lampRadius: 4
+    lampAt: {x: -1.5, y: 0, z: 0}
+    speed: 1.2
+    pose: {x: -1, y: -0.35}
+  - id: isopod
+    name: Giant isopod
+    depth: 170 to 2100 m
+    fact: A giant cousin of the woodlouse. One in an aquarium went five years without
+      eating.
+    mesh: {fileID: 4300000, guid: 885d63dc325fde545bf746d01afd2e7d, type: 2}
+    material: {fileID: 2100000, guid: 6d566497d1c25b94f96fb03e7f11df6a, type: 2}
+    way: 5
+    zone: 0
+    scale: 1.15
+    length: 1.4
+    lamp: {r: 0, g: 0, b: 0, a: 1}
+    lampRadius: 0
+    lampAt: {x: 0, y: 0, z: 0}
+    speed: 0.35
+    pose: {x: -1, y: -0.35}
+  - id: squid
+    name: Giant squid
+    depth: 300 to 1000 m
+    fact: Its eyes are as wide as dinner plates, among the largest of any animal.
+    mesh: {fileID: 4300000, guid: 0367da3ad44b1574392ea4340351bd30, type: 2}
+    material: {fileID: 2100000, guid: 1bd7a15c2adf59949b32c65a1361d6f9, type: 2}
+    way: 6
+    zone: 0
+    scale: 1.3
+    length: 14
+    lamp: {r: 0, g: 0, b: 0, a: 1}
+    lampRadius: 0
+    lampAt: {x: 0, y: 0, z: 0}
+    speed: 13
+    pose: {x: -1, y: -0.35}
+  - id: whale
+    name: Sperm whale
+    depth: 0 to 2000 m
+    fact: It hunts squid in total darkness with the loudest clicks any animal makes.
+    mesh: {fileID: 4300000, guid: 4655d1b6a4928934cb179b1f28eee84f, type: 2}
+    material: {fileID: 2100000, guid: 338d9e075275f4f4fab78c962f14c70f, type: 2}
+    way: 7
+    zone: 0
+    scale: 3.2
+    length: 10.5
+    lamp: {r: 0, g: 0, b: 0, a: 1}
+    lampRadius: 0
+    lampAt: {x: 0, y: 0, z: 0}
+    speed: 5.4
+    pose: {x: -1, y: -0.35}
+  - id: blue_whale
+    name: Blue whale
+    depth: 0 to 500 m
+    fact: The largest animal ever known. Its low calls can carry for hundreds of
+      kilometres.
+    mesh: {fileID: 4300000, guid: 31e566ba58f128f4491c7085ddeaf4fe, type: 2}
+    material: {fileID: 2100000, guid: 8354c088cc8bb2848a592b7b0d8d6874, type: 2}
+    way: 3
+    zone: 0
+    scale: 5.6
+    length: 10.4
+    lamp: {r: 0, g: 0, b: 0, a: 1}
+    lampRadius: 0
+    lampAt: {x: 0, y: 0, z: 0}
+    speed: 3.4
+    pose: {x: -1, y: -0.35}
+  - id: humpback
+    name: Humpback whale
+    depth: 0 to 600 m
+    fact: Only the males sing. One song can last twenty minutes and repeat for hours.
+    mesh: {fileID: 4300000, guid: c92531be236c3a94bb1efbcf8de92220, type: 2}
+    material: {fileID: 2100000, guid: 0cb4cca809e2ae54da894d50a52b18c6, type: 2}
+    way: 3
+    zone: 0
+    scale: 2.7
+    length: 10.6
+    lamp: {r: 0, g: 0, b: 0, a: 1}
+    lampRadius: 0
+    lampAt: {x: 0, y: 0, z: 0}
+    speed: 3.1
+    pose: {x: -1, y: -0.35}
+  - id: loggerhead
+    name: Loggerhead turtle
+    depth: 0 to 300 m
+    fact: It finds its way across a whole ocean by feeling the Earth's magnetic field.
+    mesh: {fileID: 4300000, guid: 3dfeaad1e829ed24ea1f25fd49a2b13d, type: 2}
+    material: {fileID: 2100000, guid: 59648a55ed572e8469d89ea555e14e25, type: 2}
+    way: 9
+    zone: 0
+    scale: 1.5
+    length: 2.5
+    lamp: {r: 0, g: 0, b: 0, a: 1}
+    lampRadius: 0
+    lampAt: {x: 0, y: 0, z: 0}
+    speed: 2.1
+    pose: {x: -1, y: -0.35}
+  - id: leatherback
+    name: Leatherback turtle
+    depth: 0 to 1280 m
+    fact: The only sea turtle without a hard shell. It dives past a thousand metres.
+    mesh: {fileID: 4300000, guid: 925469a5b20d25642870e505a96093df, type: 2}
+    material: {fileID: 2100000, guid: b8fbb7ff54fceb7428492f6ab66e018e, type: 2}
+    way: 9
+    zone: 0
+    scale: 1.9
+    length: 3
+    lamp: {r: 0, g: 0, b: 0, a: 1}
+    lampRadius: 0
+    lampAt: {x: 0, y: 0, z: 0}
+    speed: 2.7
+    pose: {x: -1, y: -0.35}
+  - id: manta
+    name: Giant manta ray
+    depth: 0 to 1200 m
+    fact: It has the largest brain of any fish, and feeds in slow somersaults.
+    mesh: {fileID: 4300000, guid: ab6bae4db22457143aa2969d38c82367, type: 2}
+    material: {fileID: 2100000, guid: 7b199c0a4746df7418e66e57dd91ead8, type: 2}
+    way: 9
+    zone: 0
+    scale: 3.4
+    length: 2.7
+    lamp: {r: 0, g: 0, b: 0, a: 1}
+    lampRadius: 0
+    lampAt: {x: 0, y: 0, z: 0}
+    speed: 3
+    pose: {x: -1, y: -0.35}
+  - id: sunfish
+    name: Ocean sunfish
+    depth: 0 to 800 m
+    fact: It hunts in the cold dark, then lies on its side at the surface to warm
+      up.
+    mesh: {fileID: 4300000, guid: 378fb352e7e8c824cab826e2a2a9d319, type: 2}
+    material: {fileID: 2100000, guid: f4e2b4bfd3687e7469573c677ceefcd6, type: 2}
+    way: 9
+    zone: 0
+    scale: 2.2
+    length: 2.95
+    lamp: {r: 0, g: 0, b: 0, a: 1}
+    lampRadius: 0
+    lampAt: {x: 0, y: 0, z: 0}
+    speed: 1.2
+    pose: {x: -1, y: -0.35}
+  - id: glass_squid
+    name: Glass squid
+    depth: 200 to 2000 m
+    fact: You can see straight through it. Only its eyes and its gut refuse to disappear.
+    mesh: {fileID: 4300000, guid: a8f5560200a6cf24abcb352090f2e669, type: 2}
+    material: {fileID: 2100000, guid: 35893dde4e1c9ab4db4f01ed37c5c72e, type: 2}
+    way: 2
+    zone: 1
+    scale: 1.5
+    length: 2.8
+    lamp: {r: 0.49803922, g: 0.84705883, b: 1, a: 1}
+    lampRadius: 3.5
+    lampAt: {x: 0.1, y: 0, z: 0}
+    speed: 0.5
+    pose: {x: -1, y: -0.12}
+  - id: sea_cucumber
+    name: Swimming sea cucumber
+    depth: 500 to 6000 m
+    fact: It swims by beating its skirt. When something grabs it, it leaves its glowing
+      skin behind and escapes.
+    mesh: {fileID: 4300000, guid: df18c0f57ee1b08468fef58de647596a, type: 2}
+    material: {fileID: 2100000, guid: ac4eec7721929544f9e4bb768071e638, type: 2}
+    way: 2
+    zone: 1
+    scale: 1.5
+    length: 2
+    lamp: {r: 1, g: 0.2901961, b: 0.36862746, a: 1}
+    lampRadius: 5
+    lampAt: {x: 0, y: 0, z: 0}
+    speed: 0.55
+    pose: {x: 0.8, y: 1.6}
+  - id: phantom_jelly
+    name: Giant phantom jelly
+    depth: 0 to 6700 m
+    fact: Seen little more than a hundred times since 1899. Its four ribbons can
+      grow ten metres long.
+    mesh: {fileID: 4300000, guid: bdf91eabaec62d2478f0c6adbe3b81a7, type: 2}
+    material: {fileID: 2100000, guid: 5e32761bc8606384187fdaab2180d763, type: 2}
+    way: 1
+    zone: 1
+    scale: 1.55
+    length: 10
+    lamp: {r: 1, g: 0.22745098, b: 0.2901961, a: 1}
+    lampRadius: 9
+    lampAt: {x: -1, y: 0, z: 0}
+    speed: 0.55
+    pose: {x: -1, y: -0.35}
+  - id: fangtooth
+    name: Fangtooth
+    depth: 500 to 5000 m
+    fact: For its size it has the largest teeth of any fish in the sea. They slide
+      into sockets beside its brain.
+    mesh: {fileID: 4300000, guid: 805e9f58803ea1f4782170a357b55e4c, type: 2}
+    material: {fileID: 2100000, guid: 1e3ef2e18933d954e9e0e3dd332ec11e, type: 2}
+    way: 4
+    zone: 1
+    scale: 1.9
+    length: 1.25
+    lamp: {r: 0, g: 0, b: 0, a: 1}
+    lampRadius: 0
+    lampAt: {x: 0, y: 0, z: 0}
+    speed: 1.3
+    pose: {x: -1, y: -0.35}
+  - id: bigfin_squid
+    name: Bigfin squid
+    depth: 2000 to 6200 m
+    fact: The deepest squid ever filmed. Its arms hang like threads, many times longer
+      than its body.
+    mesh: {fileID: 4300000, guid: 20dcdd76c55e80442b4dc0adf1ab6085, type: 2}
+    material: {fileID: 2100000, guid: 51910576511bec842a94f627757c9ee5, type: 2}
+    way: 2
+    zone: 1
+    scale: 1.15
+    length: 9.6
+    lamp: {r: 1, g: 0.6039216, b: 0.47843137, a: 1}
+    lampRadius: 5
+    lampAt: {x: 0, y: 0, z: 0}
+    speed: 0.4
+    pose: {x: -0.5, y: -2.6}
+  - id: grenadier
+    name: Rattail
+    depth: 300 to 5000 m
+    fact: One of the commonest fish of the deep floor. It follows the smell of food
+      sinking from above.
+    mesh: {fileID: 4300000, guid: 6bae179257c0e32479057f8396614395, type: 2}
+    material: {fileID: 2100000, guid: 145735b942ce07c48904a9862f4cacf2, type: 2}
+    way: 0
+    zone: 1
+    scale: 1.75
+    length: 1.9
+    lamp: {r: 0, g: 0, b: 0, a: 1}
+    lampRadius: 0
+    lampAt: {x: 0, y: 0, z: 0}
+    speed: 1.3
+    pose: {x: -1, y: -0.35}
+  - id: tripod_fish
+    name: Tripod fish
+    depth: 900 to 4700 m
+    fact: It stands on three long rays, faces the current, and waits for food to
+      drift into its feelers.
+    mesh: {fileID: 4300000, guid: df5bfbac6da22ef4386f9f772b7850a9, type: 2}
+    material: {fileID: 2100000, guid: afa5eed2152ec7e48a5bbbeec755a3a5, type: 2}
+    way: 8
+    zone: 1
+    scale: 1.5
+    length: 1.7
+    lamp: {r: 0, g: 0, b: 0, a: 1}
+    lampRadius: 0
+    lampAt: {x: 0, y: 0, z: 0}
+    speed: 0.5
+    pose: {x: -1, y: -0.35}
+  - id: yeti_crab
+    name: Yeti crab
+    depth: 2200 to 2600 m
+    fact: It farms bacteria on its hairy arms and eats the crop. Nobody knew it existed
+      before 2005.
+    mesh: {fileID: 4300000, guid: e4d26242ff587c9408b7f14b87fafb31, type: 2}
+    material: {fileID: 2100000, guid: 8accc6a3a442bb841b21cc54a937e908, type: 2}
+    way: 5
+    zone: 1
+    scale: 1.35
+    length: 1.7
+    lamp: {r: 0, g: 0, b: 0, a: 1}
+    lampRadius: 0
+    lampAt: {x: 0, y: 0, z: 0}
+    speed: 0.28
+    pose: {x: -1, y: -0.35}
+  - id: sleeper_shark
+    name: Greenland shark
+    depth: 0 to 2600 m
+    fact: It can live for more than 250 years, longer than any other animal with
+      a backbone. Many are nearly blind.
+    mesh: {fileID: 4300000, guid: 6fe07a0361df6eb4f85ce474daa12cc9, type: 2}
+    material: {fileID: 2100000, guid: 178d53b25c697864f8a359f81defc046, type: 2}
+    way: 6
+    zone: 1
+    scale: 1.75
+    length: 6.4
+    lamp: {r: 0, g: 0, b: 0, a: 1}
+    lampRadius: 0
+    lampAt: {x: 0, y: 0, z: 0}
+    speed: 6
+    pose: {x: -1, y: -0.35}
+  props:
+  - id: tubeworms
+    mesh: {fileID: 4300000, guid: 62e017b869f31054a8258cd4037fba19, type: 2}
+    material: {fileID: 2100000, guid: 1d68a4af409c5b44bac2b2e787b6cc44, type: 2}
+  - id: seapen
+    mesh: {fileID: 4300000, guid: ad932d8fe7d243a488ba62ace89f86f2, type: 2}
+    material: {fileID: 2100000, guid: 890501e9c5a05654b92f40645b2a7a70, type: 2}
+  - id: glass_sponge
+    mesh: {fileID: 4300000, guid: 2d16c02410df44942b535920c69be84a, type: 2}
+    material: {fileID: 2100000, guid: c0ece3eae294dd04fa8743508dc03f2f, type: 2}
+  - id: bamboo_coral
+    mesh: {fileID: 4300000, guid: ef4823fa017a71c469df76825d3f268f, type: 2}
+    material: {fileID: 2100000, guid: ca4847b65f0259b46a2143e024e933f8, type: 2}
+  - id: coral_fan
+    mesh: {fileID: 4300000, guid: 2cc5123abf8060c4485500073bbe7b93, type: 2}
+    material: {fileID: 2100000, guid: 6170552522afc6f4193440dfd9660d31, type: 2}
+  - id: anemone
+    mesh: {fileID: 4300000, guid: a4b5d4407b0eaa343bec57f21ea00ee8, type: 2}
+    material: {fileID: 2100000, guid: c8179bce7efe0cc4285b7945268d4572, type: 2}
+  - id: chimney
+    mesh: {fileID: 4300000, guid: dd09e77c985f90e46b44c6184bbdeac1, type: 2}
+    material: {fileID: 2100000, guid: 9a7a6409351043a43893803796fb668b, type: 2}
+  - id: sea_lily
+    mesh: {fileID: 4300000, guid: c72755cc1d6f3e942948d9467724b385, type: 2}
+    material: {fileID: 2100000, guid: 2c0036e7f06f80d428effa7fe538d490, type: 2}
+  - id: flower_basket
+    mesh: {fileID: 4300000, guid: 420929adf5cd7be46a9207aa6424ff4b, type: 2}
+    material: {fileID: 2100000, guid: 33e704693f2d45543bab86c9d2adc5fe, type: 2}
+  - id: diving_bell
+    mesh: {fileID: 4300000, guid: c4ed2da6f2edbcc4886d621e69061af8, type: 2}
+    material: {fileID: 2100000, guid: 9a94b60bd9ec5b44e9514e702490dd6f, type: 2}
+  - id: log_tube
+    mesh: {fileID: 4300000, guid: 5b7b6adbeb25e934c813d6643fae25a3, type: 2}
+    material: {fileID: 2100000, guid: a91ee3a87156cde41b24a43bfeb1ecbb, type: 2}
+  - id: gate_petal
+    mesh: {fileID: 4300000, guid: 15b2f6f6ef8ea39439816143c2d691e8, type: 2}
+    material: {fileID: 2100000, guid: 589bab409482e0746953dab9b162f2d6, type: 2}
+  places:
+  - terrain:
+    - {fileID: 4300000, guid: d0707ab9ae3c18d42bead6db6837186f, type: 2}
+    - {fileID: 4300000, guid: b86303a0794ceac4eb7a85ccaf58f556, type: 2}
+    - {fileID: 4300000, guid: 8fee481c82488d34fb1a164703892cf8, type: 2}
+    - {fileID: 4300000, guid: c1a79a82942fd0d489fe00329b5267ca, type: 2}
+    - {fileID: 4300000, guid: 037d009134a4ef8428509d2dc30c522c, type: 2}
+    - {fileID: 4300000, guid: a47e328093b478b4cb984e5a76b8acd2, type: 2}
+    - {fileID: 4300000, guid: 38f66803fcd074246a8e1824858073a7, type: 2}
+    - {fileID: 4300000, guid: 9ef8404a89d748d43b304f759b11619e, type: 2}
+    - {fileID: 4300000, guid: cb7871dc78d8f3a4d95c1425033dc553, type: 2}
+    - {fileID: 4300000, guid: 49ac1c28e150c6c409702a00e543993f, type: 2}
+    - {fileID: 4300000, guid: 6eddb93a326a34146a414b77ab6b5b84, type: 2}
+    - {fileID: 4300000, guid: 79864dc0b82a5db4b8a4958216b11596, type: 2}
+    - {fileID: 4300000, guid: 003b161ebff8f304d93626a397bc930a, type: 2}
+    - {fileID: 4300000, guid: 50565ff5090db254daa50dc03c1d1d5c, type: 2}
+    - {fileID: 4300000, guid: a927553f10dd7004e84d2cce527a442a, type: 2}
+    - {fileID: 4300000, guid: 5db0504544fc7384caf8197392e5240b, type: 2}
+    - {fileID: 4300000, guid: 9da6e094e2a7d374b8297448d22aea4d, type: 2}
+    - {fileID: 4300000, guid: d92db1333b45a704bbfe772a03115f3f, type: 2}
+    - {fileID: 4300000, guid: 0764d02950fb2034f863c625afeeac06, type: 2}
+    - {fileID: 4300000, guid: 69f9dc10b6d0b954795f53bb18247f93, type: 2}
+    - {fileID: 4300000, guid: ef73513f61de21d43ad45f1fa6c8c35b, type: 2}
+    - {fileID: 4300000, guid: debdf42bf0592e14186e56eb06eac708, type: 2}
+    - {fileID: 4300000, guid: 1f714694df5400e448b20daede44e420, type: 2}
+    - {fileID: 4300000, guid: 676aa5ad48ccde7419f1fa224d18a805, type: 2}
+    - {fileID: 4300000, guid: 39699c4aa671eec46aa5a05f5f60696d, type: 2}
+    - {fileID: 4300000, guid: 47d966af1c60b8e41b8403cf1f4e084f, type: 2}
+    - {fileID: 4300000, guid: 8f538b87f78cb27498c8c31b381d5d91, type: 2}
+    - {fileID: 4300000, guid: 6f6acc64110313543ae0ef39f7765d2f, type: 2}
+    - {fileID: 4300000, guid: b50b13567959b564cb3bdf94342f6a3b, type: 2}
+    - {fileID: 4300000, guid: bfd41562501320e4599d297876d27a93, type: 2}
+    - {fileID: 4300000, guid: db8c78d29444ad04a90c2927fcb0c7f4, type: 2}
+    - {fileID: 4300000, guid: 64c382d1bba44444bb4f010cbd9fce76, type: 2}
+    - {fileID: 4300000, guid: 389c3d3db2b8cbe428573b031b74d855, type: 2}
+    - {fileID: 4300000, guid: 7fcf651cba7e6e041b3e39d7b4cba7d6, type: 2}
+    - {fileID: 4300000, guid: 03a3a460610f3174989985ef7e683d12, type: 2}
+    - {fileID: 4300000, guid: 99a224e483c0ed042b7c412947fbfccc, type: 2}
+    - {fileID: 4300000, guid: 09136913d2e57974cbc3d4de3e1a4dde, type: 2}
+    - {fileID: 4300000, guid: 8b575b2654e2b5e4a8fb928ebd071225, type: 2}
+    - {fileID: 4300000, guid: 6fcf0e28e7b3a6d4a8ef26e9e1741f13, type: 2}
+    - {fileID: 4300000, guid: 823ba9d31763909428ad9b62a477253c, type: 2}
+    - {fileID: 4300000, guid: 6e630fa79a819594ab75d39b0127d572, type: 2}
+    - {fileID: 4300000, guid: ee448d480dd7eb54cb4f86101bca9a8d, type: 2}
+    - {fileID: 4300000, guid: 52f0d38d6cd4b14448c7b1c4ee11aef7, type: 2}
+    - {fileID: 4300000, guid: e2c7c569eb22b8b409cfb7b6e012d3bd, type: 2}
+    - {fileID: 4300000, guid: 5bbd81c707d1c1347a761787750b09ed, type: 2}
+    - {fileID: 4300000, guid: e6b54ed2a8b79d54d94a951930723856, type: 2}
+    - {fileID: 4300000, guid: de50e6d12dcdf9349b9e16a7d350722b, type: 2}
+    - {fileID: 4300000, guid: edb556b1c33920b4c9ed88e2742d4900, type: 2}
+    - {fileID: 4300000, guid: acbfb07fbfe42934f8e1956b3f1af383, type: 2}
+    - {fileID: 4300000, guid: 2b6ee97bf5958e64f973359e8d185f15, type: 2}
+    - {fileID: 4300000, guid: b68545637b31e454bb2828f6f668b0c2, type: 2}
+    - {fileID: 4300000, guid: d6e958d856c7d6e45937d929d1660d7d, type: 2}
+    - {fileID: 4300000, guid: 3fb536a4e026e06459f13b234db19adb, type: 2}
+    - {fileID: 4300000, guid: c6d9a4b087f28a446b40f1509a3070ac, type: 2}
+    - {fileID: 4300000, guid: 8cb2f7e2d39553b4cba73fd5f45cbe92, type: 2}
+    - {fileID: 4300000, guid: f0b5cfa52d34c2f45a56cb0b1f012564, type: 2}
+    - {fileID: 4300000, guid: e6d1ada2babdbf94f946b83d0f8f5043, type: 2}
+    - {fileID: 4300000, guid: 28242a1cfa16f824e96cac51de7c3090, type: 2}
+    - {fileID: 4300000, guid: 97ff049131401074baf46e14718f93cd, type: 2}
+    - {fileID: 4300000, guid: 4a4a5601f96aeb949af0ed88f656b744, type: 2}
+    - {fileID: 4300000, guid: 7a4b617570c9a4046bfa95cb031bf80a, type: 2}
+    - {fileID: 4300000, guid: 0bcdffa4014eab74fb011b7aa4b38f6f, type: 2}
+    - {fileID: 4300000, guid: abbbb0347349aa44998df8b0d1721cac, type: 2}
+    - {fileID: 4300000, guid: fed1de64e7a66db49a5c57c87ff7f8e1, type: 2}
+    - {fileID: 4300000, guid: 61d8928e76eaaf84098535745d33c6e2, type: 2}
+    - {fileID: 4300000, guid: 64099440c775fb441b7bf10f5f90d574, type: 2}
+    - {fileID: 4300000, guid: 27aa015d47f14f3488bd233534ae59b1, type: 2}
+    - {fileID: 4300000, guid: f972672cc83be0440a87744ea8bbd4e8, type: 2}
+    - {fileID: 4300000, guid: 5b6b805ce525236478b4fc7144e93625, type: 2}
+    - {fileID: 4300000, guid: 246584c4caa6f674cbc1c5c34cb933c2, type: 2}
+    - {fileID: 4300000, guid: c81abce5b3225dc4dadf54694534d12e, type: 2}
+    rock: {fileID: 2100000, guid: ef89881d0f8e64c41a0211d646f266a1, type: 2}
+    field: {fileID: 4900000, guid: 24483070583889042b98b30ecb56fc96, type: 3}
+    layout: {fileID: 4900000, guid: e47ae73f8f3dbbb49b14cb45ece8debb, type: 3}
+    music: {fileID: 8300000, guid: 656f88985c67cb546be86b2560a07f8a, type: 3}
+  - terrain:
+    - {fileID: 4300000, guid: beba1a02ea70c8e458604a34a6a64181, type: 2}
+    - {fileID: 4300000, guid: f1363c851f5764f41a6bb6c6b24fc7c9, type: 2}
+    - {fileID: 4300000, guid: eba6feb81ec1917449e7f029d6512f54, type: 2}
+    - {fileID: 4300000, guid: 17bac40b674a95143ad35767adc5d9e7, type: 2}
+    - {fileID: 4300000, guid: bdb483148f3a3b14095286b440835733, type: 2}
+    - {fileID: 4300000, guid: a4eb07ed9aaedff4c9d448d06eaa36d7, type: 2}
+    - {fileID: 4300000, guid: 311398040ae19814785f0f03d43c58c0, type: 2}
+    - {fileID: 4300000, guid: 8153b8c4efef1134ab3bf29febc2cca6, type: 2}
+    - {fileID: 4300000, guid: 42cd0686ac000324592c0a3feaca75ab, type: 2}
+    - {fileID: 4300000, guid: 4d6d124b57587a3499b8c3bd2409060a, type: 2}
+    - {fileID: 4300000, guid: 8228f86dca0d8ee4db1c87799636318e, type: 2}
+    - {fileID: 4300000, guid: e7e47bddde843c146a4361dafa830ccf, type: 2}
+    - {fileID: 4300000, guid: 474c1b30a4e541f4aaec603dc6062567, type: 2}
+    - {fileID: 4300000, guid: 4a3492dcec1bc4145b3f42a0e703aa8a, type: 2}
+    - {fileID: 4300000, guid: db866fab0758c8d4d99b84d56b6da41a, type: 2}
+    - {fileID: 4300000, guid: 739d21b756e8363439bb097b4d6d7c5d, type: 2}
+    - {fileID: 4300000, guid: f4c4e8dae15d7744c9a41b726e049d86, type: 2}
+    - {fileID: 4300000, guid: f1937bd64d2a36f479f64bcc7c572af2, type: 2}
+    - {fileID: 4300000, guid: 114222b48ba31a54da6514024581524d, type: 2}
+    - {fileID: 4300000, guid: 01727214cb743a241ab1c1a7a72ce54c, type: 2}
+    - {fileID: 4300000, guid: c98260cffad6e6648ab12c7be426221d, type: 2}
+    - {fileID: 4300000, guid: 17150b0b4bf16cc46bd5b9f9433432f4, type: 2}
+    - {fileID: 4300000, guid: b935de05b26dee54b979578082ff908b, type: 2}
+    - {fileID: 4300000, guid: 06631334555b3184880cd0948099f4dd, type: 2}
+    - {fileID: 4300000, guid: e4e2901f1f750644aa34b72e5b844af9, type: 2}
+    - {fileID: 4300000, guid: 0f8a9e114eda8ae4b8ca347ce11562ac, type: 2}
+    - {fileID: 4300000, guid: bf693f2caade1a34a927cf3a7cae1822, type: 2}
+    - {fileID: 4300000, guid: 19a3e9c2e948a874a8965fef4e5365b4, type: 2}
+    - {fileID: 4300000, guid: 002c3797463cfac4f88a6620930aa3b2, type: 2}
+    - {fileID: 4300000, guid: f9f9a4af652ff4749b7d48672176f12e, type: 2}
+    - {fileID: 4300000, guid: 84aa8b5fafe323743b81d884a32941a0, type: 2}
+    - {fileID: 4300000, guid: e53e67b701badc845b930aa75f1a4fed, type: 2}
+    - {fileID: 4300000, guid: f5fcb3a6966684545b0d0633f1bc9941, type: 2}
+    - {fileID: 4300000, guid: 5046871c4b2990c4d89f1a35db64f947, type: 2}
+    - {fileID: 4300000, guid: a09a9e1f3a77b5c49a09a59e68976bf9, type: 2}
+    - {fileID: 4300000, guid: 9f9b5a5c850f28649acb7f92dfdc3804, type: 2}
+    - {fileID: 4300000, guid: 5dee21b1c702d014b9978ba208bd7b99, type: 2}
+    - {fileID: 4300000, guid: 700717d6a4f5a8f489025ca6722ea8a5, type: 2}
+    - {fileID: 4300000, guid: 48f786239d696ff41a3a83215731bb26, type: 2}
+    - {fileID: 4300000, guid: 34af7e820edee2b408847a90f22a3890, type: 2}
+    - {fileID: 4300000, guid: e799389b4c2808b438f4d0b512555463, type: 2}
+    - {fileID: 4300000, guid: 2e3e057300bc64f43a2faf4d0b8f7b24, type: 2}
+    - {fileID: 4300000, guid: 1de0f423d8a606d418aa77d0839807be, type: 2}
+    - {fileID: 4300000, guid: d5cf0c1d71b9e6e47bce686595d682cd, type: 2}
+    - {fileID: 4300000, guid: 6ccfb007b20118948b17254a4d4d53f8, type: 2}
+    - {fileID: 4300000, guid: 681247a93d9815144906356563aa5a35, type: 2}
+    - {fileID: 4300000, guid: f361aa063e654844b8b35a40739f33b0, type: 2}
+    - {fileID: 4300000, guid: 2c9467fcd96b1d848b0c31a4a080e3d2, type: 2}
+    - {fileID: 4300000, guid: abc82e123909b8445b73e08bfc0d33bd, type: 2}
+    - {fileID: 4300000, guid: 69ce28ae1b9cf0a4baac3da5374bc481, type: 2}
+    - {fileID: 4300000, guid: dc8d789ab60009244ac0aed28780dd8a, type: 2}
+    - {fileID: 4300000, guid: 5f7968b815432ef40b7de7c3c4cd544a, type: 2}
+    - {fileID: 4300000, guid: 356ad808665078b4fb15a9fac7e3b073, type: 2}
+    - {fileID: 4300000, guid: 24c7168cbd88f15408871d8a667a4b36, type: 2}
+    - {fileID: 4300000, guid: 471a56d180124574da7433b7a5903174, type: 2}
+    - {fileID: 4300000, guid: 158aed9d91f4fed458ed7543917f080b, type: 2}
+    - {fileID: 4300000, guid: 98d55b3b15ead794d827a11673d2cbd6, type: 2}
+    - {fileID: 4300000, guid: c9d372be14ab2e14b90013b536150723, type: 2}
+    - {fileID: 4300000, guid: 79197e81a1f6fa640ba92ccf419a79da, type: 2}
+    - {fileID: 4300000, guid: 89998809008bc174181e05fb74093cf9, type: 2}
+    - {fileID: 4300000, guid: 849c1074983270a478d1dd1e9eaefe87, type: 2}
+    - {fileID: 4300000, guid: bfdd5032f8460d941b190660f56e0ce6, type: 2}
+    - {fileID: 4300000, guid: f5293814a9217884d912f32693c49504, type: 2}
+    - {fileID: 4300000, guid: 5c4a6f80321e022469d5ddfc60d6e2dd, type: 2}
+    - {fileID: 4300000, guid: a0949baaf2d814c4a9873c8258a3c7f5, type: 2}
+    - {fileID: 4300000, guid: a77605a612a2b4f439ae27848dac53e5, type: 2}
+    - {fileID: 4300000, guid: d80ee3bf1b088d846beee818ffad167a, type: 2}
+    - {fileID: 4300000, guid: d9ec75889d73b094d8d2156679625b54, type: 2}
+    - {fileID: 4300000, guid: f5248af9913c0fb42a88d120ef61323c, type: 2}
+    - {fileID: 4300000, guid: 1f5346c6c402ab94d8ff47e42a880b48, type: 2}
+    - {fileID: 4300000, guid: ceff2f530552b864d890734d8992f0f8, type: 2}
+    - {fileID: 4300000, guid: f4f3d40382fd24c438c5bd3ed562e2dc, type: 2}
+    - {fileID: 4300000, guid: 6c271b3330cd0d544a7b6ca08ab4745a, type: 2}
+    - {fileID: 4300000, guid: 13b574d4013a859478a2660b6bdede0f, type: 2}
+    - {fileID: 4300000, guid: 1fe2306f9e76ab547835779bf0e4444a, type: 2}
+    - {fileID: 4300000, guid: 52c0ed6d92b135d40bb1cbb965876054, type: 2}
+    - {fileID: 4300000, guid: 52ced587a59af5f40a5c7b814f8b26ee, type: 2}
+    - {fileID: 4300000, guid: 6f199c47e8fe35b4c9b6c6da798b28ae, type: 2}
+    - {fileID: 4300000, guid: a1e42fb5022f0864699d3b3b99c2e4fd, type: 2}
+    - {fileID: 4300000, guid: 13e914432edf31b43aaa3cc037539e3c, type: 2}
+    rock: {fileID: 2100000, guid: 0053550d25e31ff47912b76f8e3ff191, type: 2}
+    field: {fileID: 4900000, guid: 6013d6f269962d94bba905ff3475f864, type: 3}
+    layout: {fileID: 4900000, guid: 17e88f0b911d91f4384f968f19b7c710, type: 3}
+    music: {fileID: 8300000, guid: 95a2e7f78c5522c448e4828c6da22249, type: 3}
+  wood: {fileID: 2100000, guid: 0d69344941463c843b6378182a944a7a, type: 2}
+  iron: {fileID: 2100000, guid: 0d2f67195344ccd44baccd96aaa40b96, type: 2}
+  sky: {fileID: 2100000, guid: c4c6c3543909a1e46ad35432d3f32c5b, type: 2}
+  snow: {fileID: 2100000, guid: a30e04e8b64174f44804ba569037ef19, type: 2}
+  smoke: {fileID: 2100000, guid: 9a415cc9eea68cd4f9077faed95e6b90, type: 2}
+  spark: {fileID: 2100000, guid: e63f75103527f41498a780700ca22260, type: 2}
+  glint: {fileID: 2100000, guid: 28cec68f23beb9b409a187152faad184, type: 2}
+  swarm: {fileID: 2100000, guid: 9d10a171db1ce2343b7aa362ee25c6eb, type: 2}
+  atlasFish: {fileID: 2100000, guid: 68b9b1f39ea7f844b95d4a4094c9a65d, type: 2}
+  wreck: {fileID: 4300000, guid: f932f71744dfe724392e2a7b91ae43f0, type: 2}
+  wreckIron: {fileID: 4300000, guid: 6d26d036f09fc2640941e428f434c09e, type: 2}
+  whaleFall: {fileID: 4300000, guid: 68e1389f1d26a304383e0f06c755e0a1, type: 2}
+  rising: {fileID: 4300000, guid: 17436641b745fe94eb3008d67262093d, type: 2}
+  ironShip: {fileID: 4300000, guid: bf594082e25464646bf1d78453c8fe6c, type: 2}
+  ironChain: {fileID: 4300000, guid: e23c1751fcab19e488a81cbfd162900a, type: 2}
+  subHull: {fileID: 4300000, guid: a2879be3c0ae6e24ea372dfcad231dfb, type: 2}
+  subScrew: {fileID: 4300000, guid: 8aaf0ef29ee2dfa42bc12e9075950dc8, type: 2}
+  subPane: {fileID: 4300000, guid: 8f8569eb2cb72884c8fe2029e728e80d, type: 2}
+  rust: {fileID: 2100000, guid: 7b207894eb74f6b45b864ba110595f00, type: 2}
+  chain: {fileID: 2100000, guid: 5f88f6c1467247046b0f673c6f1e84c6, type: 2}
+  subSkin: {fileID: 2100000, guid: 137de113105d43a4ea97a8a25abb4e45, type: 2}
+  screwSkin: {fileID: 2100000, guid: 2b89167473722254f9d1989e45b69eab, type: 2}
+  pane: {fileID: 2100000, guid: 4f9dd134a0ee72c4aadd1be744cba05c, type: 2}
+  beam: {fileID: 2100000, guid: 4379f410805c1e046950d4cf7979eef4, type: 2}
+  crew:
+  - id: captain
+    mesh: {fileID: 4300000, guid: b02cd3b55e55f84469b40b6bcf5e8521, type: 2}
+    material: {fileID: 2100000, guid: b1a5638a5e4a1f64cb158ab97c5d1ebd, type: 2}
+    p:
+    - {x: 0, y: 0, z: 0}
+    - {x: -0.59128, y: 0.06189, z: 0}
+    - {x: -0.53023, y: 1.06075, z: -0.00002}
+    - {x: -0.58248, y: 0.7416, z: -0.21791}
+    - {x: -0.29093, y: 0.31752, z: -0.33453}
+    - {x: 0.09684, y: 0.36755, z: -0.26782}
+    - {x: -0.58416, y: 0.74049, z: 0.21886}
+    - {x: -0.29336, y: 0.31751, z: 0.33518}
+    - {x: 0.0942, y: 0.36752, z: 0.2685}
+    - {x: -0.33899, y: 1.10841, z: -0.05639}
+    - {x: -0.33895, y: 1.10844, z: 0.05635}
+    - {x: -0.33897, y: 1.10842, z: -0.00002}
+    - {x: -0.47924, y: 1.05986, z: -0}
+    d:
+    - {x: 1, y: 0, z: 0}
+    - {x: 1, y: 0, z: 0}
+    - {x: 0.99985, y: -0.01745, z: 0}
+    - {x: 0.55252, y: -0.80367, z: -0.22101}
+    - {x: 0.97765, y: 0.12615, z: 0.1682}
+    - {x: 0.97765, y: 0.12615, z: 0.1682}
+    - {x: 0.55252, y: -0.80367, z: 0.22101}
+    - {x: 0.97765, y: 0.12615, z: -0.1682}
+    - {x: 0.97765, y: 0.12615, z: -0.1682}
+    - {x: 0.99985, y: -0.01745, z: 0}
+    - {x: 0.99985, y: -0.01745, z: 0}
+    - {x: 0.99985, y: -0.01745, z: 0}
+    - {x: 0.99985, y: -0.01745, z: 0}
+    u:
+    - {x: 0, y: 1, z: 0}
+    - {x: 0, y: 1, z: 0}
+    - {x: 0.01745, y: 0.99985, z: 0}
+    - {x: 0.11716, y: 0.33741, z: -0.93404}
+    - {x: 0.11716, y: 0.33741, z: -0.93404}
+    - {x: -0.06833, y: -0.56595, z: 0.8216}
+    - {x: -0.11716, y: -0.33741, z: -0.93404}
+    - {x: -0.11716, y: -0.33741, z: -0.93404}
+    - {x: 0.02398, y: -0.86168, z: -0.50689}
+    - {x: 0.01745, y: 0.99985, z: 0}
+    - {x: 0.01745, y: 0.99985, z: 0}
+    - {x: 0.01745, y: 0.99985, z: 0}
+    - {x: 0.01745, y: 0.99985, z: 0}
+  - id: scientist
+    mesh: {fileID: 4300000, guid: 82340f4f3d19853429ee4da4cfab092f, type: 2}
+    material: {fileID: 2100000, guid: 99cdf764b078d2547b2d29b47a74f410, type: 2}
+    p:
+    - {x: 0, y: 0, z: 0}
+    - {x: 0.00385, y: -0.15718, z: 0.59772}
+    - {x: 0.06192, y: 0.78818, z: 0.60591}
+    - {x: 0.0383, y: 0.49575, z: 0.41514}
+    - {x: 0.33022, y: 0.08982, z: 0.34355}
+    - {x: 0.7024, y: 0.13952, z: 0.46292}
+    - {x: -0.01339, y: 0.4954, z: 0.78206}
+    - {x: 0.24748, y: 0.08931, z: 0.9316}
+    - {x: 0.63811, y: 0.139, z: 0.91973}
+    - {x: 0.25919, y: 0.83585, z: 0.57673}
+    - {x: 0.24344, y: 0.83585, z: 0.68848}
+    - {x: 0.25131, y: 0.83585, z: 0.6326}
+    - {x: 0.11242, y: 0.78729, z: 0.61302}
+    d:
+    - {x: 1, y: 0, z: 0}
+    - {x: 0.99022, y: 0, z: 0.13954}
+    - {x: 0.99007, y: -0.01745, z: 0.13952}
+    - {x: 0.57795, y: -0.80367, z: -0.14175}
+    - {x: 0.94461, y: 0.12615, z: 0.30298}
+    - {x: 0.94461, y: 0.12615, z: 0.30298}
+    - {x: 0.51627, y: -0.80367, z: 0.29595}
+    - {x: 0.99155, y: 0.12615, z: -0.03013}
+    - {x: 0.99155, y: 0.12615, z: -0.03013}
+    - {x: 0.99007, y: -0.01745, z: 0.13952}
+    - {x: 0.99007, y: -0.01745, z: 0.13952}
+    - {x: 0.99007, y: -0.01745, z: 0.13952}
+    - {x: 0.99007, y: -0.01745, z: 0.13952}
+    u:
+    - {x: 0, y: 1, z: 0}
+    - {x: 0, y: 1, z: 0}
+    - {x: 0.01728, y: 0.99985, z: 0.00244}
+    - {x: 0.24635, y: 0.33741, z: -0.90855}
+    - {x: 0.24635, y: 0.33741, z: -0.90855}
+    - {x: 0.06297, y: -0.97569, z: 0.20992}
+    - {x: 0.01433, y: -0.33741, z: -0.94125}
+    - {x: 0.01433, y: -0.33741, z: -0.94125}
+    - {x: 0.12961, y: -0.95542, z: 0.26527}
+    - {x: 0.01728, y: 0.99985, z: 0.00244}
+    - {x: 0.01728, y: 0.99985, z: 0.00244}
+    - {x: 0.01728, y: 0.99985, z: 0.00244}
+    - {x: 0.01728, y: 0.99985, z: 0.00244}
+  - id: boy
+    mesh: {fileID: 4300000, guid: d2b6765eeac71af4abe2e6b3be8db06a, type: 2}
+    material: {fileID: 2100000, guid: e18c5f38460fdac468d67cf233eb915d, type: 2}
+    p:
+    - {x: 0, y: 0, z: 0}
+    - {x: 0.01122, y: -0.15776, z: -0.59876}
+    - {x: 0.05944, y: 0.68448, z: -0.60554}
+    - {x: -0.00512, y: 0.41465, z: -0.76771}
+    - {x: 0.2237, y: 0.05845, z: -0.89888}
+    - {x: 0.56003, y: 0.10124, z: -0.88866}
+    - {x: 0.04271, y: 0.41223, z: -0.43172}
+    - {x: 0.29768, y: 0.05768, z: -0.36919}
+    - {x: 0.61798, y: 0.10045, z: -0.47192}
+    - {x: 0.2406, y: 0.73215, z: -0.68654}
+    - {x: 0.25706, y: 0.73215, z: -0.57792}
+    - {x: 0.24883, y: 0.73215, z: -0.63223}
+    - {x: 0.10993, y: 0.68359, z: -0.61267}
+    d:
+    - {x: 1, y: 0, z: 0}
+    - {x: 0.99022, y: 0, z: -0.13954}
+    - {x: 0.99007, y: -0.01745, z: -0.13952}
+    - {x: 0.51627, y: -0.80367, z: -0.29595}
+    - {x: 0.99155, y: 0.12615, z: 0.03013}
+    - {x: 0.99155, y: 0.12615, z: 0.03013}
+    - {x: 0.57795, y: -0.80367, z: 0.14175}
+    - {x: 0.94461, y: 0.12615, z: -0.30298}
+    - {x: 0.94461, y: 0.12615, z: -0.30298}
+    - {x: 0.99007, y: -0.01745, z: -0.13952}
+    - {x: 0.99007, y: -0.01745, z: -0.13952}
+    - {x: 0.99007, y: -0.01745, z: -0.13952}
+    - {x: 0.99007, y: -0.01745, z: -0.13952}
+    u:
+    - {x: 0, y: 1, z: 0}
+    - {x: 0, y: 1, z: 0}
+    - {x: 0.01728, y: 0.99985, z: -0.00244}
+    - {x: -0.01433, y: 0.33741, z: -0.94125}
+    - {x: -0.01433, y: 0.33741, z: -0.94125}
+    - {x: 0.09357, y: -0.85664, z: 0.50737}
+    - {x: -0.24635, y: -0.33741, z: -0.90855}
+    - {x: -0.24635, y: -0.33741, z: -0.90855}
+    - {x: 0.05136, y: -0.96862, z: -0.24317}
+    - {x: 0.01728, y: 0.99985, z: -0.00244}
+    - {x: 0.01728, y: 0.99985, z: -0.00244}
+    - {x: 0.01728, y: 0.99985, z: -0.00244}
+    - {x: 0.01728, y: 0.99985, z: -0.00244}
+  bone: {fileID: 2100000, guid: c186a18846823b241ab524efcb8899a8, type: 2}
+  chase: {fileID: 8300000, guid: 05a372f3d1d62fc4d94b9a1c664fd691, type: 3}
+  sfx:
+  - {fileID: 8300000, guid: 664f6fe546d8bab478d99672c82c623a, type: 3}
+  - {fileID: 8300000, guid: 54a28d9957d3adc4ca927c432a543f22, type: 3}
+  - {fileID: 8300000, guid: 6e011f31ab73f65468f3a61e052067fb, type: 3}
+  - {fileID: 8300000, guid: b026ff4c0aec5744392edaf44d7904cc, type: 3}
+  - {fileID: 8300000, guid: b7f7721faca2f2743aa18e3b6b03ee83, type: 3}
+  - {fileID: 8300000, guid: 0be52c6a08d56894c8ef8aec72cd63f7, type: 3}
+  - {fileID: 8300000, guid: 01551a5c662f7ce4daacd43767be0788, type: 3}
+  - {fileID: 8300000, guid: 4bb21c94d31318e409e1ad885b5e6a03, type: 3}
+  - {fileID: 8300000, guid: fa5ad959c821d5f40a385ab968bd5a34, type: 3}
+  - {fileID: 8300000, guid: 6514c93df59248741a965c9e9628168b, type: 3}
+  - {fileID: 8300000, guid: 218ce5a3a68d1604182e10a53fd1e7af, type: 3}
+  - {fileID: 8300000, guid: b55ff6755b531a94da4d38496e572c0b, type: 3}
+  - {fileID: 8300000, guid: 91899fcfd9ab1234ca82b1fda0d73b9d, type: 3}
+  - {fileID: 8300000, guid: 914331e63b31c3e4d8e14aa1aa1f52b7, type: 3}
+  - {fileID: 8300000, guid: 23556f006a97e904e9f2f27f2c951bcf, type: 3}
+  - {fileID: 8300000, guid: f22be469fed39194d8b5b165c0e1026d, type: 3}
+  - {fileID: 8300000, guid: b9cde2195026d7a4f82320dceedac0c4, type: 3}
+  - {fileID: 8300000, guid: 7e1452af55855504a82ccc2509b6bbec, type: 3}
+  - {fileID: 8300000, guid: e58e5d7a019de1b4fad19c912783398f, type: 3}
+  - {fileID: 8300000, guid: 7f9896d3be3762a4e8bf37155e70aa61, type: 3}
+  - {fileID: 8300000, guid: a0e63b7bc8e51ec418b77577bf3181ee, type: 3}
+  - {fileID: 8300000, guid: f35628cd71dde1b479b31f6bc809a389, type: 3}
+  - {fileID: 8300000, guid: 9a1f62f89d5651341aae0c8acc5240ab, type: 3}
+  - {fileID: 8300000, guid: 95bdce90809972546b778f4f17886e0b, type: 3}
+  caustics: {fileID: 2800000, guid: a9f31530edcc5a64682d5f72861bdc08, type: 3}
+  pulse: {fileID: 21300000, guid: 0fe4340705d0ef241812d773a38b1c29, type: 3}
+  camera: {fileID: 21300000, guid: 1de729c83c02fb14d8694964b287aee7, type: 3}
+  swap: {fileID: 21300000, guid: 9ef95edd30e2d874ab03736ee0d023bf, type: 3}
+  page: {fileID: 21300000, guid: 66eae22b81515a044955315b902f97da, type: 3}
+  trash: {fileID: 21300000, guid: c4faacde9870a0c42a37ae41f2dddaa0, type: 3}
+  check: {fileID: 21300000, guid: e97d70af20240e94586b4070c3c6905e, type: 3}
