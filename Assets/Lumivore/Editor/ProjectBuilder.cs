@@ -57,6 +57,7 @@ namespace Lumivore.EditorTools
         {
             c.caustics = Tex("caustics"); c.backdrop = Mat("Backdrop", "Backdrop"); c.backdrop.SetTexture("_NoiseTex", Tex("noise")); c.rays = Mat("Rays", "Rays"); c.rays.SetTexture("_NoiseTex", Tex("noise")); c.surface = Mat("Surface", "Surface"); c.prop = Mat("Prop", "Prop"); c.jelly = Mat("Jelly", "Jelly"); c.jelly.enableInstancing = true;
             c.moteAdd = Mat("Mote", "Particle"); c.moteAdd.mainTexture = Tex("dot"); c.moteAdd.SetFloat("_Add", 1); c.moteAdd.SetFloat("_Boost", 1.4f); c.bubble = Mat("Bubble", "Particle"); c.bubble.mainTexture = Tex("bubble"); c.bubble.SetFloat("_Add", .6f); c.bubble.SetFloat("_Boost", 1);
+            c.air = Mat("Air", "Air"); c.air.SetTexture("_NoiseTex", Tex("noise")); foreach (var (slot, file) in new[] { ("_ShoreSun", "shore_sun"), ("_ShoreSky", "shore_sky"), ("_ShoreFar", "shore_far") }) c.air.SetTexture(slot, Tex(file)); c.leap = Load<TextAsset>(A + "Art/Fish/leap.json");
         }
 
         // ---------- species

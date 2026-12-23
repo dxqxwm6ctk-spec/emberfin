@@ -1,6 +1,6 @@
 Shader "Lumivore/Fish"{
 Properties{ _MainTex("Colour (A glow)",2D)="white"{} _NormTex("Normal XY, gloss",2D)="bump"{} _GlowColor("Glow",Color)=(.6,1,1,1) _Hinge("Jaw hinge",Vector)=(.4,0,0,0)
- [HideInInspector]_Jaw("Jaw",Float)=0 [HideInInspector]_Swim("phase,amp,bend,puff",Vector)=(0,.1,0,0) [HideInInspector]_Fx("hit,threat,fade,glow",Vector)=(0,0,1,1) [HideInInspector]_Hue("hue,sat,val",Vector)=(0,1,1,0) [HideInInspector]_Freq("wave",Float)=4.2 }
+ [HideInInspector]_Jaw("Jaw",Float)=0 [HideInInspector]_Swim("phase,amp,bend,puff",Vector)=(0,.1,0,0) [HideInInspector]_Fx("hit,threat,fade,glow",Vector)=(0,0,1,1) [HideInInspector]_Hue("hue,sat,val",Vector)=(0,1,1,0) [HideInInspector]_Freq("wave",Float)=4.2 [HideInInspector]_Arch("Arch",Float)=0 }
 SubShader{ Tags{"RenderPipeline"="UniversalPipeline" "Queue"="Geometry" "RenderType"="Opaque"}
 Pass{ Name "Fish" Tags{"LightMode"="UniversalForward"} Cull Off
 HLSLPROGRAM
@@ -10,7 +10,7 @@ HLSLPROGRAM
 #pragma target 3.0
 #include "LumiWater.hlsl"
 TEXTURE2D(_MainTex);SAMPLER(sampler_MainTex);TEXTURE2D(_NormTex);SAMPLER(sampler_NormTex);
-UNITY_INSTANCING_BUFFER_START(P) UNITY_DEFINE_INSTANCED_PROP(float4,_Swim) UNITY_DEFINE_INSTANCED_PROP(float4,_Fx) UNITY_DEFINE_INSTANCED_PROP(float4,_Hue) UNITY_DEFINE_INSTANCED_PROP(float4,_GlowColor) UNITY_DEFINE_INSTANCED_PROP(float,_Jaw) UNITY_INSTANCING_BUFFER_END(P)
+UNITY_INSTANCING_BUFFER_START(P) UNITY_DEFINE_INSTANCED_PROP(float4,_Swim) UNITY_DEFINE_INSTANCED_PROP(float4,_Fx) UNITY_DEFINE_INSTANCED_PROP(float4,_Hue) UNITY_DEFINE_INSTANCED_PROP(float4,_GlowColor) UNITY_DEFINE_INSTANCED_PROP(float,_Jaw) UNITY_DEFINE_INSTANCED_PROP(float,_Arch) UNITY_INSTANCING_BUFFER_END(P)
 float4 _Hinge; float _Freq;
 struct A{float4 p:POSITION;float3 n:NORMAL;float2 uv:TEXCOORD0;half4 c:COLOR;UNITY_VERTEX_INPUT_INSTANCE_ID};
 struct V{float4 p:SV_POSITION;float2 uv:TEXCOORD0;float3 wp:TEXCOORD1;half3 n:TEXCOORD2;half3 t:TEXCOORD3;half fin:TEXCOORD4;UNITY_VERTEX_INPUT_INSTANCE_ID};
@@ -23,6 +23,8 @@ V vert(A v){ V o; UNITY_SETUP_INSTANCE_ID(v); UNITY_TRANSFER_INSTANCE_ID(v,o); f
  p.z+=sin(ph)*w+bend; float dz=(cos(ph)*_Freq*w+2*sw.z*q*.8); n=normalize(n+float3(dz*n.z,0,0));
  // fins: travelling flutter, paired fins row
  p.z+=v.c.b*.045*sin(sw.x*1.35-p.x*9+p.y*6)*(1+sw.y*2); float pf=v.c.b*step(.75,v.c.a); p.y+=pf*.07*sin(sw.x*.8+1); p.x-=pf*.05*(.5+.5*sin(sw.x*.8));
+ // the back arches in a leap: nose and tail go down together
+ float k=UNITY_ACCESS_INSTANCED_PROP(P,_Arch); if(abs(k)>.01){ float s,c; sincos(p.x*k,s,c); float r=1/k+p.y; p.xy=float2(r*s,r*c-1/k); n.xy=float2(n.x*c+n.y*s,n.y*c-n.x*s); }
  o.wp=TransformObjectToWorld(p); o.p=TransformWorldToHClip(o.wp); o.n=TransformObjectToWorldNormal(n); o.t=TransformObjectToWorldDir(float3(-1,0,-dz)); o.uv=v.uv; o.fin=(v.uv.x<.5&&v.uv.y<.5)?1:0; return o; }
 half3 HueShift(half3 c,float h){ const half3 k=.57735; float s,q; sincos(h,s,q); return c*q+cross(k,c)*s+k*dot(k,c)*(1-q); }
 half4 frag(V i,bool ff:SV_IsFrontFace):SV_Target{ UNITY_SETUP_INSTANCE_ID(i); float4 fx=UNITY_ACCESS_INSTANCED_PROP(P,_Fx),hu=UNITY_ACCESS_INSTANCED_PROP(P,_Hue); half4 t=SAMPLE_TEXTURE2D(_MainTex,sampler_MainTex,i.uv); half3 nt=SAMPLE_TEXTURE2D(_NormTex,sampler_NormTex,i.uv).rgb; half gloss=nt.b;

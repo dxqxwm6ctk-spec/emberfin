@@ -32,6 +32,7 @@ Edit the tables in `Editor/ProjectBuilder.cs`, then run **Lumivore > Rebuild pro
 - New dive: edit a line in `Dives` (twelve per sea; the format is described above it). New biome: a row in `Biomes` plus its images in `Art/Env`.
 - New fish: model it in `Art/src/species.py`, export, add a row in `Species`.
 - New playable fish or change: a row in `Progression`.
+- The leap out of the water: edit the keys in `Art/src/leap.blend`, then `blender -b Art/src/leap.blend -P Art/src/leap.py -- export`. `./play.sh out -mode leap -level 0` checks and photographs it.
 
 ## Test and balance
 

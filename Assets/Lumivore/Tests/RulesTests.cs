@@ -24,6 +24,11 @@ namespace Lumivore.Tests
         {
             Assert.AreEqual("\uFE91\uFEA4\uFEAE", Loc.Shape("بحر")); Assert.AreEqual("\uFEB3\uFEFC\uFEE1", Loc.Shape("سلام")); Assert.AreEqual("\uFE8D\uFEDF\uFE98\uFEEC\uFEE2 21", Loc.Shape("التهم 12")); Assert.AreEqual("000,21 \uFEE3\uFEE6", Loc.Shape("12,000 من"));
         }
+        [TestCase("leap")] [TestCase("flip")] public void LeapsStartAndEndInTheWaterNoseFirst(string name)
+        {
+            var c = LeapClip.Find(LeapClip.Read(AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Lumivore/Art/Fish/leap.json").text), name); var a = c.Sample(0); var m = c.Sample(.5f); var z = c.Sample(1);
+            Assert.AreEqual(0, a.height, .01f); Assert.AreEqual(1, m.height, .02f); Assert.AreEqual(0, z.height, .01f); Assert.AreEqual(1, z.travel, .01f); Assert.Greater(Mathf.DeltaAngle(0, a.pitch), 45); Assert.Less(Mathf.DeltaAngle(0, z.pitch), -45); Assert.AreEqual(0, Mathf.DeltaAngle(0, z.roll), 1); Assert.AreEqual(0, z.arch, .05f);
+        }
         [Test] public void DailyRewardCyclesWeekly() { Assert.AreEqual(Rules.DailyReward(0), Rules.DailyReward(7)); Assert.Greater(Rules.DailyReward(6), Rules.DailyReward(0)); }
     }
 

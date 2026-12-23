@@ -22,7 +22,7 @@ namespace Lumivore
 
         public event Action<List<MutationDef>> DraftReady; public event Action<bool> Ended; public event Action Died, BloomStarted, Hurt, Evolved, StateChanged; public event Action<int> Ate;
 
-        public void Boot() { Rig = new CameraRig(cam, volume); Sea = new SeaLighting(catalog); sea = new SeaBuilder(catalog, transform); Fx = new Fx(catalog, transform); Input = new SwimInput(); life = new BackgroundLife(catalog, transform); actors = new GameObject("Actors"); actors.transform.SetParent(transform); Player = new PlayerFish(actors.transform); director = new SpawnDirector(this); }
+        public void Boot() { Rig = new CameraRig(cam, volume); Sea = new SeaLighting(catalog); sea = new SeaBuilder(catalog, transform); Fx = new Fx(catalog, transform); Input = new SwimInput(); life = new BackgroundLife(catalog, transform); actors = new GameObject("Actors"); actors.transform.SetParent(transform); Player = new PlayerFish(actors.transform, catalog.leap); director = new SpawnDirector(this); }
         /// <summary>The interface is rebuilt when the language changes; the old one must stop listening.</summary>
         public void ClearListeners() { DraftReady = null; Ended = null; Died = BloomStarted = Hurt = Evolved = StateChanged = null; Ate = null; }
         void Set(SessionState s) { State = s; stateT = 0; Time.timeScale = s is SessionState.Drafting or SessionState.Paused ? 0 : 1; StateChanged?.Invoke(); }
@@ -47,11 +47,18 @@ namespace Lumivore
         public void OnHunted(FishAgent a) { Threat = a; if (alertCool > 0) return; alertCool = 4; AudioDirector.Play("alert", .5f); }
         public void StunAround(Vector2 at, float r, float sec) { Fx.Ring(at, r, new Color(1, .95f, .75f)); foreach (var a in Agents) if ((a.Body.Pos - at).sqrMagnitude < r * r) { a.Stun = sec; a.Body.Hit = .8f; a.Body.Vel = (a.Body.Pos - at).normalized * 8; } }
 
+        /// <summary>The player broke the surface, going out or coming back in.</summary>
+        public void OnSurface(float x, float size, bool landing, bool big)
+        {
+            float k = (landing ? 1 : .7f) * (big ? 1.3f : 1) * Mathf.Lerp(.8f, 1.5f, size / 4); Fx.Splash(x, size, k); Sea.Ripple(x, k); if (landing) Fx.Bubbles(new Vector2(x, World.Line - .8f), 14); Rig.Shake(landing ? .3f * k : .15f);
+            AudioDirector.Play(landing ? "leap_in" : "leap_out", landing ? .8f : .6f, Random.Range(.95f, 1.06f) * Mathf.Lerp(1.12f, .85f, Player.Stage / 4f)); Haptics.Tap(landing ? 26 : 14);
+        }
+
         void Update()
         {
             if (Level == null) return; float udt = Mathf.Min(Time.unscaledDeltaTime, .05f); stateT += udt; hitStop -= udt; slow = Mathf.MoveTowards(slow, 0, udt); bool live = State is SessionState.Playing or SessionState.Dying or SessionState.Attract or SessionState.Over;
             if (live) Time.timeScale = hitStop > 0 ? .06f : slow > 0 ? .3f : 1; float dt = live ? Mathf.Min(Time.deltaTime, .05f) : 0; if (live) Simulate(dt);
-            float b = Blooming ? 1 : 0; Sea.Bloom01 = Mathf.MoveTowards(Sea.Bloom01, b, udt * (b > 0 ? 3 : 1.2f)); var pb = Player.Body; Rig.Danger = State == SessionState.Playing ? Player.Hearts <= 1 ? .75f : Threat != null && Threat.Hunting ? .55f : 0 : 0;
+            float b = Blooming ? 1 : 0; Sea.Bloom01 = Mathf.MoveTowards(Sea.Bloom01, b, udt * (b > 0 ? 3 : 1.2f)); var pb = Player.Body; Rig.Air = Player.Leap.Active; Rig.Danger = State == SessionState.Playing ? Player.Hearts <= 1 ? .75f : Threat != null && Threat.Hunting ? .55f : 0 : 0;
             Rig.Tick(State == SessionState.Attract ? pb.Pos + Rig.MenuOffset : pb.Pos, pb.Vel, pb.Size, Sea.Bloom01, State == SessionState.Attract, dt, udt); sea.Follow(cam.transform.position); Fx.Follow(cam.transform.position); if (dt > 0) { Fx.Tick(dt, pb.Pos); life.Tick(cam.transform.position, dt); }
             Sea.Commit(pb.transform.position, Player.Alive ? Player.LightRadius : .1f, Color.Lerp(pb.GlowColor, new Color(1, .80f, .52f), .35f), Player.Alive ? Mathf.Lerp(.35f, .85f, Player.Light01) + Level.biome.darkness * .7f + (Level.tide == Tide.Murk ? .4f : 0) : 0);
         }
