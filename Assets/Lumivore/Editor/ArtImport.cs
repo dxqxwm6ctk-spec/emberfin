@@ -16,6 +16,10 @@ namespace Lumivore.EditorTools
             {
                 bool data = file.EndsWith("_n"); t.sRGBTexture = !data; t.alphaSource = data ? TextureImporterAlphaSource.None : TextureImporterAlphaSource.FromInput; t.alphaIsTransparency = false; t.mipmapEnabled = true; t.anisoLevel = 2; Mobile(t, 1024, TextureImporterFormat.ASTC_6x6);
             }
+            else if (assetPath.Contains("/Deep/"))
+            {
+                bool data = file.EndsWith("_n"), tile = file.StartsWith("tile_"); t.sRGBTexture = !data; t.alphaSource = data ? TextureImporterAlphaSource.None : TextureImporterAlphaSource.FromInput; t.alphaIsTransparency = false; t.mipmapEnabled = true; t.anisoLevel = tile ? 4 : 2; t.wrapMode = tile ? TextureWrapMode.Repeat : TextureWrapMode.Clamp; Mobile(t, file.Contains("whale") || file.StartsWith("humpback") || file.StartsWith("squid") || file == "sleeper_shark" ? 2048 : 1024, TextureImporterFormat.ASTC_6x6);
+            }
             else if (assetPath.Contains("/Env/"))
             {
                 t.alphaIsTransparency = true; t.mipmapEnabled = true; t.mipMapsPreserveCoverage = false; t.wrapModeU = TextureWrapMode.Clamp; Mobile(t, 2048, TextureImporterFormat.ASTC_6x6);

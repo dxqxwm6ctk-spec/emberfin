@@ -23,6 +23,9 @@ namespace Lumivore
         public event Action<List<MutationDef>> DraftReady; public event Action<bool> Ended; public event Action Died, BloomStarted, Hurt, Evolved, StateChanged; public event Action<int> Ate;
 
         public void Boot() { Rig = new CameraRig(cam, volume); Sea = new SeaLighting(catalog); sea = new SeaBuilder(catalog, transform); Fx = new Fx(catalog, transform); Input = new SwimInput(); life = new BackgroundLife(catalog, transform); actors = new GameObject("Actors"); actors.transform.SetParent(transform); Player = new PlayerFish(actors.transform, catalog.leap); director = new SpawnDirector(this); }
+        /// <summary>The Deep borrows the camera; the side-view sea waits, switched off.</summary>
+        public void Sleep(bool on) { enabled = !on; if (on) { asleep.Clear(); foreach (Transform t in transform) if (t.gameObject.activeSelf && t.name is not ("Canvas" or "Audio" or "Events" or "Deep")) { asleep.Add(t.gameObject); t.gameObject.SetActive(false); } } else { foreach (var g in asleep) if (g) g.SetActive(true); asleep.Clear(); } }
+        readonly List<GameObject> asleep = new(); public Camera Cam => cam; public Volume Volume => volume;
         /// <summary>The interface is rebuilt when the language changes; the old one must stop listening.</summary>
         public void ClearListeners() { DraftReady = null; Ended = null; Died = BloomStarted = Hurt = Evolved = StateChanged = null; Ate = null; }
         void Set(SessionState s) { State = s; stateT = 0; Time.timeScale = s is SessionState.Drafting or SessionState.Paused ? 0 : 1; StateChanged?.Invoke(); }
@@ -34,7 +37,8 @@ namespace Lumivore
         }
         public void Attract(LevelDef lv) { Prepare(lv); State = SessionState.Attract; var d = SaveService.Data; Player.Begin(catalog.heroes[d.hero], catalog.skins[d.skin], new Vector2(4, 1)); Rig.Snap(new Vector2(4, 1), 1); director.Fill(); Set(SessionState.Attract); }
         /// <summary>Menus that need the space ask for an empty sea.</summary>
-        public void ShowActors(bool on) => actors.SetActive(on);
+        /// <summary>Opening a screen shows the reef again, but never while it sleeps under The Deep: its fish would hang there, frozen.</summary>
+        public void ShowActors(bool on) { if (enabled) actors.SetActive(on); }
         public void ShowHero(HeroDef h, SkinDef s) { var p = Player.Body.Pos; Player.Begin(h, s, p); Fx.Motes(p, 14, s.glow, 3); }
         public void Begin(LevelDef lv) { Prepare(lv); actors.SetActive(true); var d = SaveService.Data; Player.Begin(catalog.heroes[d.hero], catalog.skins[d.skin], new Vector2(0, 2), lv.tide); Rig.Snap(Player.Body.Pos, Player.Body.Size * .4f); director.Fill(); Set(SessionState.Playing); foreach (var a in Agents) a.Body.Fade = 1; Simulate(1 / 60f); /* the first picture is complete even if the goal card pauses it */ AudioDirector.I?.Music(lv.biome.music); }
         public void Pause(bool on) { if (on && State == SessionState.Playing) Set(SessionState.Paused); else if (!on && State == SessionState.Paused) Set(SessionState.Playing); }

@@ -5,6 +5,9 @@ using UnityEngine;
 
 namespace Lumivore
 {
+    /// <summary>One photograph in the Book of the Deep: a file beside the save, and what was in it.</summary>
+    [Serializable] public sealed class DeepShot { public string file, id, day; public int metres; }
+
     [Serializable] public sealed class SaveData
     {
         public int version = 1, pearls, hero, skin, bestEndless, streak, missionSeed;
@@ -16,6 +19,8 @@ namespace Lumivore
         public List<string> claimed = new(), seenHints = new();
         public List<string> missions = new(); public List<int> missionBase = new();
         public float music = .8f, sfx = 1; public bool haptics = true, reducedMotion;
+        public List<string> deepFound = new(); public int deepBest; public float deepGrown; public bool deepGarden;
+        public int[] deepUp = new int[4]; public int deepPages, deepDay; public bool deepDayDone, deepBell; public List<string> deepMoments = new(); public List<DeepShot> deepShots = new();
 
         public int Stat(string k) { int i = statKeys.IndexOf(k); return i < 0 ? 0 : statValues[i]; }
         public void AddStat(string k, int n = 1) { int i = statKeys.IndexOf(k); if (i < 0) { statKeys.Add(k); statValues.Add(n); } else statValues[i] += n; }

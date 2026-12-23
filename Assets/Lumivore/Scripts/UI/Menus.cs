@@ -22,7 +22,7 @@ namespace Lumivore
         {
             purse = new Purse(Root, -164); Ui.Round(Root, Cat.gear, Ui.TR, -48, -40, 96, () => app.Open(app.Settings)); var c = Ui.Box(Root, "Column", Ui.CL, 110, 10, 860, 700);
             Ui.Text(c, "Emberfin", 168, Ui.Glow, Ui.TL, -6, 0, 900, 180, TextAlignmentOptions.Left, true); next = Ui.Text(c, "", 44, Ui.Foam, Ui.TL, 0, -214, 860, 56, TextAlignmentOptions.Left, true); goal = Ui.Text(c, "", 32, Ui.Foam, Ui.TL, 0, -274, 860, 44);
-            Ui.Button(c, "Dive", Ui.Style.Primary, Ui.TL, 0, -370, 400, 124, () => app.Dive(app.NextLevel)); Ui.Button(c, "Map", Ui.Style.Quiet, Ui.TL, 0, -536, 200, 92, () => app.Open(app.Map)); Ui.Button(c, "Fish", Ui.Style.Quiet, Ui.TL, 224, -536, 200, 92, () => app.Open(app.Fish));
+            Ui.Button(c, "Dive", Ui.Style.Primary, Ui.TL, 0, -370, 400, 124, () => app.Dive(app.NextLevel)); Ui.Button(c, "The Deep", Ui.Style.Quiet, Ui.TL, 424, -386, 274, 92, () => app.GateDeep()); Ui.Button(c, "Map", Ui.Style.Quiet, Ui.TL, 0, -536, 200, 92, () => app.Open(app.Map)); Ui.Button(c, "Fish", Ui.Style.Quiet, Ui.TL, 224, -536, 200, 92, () => app.Open(app.Fish));
             var m = Ui.Button(c, "Missions", Ui.Style.Quiet, Ui.TL, 448, -536, 250, 92, () => app.Open(app.Missions)); var d = Ui.Box(m.transform, "New", Ui.TR, 2, 2, 26, 26); d.Paint(Ui.Ember, 0, Cat.disc); dot = d.gameObject;
         }
         public override void Refresh() { var l = app.NextLevel; next.Say(Loc.F("{0}, dive {1}", Loc.T(l.biome.displayName), l.Number)); goal.Say(l.Describe()); dot.SetActive(Missions.AnyClaimable()); }
