@@ -48,6 +48,8 @@ namespace Lumivore
         public void Open(Screen_ s) { if (s == Settings) { s.Show(); return; } foreach (var x in all) if (x != s) x.Hide(); current = s; Game.ShowActors(s != Map && s != Missions && s != Profile && s != ArenaTeam && s != ArenaCode); s.Show(); }
         /// <summary>Menus always sit over a living scene; changing biome swaps the sea behind them.</summary>
         public void Backdrop(LevelDef l) { if (Game.State == SessionState.Attract && shownScene && shownScene.biome == l.biome) return; shownScene = l; Game.Attract(l); }
+        /// <summary>Nothing else is open over or beside this screen.</summary>
+        public bool Alone(Screen_ s) { foreach (var o in all) if (o != s && o.Open) return false; return s.Open; }
         public void Home_() { Backdrop(NextLevel); Game.ShowHero(Ui.Cat.heroes[SaveService.Data.hero], Ui.Cat.skins[SaveService.Data.skin]); AudioDirector.I.Music(Ui.Cat.menuMusic); Open(Home); }
         /// <summary>The dive's own display steps aside for these, so two texts never sit on top of each other.</summary>
         public bool DialogOpen => Draft.Open || Pause.Open || Brief.Open || Revive.Open || Result.Open;

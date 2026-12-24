@@ -3,17 +3,6 @@ using UnityEngine;
 
 namespace Lumivore
 {
-    /// <summary>Rewarded-ad seam. The game only ever offers ads where IsReady is true, so with no SDK installed the offers do not appear.</summary>
-    public interface IRewardedAds { bool IsReady { get; } void Show(string placement, Action<bool> done); }
-    public sealed class NoAds : IRewardedAds { public bool IsReady => false; public void Show(string p, Action<bool> done) => done(false); }
-    /// <summary>Development stand-in: grants the reward at once and says so in the log.</summary>
-    public sealed class SimulatedAds : IRewardedAds { public bool IsReady => true; public void Show(string p, Action<bool> done) { Debug.Log($"[Ads] simulated rewarded ad: {p}"); done(true); } }
-
-    public static class Services
-    {
-        public static IRewardedAds Ads = Debug.isDebugBuild ? new SimulatedAds() : new NoAds();
-    }
-
     public static class Haptics
     {
         static float last;

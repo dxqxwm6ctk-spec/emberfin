@@ -15,33 +15,18 @@ namespace Lumivore
         public void Tick() { int v = SaveService.Data.pearls; if (shown == v) return; shown = shown < 0 ? v : Mathf.Abs(v - shown) < 6 ? v /* a fifth of less than five rounds to nothing */ : (int)Mathf.Lerp(shown, v, .2f); t.text = shown.ToString("N0"); }
     }
 
-    /// <summary>The offer beside the purse: a video for pearls. Only where there are such ads, and always the player's own choice.</summary>
-    public sealed class AdOffer
-    {
-        readonly Button b; readonly TextMeshProUGUI t; AdState shown; int left = -1;
-        public AdOffer(Transform p)
-        {
-            if (!Ads.Offered) return; b = Ui.Button(p, "Ad", Ui.Style.Quiet, Ui.TR, -292, -40, 400, 80, Ads.Watch); t = b.GetComponentInChildren<TextMeshProUGUI>(); t.Say("");
-        }
-        public void Tick()
-        {
-            if (!b) return; Ads.Prepare(); if (shown == Ads.State && left == Ads.Left) return; shown = Ads.State; left = Ads.Left;
-            t.Say(left <= 0 ? "More ads tomorrow" : shown == AdState.Ready ? Loc.F("Watch an ad, +{0}", Rules.AdPearls) : shown == AdState.None ? "No ad right now" : "Looking for an ad"); Ui.SetEnabled(b, shown == AdState.Ready && left > 0);
-        }
-    }
-
     public sealed class HomeScreen : Screen_
     {
-        readonly TextMeshProUGUI next, goal; readonly Purse purse; readonly ProfileChip chip; readonly GameObject dot;
+        readonly TextMeshProUGUI next, goal; readonly Purse purse; public readonly AdButton Offer; readonly ProfileChip chip; readonly GameObject dot;
         public HomeScreen(App a, Transform p) : base(a, p, "Home")
         {
-            purse = new Purse(Root, -164); chip = new ProfileChip(Root, app); Ui.Round(Root, Cat.gear, Ui.TR, -48, -40, 96, () => app.Open(app.Settings)); var c = Ui.Box(Root, "Column", Ui.CL, 110, -10, 860, 750);
+            purse = new Purse(Root, -164); Offer = new AdButton(Root, Ui.BR, -56, 64, 480, 144, () => Loc.F("+{0} pearls", Rules.AdPearls), () => "Watch an ad", () => app.Alone(this), Ads.Pay, true); chip = new ProfileChip(Root, app); Ui.Round(Root, Cat.gear, Ui.TR, -48, -40, 96, () => app.Open(app.Settings)); var c = Ui.Box(Root, "Column", Ui.CL, 110, -10, 860, 750);
             Ui.Text(c, "Emberfin", 168, Ui.Glow, Ui.TL, -6, 0, 900, 180, TextAlignmentOptions.Left, true); next = Ui.Text(c, "", 44, Ui.Foam, Ui.TL, 0, -214, 860, 56, TextAlignmentOptions.Left, true); goal = Ui.Text(c, "", 32, Ui.Foam, Ui.TL, 0, -274, 860, 44);
             Ui.Button(c, "Dive", Ui.Style.Primary, Ui.TL, 0, -370, 400, 124, () => app.Dive(app.NextLevel)); Ui.Button(c, "The Deep", Ui.Style.Quiet, Ui.TL, 424, -386, 274, 92, () => app.GateDeep()); Ui.Button(c, "Open sea, online", Ui.Style.Quiet, Ui.TL, 0, -520, 698, 92, () => app.GateArena()); Ui.Button(c, "Map", Ui.Style.Quiet, Ui.TL, 0, -638, 200, 92, () => app.Open(app.Map)); Ui.Button(c, "Fish", Ui.Style.Quiet, Ui.TL, 224, -638, 200, 92, () => app.Open(app.Fish));
             var m = Ui.Button(c, "Missions", Ui.Style.Quiet, Ui.TL, 448, -638, 250, 92, () => app.Open(app.Missions)); var d = Ui.Box(m.transform, "New", Ui.TR, 2, 2, 26, 26); d.Paint(Ui.Ember, 0, Cat.disc); dot = d.gameObject;
         }
-        public override void Refresh() { chip.Refresh(); var l = app.NextLevel; next.Say(Loc.F("{0}, dive {1}", Loc.T(l.biome.displayName), l.Number)); goal.Say(l.Describe()); dot.SetActive(Missions.AnyClaimable()); }
-        public override void Tick() => purse.Tick();
+        public override void Refresh() { Offer.Reset(); chip.Refresh(); var l = app.NextLevel; next.Say(Loc.F("{0}, dive {1}", Loc.T(l.biome.displayName), l.Number)); goal.Say(l.Describe()); dot.SetActive(Missions.AnyClaimable()); }
+        public override void Tick() { purse.Tick(); Offer.Tick(); }
     }
 
     public sealed class MapScreen : Screen_
@@ -97,9 +82,9 @@ namespace Lumivore
     public sealed class FishScreen : Screen_
     {
         static readonly (string n, string d)[] Upgrades = { ("Fins", "Swim 3% faster"), ("Lantern", "Light reaches 5% further"), ("Heart", "Light returns 8% sooner"), ("Nose", "Earn 6% more pearls") };
-        readonly RectTransform body; readonly Purse purse; readonly AdOffer offer; int hero, skin; bool growth; int had;
-        public FishScreen(App a, Transform p) : base(a, p, "Fish") { Ui.Round(Root, Cat.back, Ui.TL, 48, -40, 96, () => app.Home_()); purse = new Purse(Root); offer = new AdOffer(Root); body = Ui.Box(Root, "Body", Ui.TL, 48, -160, 900, 880); }
-        public override void Refresh() { hero = Save.hero; skin = Save.skin; growth = false; Draw(); }
+        readonly RectTransform body; readonly Purse purse; public readonly AdButton Offer; int hero, skin; bool growth; int had;
+        public FishScreen(App a, Transform p) : base(a, p, "Fish") { Ui.Round(Root, Cat.back, Ui.TL, 48, -40, 96, () => app.Home_()); purse = new Purse(Root); Offer = new AdButton(Root, Ui.TR, -292, -40, 420, 80, () => Loc.F("Watch an ad, +{0}", Rules.AdPearls), null, () => app.Alone(this), Ads.Pay, true); body = Ui.Box(Root, "Body", Ui.TL, 48, -160, 900, 880); }
+        public override void Refresh() { Offer.Reset(); hero = Save.hero; skin = Save.skin; growth = false; Draw(); }
         void Tab(string s, float x, bool on, Action go) { var r = Ui.Box(Root, "Tab", Ui.TL, x, -48, 210, 80); r.SetParent(body, true); r.Paint(on ? Ui.Shelf.A(.96f) : Ui.Trench.A(.7f), 40, null, true); Ui.Text(r, s, 30, on ? Ui.Foam : Ui.Mist, Ui.CC, 0, 0, 210, 60, TextAlignmentOptions.Center); Ui.Tappable(r, go); }
         void Draw()
         {
@@ -125,7 +110,7 @@ namespace Lumivore
                 if (n >= Rules.MaxUpgrade) { Ui.Text(r, "Full", 32, Ui.Lume, Ui.CR, -50, 0, 180, 50, TextAlignmentOptions.Right); continue; } int cost = Rules.UpgradeCost(n); var b = Ui.Button(r, cost.ToString("N0"), Ui.Style.Quiet, Ui.CR, -24, 0, 200, 88, () => { Save.pearls -= cost; Save.upgrades[k]++; SaveService.Write(); AudioDirector.Play("evolve", .6f); Draw(); }, Cat.pearl); Ui.SetEnabled(b, Save.pearls >= cost);
             }
         }
-        public override void Tick() { purse.Tick(); offer.Tick(); if (Save.pearls > had) Draw(); had = Save.pearls; /* an ad paid: what was too dear may not be now */ }
+        public override void Tick() { purse.Tick(); Offer.Tick(); if (Save.pearls > had) Draw(); had = Save.pearls; /* an ad paid: what was too dear may not be now */ }
     }
 
     /// <summary>Three missions a day, picked from the pool by date; progress is measured against lifetime stats.</summary>

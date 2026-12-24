@@ -10,7 +10,7 @@ namespace Lumivore
 {
     public enum AdState { Off, Loading, Ready, None, Showing }
 
-    /// <summary>One kind of ad only: a video the player asks for, paid in pearls. Nothing is loaded until the shop is opened.</summary>
+    /// <summary>One kind of ad only: a video the player asks for, in return for something. Nothing is fetched until an offer is tapped.</summary>
     public static class Ads
     {
         /// <summary>Google's own always-test units. They earn nothing; the real ones go in once the AdMob account is approved.</summary>
@@ -28,23 +28,24 @@ namespace Lumivore
             PlaytestBot.Active && PlaytestBot.Arg("ad") != null;
 #endif
 
-        static void Pay()
+        /// <summary>The daily pearls. Counted, so watching never beats playing.</summary>
+        public static void Pay()
         {
             var d = SaveService.Data; if (Left <= 0) return; if (d.adDay != Today) { d.adDay = Today; d.adsSeen = 0; }
             d.adsSeen++; d.pearls += Rules.AdPearls; SaveService.Write(); AudioDirector.Play("evolve", .7f);
         }
         static void Failed(string why) { Debug.Log($"[Ads] {why}"); State = AdState.None; failedAt = Time.realtimeSinceStartup; }
 
-        /// <summary>Called while the shop is open; keeps one ad ready.</summary>
+        /// <summary>Called while an offer waits for its video.</summary>
         public static void Prepare()
         {
-            if (!Offered || Left <= 0 || State is AdState.Loading or AdState.Ready or AdState.Showing) return;
+            if (!Offered || State is AdState.Loading or AdState.Ready or AdState.Showing) return;
             if (State == AdState.None && Time.realtimeSinceStartup - failedAt < RetryAfter) return;
             State = AdState.Loading; Load();
         }
 
 #if (UNITY_ANDROID || UNITY_IOS) && !UNITY_EDITOR
-        static RewardedAd ad; static bool started, asked;
+        static RewardedAd ad; static bool started, asked, earned, closed; static Action reward;
         // Google answers on its own threads; everything below comes back to Unity's first
         static void Main(Action a) => MobileAdsEventExecutor.ExecuteInUpdate(a);
 
@@ -83,20 +84,22 @@ namespace Lumivore
         {
             if (e != null || a == null) { Failed($"none: {e?.GetMessage()}"); return; }
             ad = a; State = AdState.Ready; Debug.Log("[Ads] ready");
-            a.OnAdFullScreenContentClosed += () => Main(() => { Debug.Log("[Ads] closed"); Drop(); });
+            a.OnAdFullScreenContentClosed += () => Main(() => { Debug.Log("[Ads] closed"); Drop(); closed = true; Settle(); });
             a.OnAdFullScreenContentFailed += x => Main(() => { Drop(); Failed($"would not open: {x.GetMessage()}"); });
         }));
         static void Drop() { ad?.Destroy(); ad = null; State = AdState.Off; }
-        public static void Watch()
+        /// <summary>The reward is given once, after the video is both earned and gone: the sea must not start moving behind it.</summary>
+        static void Settle() { if (!earned || !closed || reward == null) return; var r = reward; reward = null; r(); }
+        public static bool Watch(Action onEarned)
         {
-            if (State != AdState.Ready || Left <= 0) return; if (ad == null || !ad.CanShowAd()) { Drop(); return; } // an ad goes stale after an hour
-            State = AdState.Showing; ad.Show(_ => Main(() => { Debug.Log("[Ads] earned"); Pay(); }));
+            if (State != AdState.Ready) return false; if (ad == null || !ad.CanShowAd()) { Drop(); return false; } // an ad goes stale after an hour
+            State = AdState.Showing; earned = closed = false; reward = onEarned; ad.Show(_ => Main(() => { Debug.Log("[Ads] earned"); earned = true; Settle(); })); return true;
         }
 #else
         public static bool CanChoose => Offered; public static void CheckChoice(Action changed) { } public static void Choose(Action<bool> done) => done(PlaytestBot.Arg("ad") != "none");
         // Playtests on a computer: "-ad ok" always has one, "-ad none" never does
         static void Load() { if (PlaytestBot.Arg("ad") == "none") Failed("none"); else State = AdState.Ready; }
-        public static void Watch() { if (State != AdState.Ready || Left <= 0) return; Pay(); State = AdState.Off; }
+        public static bool Watch(Action onEarned) { if (State != AdState.Ready) return false; State = AdState.Off; onEarned(); return true; }
 #endif
     }
 }

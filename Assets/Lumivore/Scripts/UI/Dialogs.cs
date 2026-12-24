@@ -58,17 +58,19 @@ namespace Lumivore
 
     public sealed class ReviveScreen : Screen_
     {
-        readonly RectTransform c; public ReviveScreen(App a, Transform p) : base(a, p, "Revive") { Scrim(.78f); c = Panel(Ui.CC, 0, 0, 780, 600, .98f); }
+        readonly RectTransform c; public AdButton Offer { get; private set; } public ReviveScreen(App a, Transform p) : base(a, p, "Revive") { Scrim(.78f); c = Panel(Ui.CC, 0, 0, 780, 600, .98f); }
+        public override void Tick() => Offer?.Tick();
         public override void Refresh()
         {
-            Ui.Clear(c); Ui.Text(c, "Your light went out", 64, Ui.Glow, Ui.TC, 0, -60, 740, 80, TextAlignmentOptions.Center, true); Ui.Text(c, "Keep going from here with two hearts and everything you ate.", 30, Ui.Foam, Ui.TC, 0, -148, 640, 80, TextAlignmentOptions.Top); bool pay = Save.pearls >= GameSession.ReviveCost, ad = Services.Ads.IsReady; float y = -256;
-            if (pay) { Ui.Button(c, Loc.F("Keep going, {0}", GameSession.ReviveCost), Ui.Style.Primary, Ui.TC, 0, y, 520, 112, () => { Save.pearls -= GameSession.ReviveCost; SaveService.Write(); Hide(); Game.AcceptRevive(); }, Cat.pearl); y -= 136; } if (ad) { Ui.Button(c, "Watch an ad to keep going", pay ? Ui.Style.Quiet : Ui.Style.Primary, Ui.TC, 0, y, 520, pay ? 88 : 112, () => Services.Ads.Show("revive", ok => { if (!ok) return; Hide(); Game.AcceptRevive(); })); y -= pay ? 104 : 136; } Ui.Button(c, "End the dive", Ui.Style.Bare, Ui.TC, 0, y, 520, 80, () => { Hide(); Game.DeclineRevive(); });
+            Ui.Clear(c); Ui.Text(c, "Your light went out", 64, Ui.Glow, Ui.TC, 0, -60, 740, 80, TextAlignmentOptions.Center, true); Ui.Text(c, "Keep going from here with two hearts and everything you ate.", 30, Ui.Foam, Ui.TC, 0, -148, 640, 80, TextAlignmentOptions.Top); bool pay = Save.pearls >= GameSession.ReviveCost, ad = Ads.Offered; float y = -256; c.sizeDelta = new Vector2(780, ad && pay ? 680 : 600);
+            Offer = new AdButton(c, Ui.TC, 0, y, 600, 144, () => "Keep going", () => "Watch a short ad", () => Open, () => { if (!Open) return; Hide(); Game.AcceptRevive(); }); if (ad) y -= 168;
+            if (pay) { Ui.Button(c, Loc.F("Keep going, {0}", GameSession.ReviveCost), ad ? Ui.Style.Quiet : Ui.Style.Primary, Ui.TC, 0, y, ad ? 600 : 520, ad ? 92 : 112, () => { Save.pearls -= GameSession.ReviveCost; SaveService.Write(); Hide(); Game.AcceptRevive(); }, Cat.pearl); y -= ad ? 108 : 136; } Ui.Button(c, "End the dive", Ui.Style.Bare, Ui.TC, 0, y, 520, 80, () => { Hide(); Game.DeclineRevive(); });
         }
     }
 
     public sealed class ResultScreen : Screen_
     {
-        readonly RectTransform c; public ResultScreen(App a, Transform p) : base(a, p, "Results") { Scrim(.68f); c = Panel(Ui.CC, 0, 0, 1240, 820, .98f); }
+        readonly RectTransform c; public AdButton Offer { get; private set; } public override void Tick() => Offer?.Tick(); public ResultScreen(App a, Transform p) : base(a, p, "Results") { Scrim(.68f); c = Panel(Ui.CC, 0, 0, 1240, 820, .98f); }
         public void Fill(bool won, int stars, int pearls, bool best)
         {
             Ui.Clear(c); var g = Game; bool endless = g.Level.endless; Ui.Text(c, won ? "Dive cleared" : endless ? "The drift ends here" : "Your light went out", 84, Ui.Glow, Ui.TC, 0, endless || !won ? -96 : -250, 1140, 100, TextAlignmentOptions.Center, true);
@@ -77,7 +79,8 @@ namespace Lumivore
             float y = won ? -384 : -310; Stat(0, y, g.Score.ToString("N0"), "Points"); Stat(1, y, g.Eaten.ToString(), "Fish eaten"); Stat(2, y, g.BestChain.ToString(), "Longest streak"); Stat(3, y, Ui.Time(g.Elapsed), "Time");
             var pr = Ui.Box(c, "Pearls", Ui.TC, 0, y - 122, 400, 76); pr.Paint(Ui.Abyss.A(.55f), 42); Ui.Icon(pr, Cat.pearl, Color.white, Ui.CL, 96, 0, 50); var pt = Ui.Text(pr, "0", 46, Ui.Glow, Ui.CL, 166, 0, 220, 70, TextAlignmentOptions.Left, true); Tweens.Run(pt, .9f, k => { if (pt) pt.text = "+" + Mathf.RoundToInt(pearls * Ui.Out(k)); }, won ? 1.1f : .3f, () => AudioDirector.Play("pearl", .7f));
             ProfileScreen.Line(c, Ui.TC, 0, y - 210, Profile.LastGain); bool next = won && g.Level.index < Cat.levels.Length - 1 && app.IsOpen(g.Level.index + 1); Ui.Button(c, next ? "Next dive" : won ? "Dive again" : "Try again", Ui.Style.Primary, Ui.BC, 0, 52, 380, 116, () => app.Dive(next ? Cat.levels[g.Level.index + 1] : g.Level)); Ui.Button(c, "Map", Ui.Style.Quiet, Ui.BL, 60, 64, 290, 92, () => app.Leave(true));
-            if (Services.Ads.IsReady) { UnityEngine.UI.Button b = null; b = Ui.Button(c, "Watch ad, double", Ui.Style.Quiet, Ui.BR, -60, 64, 320, 92, () => Services.Ads.Show("double", ok => { if (!ok) return; Save.pearls += pearls; SaveService.Write(); pt.text = "+" + pearls * 2; Ui.SetEnabled(b, false); AudioDirector.Play("pearl"); })); } else if (next) Ui.Button(c, "Dive again", Ui.Style.Quiet, Ui.BR, -60, 64, 290, 92, () => app.Dive(g.Level));
+            Offer = pearls <= 0 ? null : new AdButton(c, Ui.TC, 410, y - 116, 360, 88, () => "Watch ad, double", null, () => Open, () => { Save.pearls += pearls; SaveService.Write(); if (pt) { pt.text = "+" + pearls * 2; Tweens.Run(pt, .4f, k => { if (pt) pt.transform.localScale = Vector3.one * (1 + .25f * Mathf.Sin(k * Mathf.PI)); }); } AudioDirector.Play("evolve", .7f); });
+            if (next) Ui.Button(c, "Dive again", Ui.Style.Quiet, Ui.BR, -60, 64, 290, 92, () => app.Dive(g.Level));
         }
         string Reason() { var g = Game; int n = g.Objective, of = g.ObjectiveTarget; return g.Level.objective switch { ObjectiveKind.ReachStage => Loc.F("You reached size {0} of {1}.", n + 1, of + 1), ObjectiveKind.EatSpecies => Loc.F("You ate {0} of {1}.", n, Loc.Fish(of, g.Level.targetSpecies)), ObjectiveKind.BloomCount => Loc.F("You bloomed {0} of {1} times.", n, of), ObjectiveKind.Score => Loc.F("You scored {0:N0} of {1:N0} points.", n, of), ObjectiveKind.Chain => Loc.F("You ate {0} of {1} in a row.", n, Loc.Fish(of)), ObjectiveKind.Survive => Loc.F("You needed {0} more.", Loc.Seconds(of - n)), _ => Loc.F("The great {0} is still out there.", Loc.The(g.Level.targetSpecies)) }; }
         void Stat(int i, float y, string v, string n) { Ui.Text(c, v, 56, Ui.Foam, Ui.TC, (i - 1.5f) * 270, y, 260, 66, TextAlignmentOptions.Center, true); Ui.Text(c, n, 26, Ui.Mist, Ui.TC, (i - 1.5f) * 270, y - 66, 260, 36, TextAlignmentOptions.Center); }

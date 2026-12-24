@@ -80,7 +80,7 @@ namespace Lumivore
             if (State == SessionState.Playing && Level.tide == Tide.Current) { float flow = Mathf.Sin(Elapsed * .42f) * 2.6f; Fx.Flow(flow * 1.5f); Player.Body.Pos += new Vector2(flow * dt, 0); foreach (var a in Agents) if (!a.Body.Def.IsPredator) a.Body.Pos += new Vector2(flow * .6f * dt, 0); }
             Player.Tick(stick, this, dt); if (State == SessionState.Attract) { var p = new Vector2(4 + Mathf.Sin(attractSwim * .5f) * .08f, 1 + Mathf.Sin(attractSwim * .9f) * .06f); Player.Body.Vel = Vector2.zero; Player.Body.Pos = p; }
             for (int i = Agents.Count - 1; i >= 0; i--) { var a = Agents[i]; a.Tick(this, dt); if (State == SessionState.Playing || State == SessionState.Dying) Contact(a); }
-            if (State != SessionState.Playing) { if (State == SessionState.Dying && stateT > 1.5f) { Set(SessionState.Over); if (!revived && (Services.Ads.IsReady || SaveService.Data.pearls >= ReviveCost)) Died?.Invoke(); else Finish(false); } return; }
+            if (State != SessionState.Playing) { if (State == SessionState.Dying && stateT > 1.5f) { Set(SessionState.Over); if (!revived && (Ads.Offered || SaveService.Data.pearls >= ReviveCost)) Died?.Invoke(); else Finish(false); } return; }
             if (ChainLeft > 0 && (ChainLeft -= dt) <= 0) Chain = 0; if (Blooming) { BloomLeft -= dt; Magnet(dt); if (Random.value < dt * 26) Fx.Motes(Player.Body.Pos + Random.insideUnitCircle * Player.Body.Size, 1, new Color(1, .72f, .3f), 1.5f, .28f); if (!Blooming) BloomMeter = 0; }
             if (Threat != null && !Threat.Hunting) Threat = null; if (pendingWin || Objective >= ObjectiveTarget) { pendingWin = true; Player.Invulnerable = Mathf.Max(Player.Invulnerable, 1); if ((stateT > .4f) && hitStop <= 0) { slow = 1.2f; Finish(true); } }
         }
@@ -127,6 +127,8 @@ namespace Lumivore
         {
             Player.Mutations[m.id] = Player.Has(m.id) + 1; if (m.id == MutationId.ThickScales) { Player.MaxHearts++; Player.Hearts++; } if (m.id == MutationId.Lantern) Player.Attract = Mathf.Max(Player.Attract, 3) + 1.4f; Player.Invulnerable = 1.2f; Input.Clear(); Set(SessionState.Playing); Fx.Motes(Player.Body.Pos, 24, m.epic ? new Color(.7f, .5f, 1) : Player.Body.GlowColor, 5);
         }
+        /// <summary>Playtests: one bite from nowhere.</summary>
+        public void Wound() { if (Player.Bite(this, Player.Body.Pos + Vector2.up)) OnHurt(); }
         void OnHurt()
         {
             HeartsLost++; Chain = 0; Rig.Shake(.85f); Rig.Aberrate(1); hitStop = .09f; AudioDirector.Duck(.3f); AudioDirector.Play("hurt"); Haptics.Tap(60); Fx.Bubbles(Player.Body.Pos, 16); Hurt?.Invoke(); if (Player.Alive) return;
