@@ -2,39 +2,50 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import WebSocket from 'ws';
 import { start } from '../src/index.js';
-import { Room, ORBS_WANTED, SAFE } from '../src/room.js';
+import { Room, SAFE } from '../src/room.js';
 import { think, newMind, MERCY } from '../src/bots.js';
 import { World, sizeOf, START_MASS, TICK, LEAP_ROLL } from '../src/rules.js';
 import { Mode, Out } from '../src/wire.js';
+import { clean } from '../src/names.js';
+import { FRY_WANTED, FRY_MAX, KINDS } from '../src/fry.js';
 
 const seeded = (s = 1) => () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const who = { hero: 0, skin: 0, nameA: 1, nameB: 2, num: 3 };
 /** A room with only the fish a test puts in it. */
-function quiet() { const r = new Room(1, seeded()); r.fish.clear(); r.orbs.clear(); r.fillBots = () => {}; r.addOrb = Room.prototype.addOrb; return r; }
+function quiet() { const r = new Room(1, seeded()); r.fish.clear(); r.fry.all.clear(); for (const s of r.fry.shoals) s.left = 0; r.fry.refill = 1e9; r.fillBots = () => {}; return r; }
 function put(r, mass, x, y, extra = {}) { const f = r.spawn({ ...who, ...extra }, mass); Object.assign(f, { x, y, safe: 0, fx: 1, fy: 0, size: sizeOf(mass) }); return f; }
 
 function player(port, mode, code = 0, token = 0, more = {}) {
   const ws = new WebSocket(`ws://127.0.0.1:${port}/play`), p = { ws, got: {}, count: {}, bytes: 0, closed: null, seq: 0 }; ws.binaryType = 'nodebuffer';
-  ws.on('open', () => { const b = Buffer.alloc(16); b.set([1, more.proto ?? 1, 0, 0, 5, 6, 7, mode]); b.writeUInt32LE(code, 8); b.writeUInt32LE(token, 12); ws.send(b); });
+  ws.on('open', () => { if (more.name !== undefined) ws.send(Buffer.concat([Buffer.from([5]), Buffer.from(more.name)])); const b = Buffer.alloc(16); b.set([1, more.proto ?? 2, 0, 0, 5, 6, 7, mode]); b.writeUInt32LE(code, 8); b.writeUInt32LE(token, 12); ws.send(b); });
   ws.on('message', d => { p.got[d[0]] = d; p.count[d[0]] = (p.count[d[0]] ?? 0) + 1; p.bytes += d.length; }); ws.on('close', c => p.closed = c); ws.on('error', () => {});
   p.go = () => ws.send(Buffer.from([4])); p.steer = (x, y, dash = 0) => { const b = Buffer.alloc(6); b[0] = 2; b.writeUInt16LE(++p.seq & 65535, 1); b.writeInt8(Math.round(x * 127), 3); b.writeInt8(Math.round(y * 127), 4); b[5] = dash; if (ws.readyState === 1) ws.send(b); };
   Object.defineProperties(p, { code: { get: () => p.got[Out.lobby]?.readUInt32LE(1) }, members: { get: () => p.got[Out.lobby]?.[6] }, id: { get: () => p.got[Out.welcome]?.readUInt16LE(6) }, token: { get: () => p.got[Out.welcome]?.readUInt32LE(2) } }); return p;
 }
 const until = async (f, what, ms = 3000) => { const t = Date.now(); while (!f()) { if (Date.now() - t > ms) assert.fail('timed out: ' + what); await new Promise(r => setTimeout(r, 10)); } };
 
-test('a bigger fish swallows a smaller one, which bursts into light', () => { const r = quiet(), a = put(r, 60, 0, 0), b = put(r, 10, a.size * 0.4, 0); r.contact(a, b); assert.ok(!r.fish.has(b.id)); assert.ok(a.mass > 60); assert.ok(r.orbs.size > 0); assert.equal(a.eaten, 1); });
+test('a bigger fish swallows a smaller one, which bursts into small fish', () => { const r = quiet(), a = put(r, 60, 0, 0), b = put(r, 10, a.size * 0.4, 0); r.contact(a, b); assert.ok(!r.fish.has(b.id)); assert.ok(a.mass > 60); assert.ok(r.fry.all.size > 0); assert.equal(a.eaten, 1); });
 test('equal fish cannot eat each other', () => { const r = quiet(), a = put(r, 20, 0, 0), b = put(r, 20, 0.3, 0); r.contact(a, b); r.contact(b, a); assert.equal(r.fish.size, 2); });
 test('team mates neither eat nor bite each other', () => { const r = quiet(), a = put(r, 60, 0, 0, { party: 4 }), b = put(r, 10, 0.4, 0, { party: 4 }); b.dashT = 0.2; r.contact(a, b); r.contact(b, a); assert.equal(r.fish.size, 2); assert.equal(a.mass, 60); });
-test('a small fish that dashes into a big tail tears light out of it', () => { const r = quiet(), big = put(r, 200, 0, 0), s = put(r, 12, -big.size * 0.36 - 0.4, 0); s.dashT = 0.2; r.contact(s, big); assert.ok(big.mass < 200); assert.ok(s.mass > 12); assert.ok(r.orbs.size > 0); assert.ok(r.fish.has(s.id)); });
+test('a small fish that dashes into a big tail tears a bite out of it', () => { const r = quiet(), big = put(r, 200, 0, 0), s = put(r, 12, -big.size * 0.36 - 0.4, 0); s.dashT = 0.2; r.contact(s, big); assert.ok(big.mass < 200); assert.ok(s.mass > 12); assert.ok(r.fry.all.size > 0); assert.ok(r.fish.has(s.id)); });
 test('nothing can touch a fish in the air, and it comes back down', () => {
   const r = quiet(), s = put(r, 10, 0, World.top - 0.2), big = put(r, 200, 0, World.top - 1.5); s.dy = 1; s.dx = 0.3; big.dy = 1; big.leapRest = 99; r.step(TICK); assert.equal(s.leap, 1); for (let i = 0; i < 6; i++) { r.contact(big, s); r.step(TICK); } assert.ok(r.fish.has(s.id)); big.x = -60;
   for (let i = 0; i < LEAP_ROLL / TICK + 2; i++) r.step(TICK); assert.equal(s.leap, 0); assert.ok(s.leapRest > 0); });
-test('computer fish leave a newcomer alone, then hunt', () => { const r = quiet(), b = put(r, 60, 0, 0), h = put(r, 14, 4, 0); b.ai = { ...newMind(r.rng), greed: 12 }; h.client = {}; r.addOrb(-3, 0, 1); think(b, r); assert.ok(b.dx < 0, 'goes for light'); r.time = MERCY + 1; think(b, r); assert.ok(b.dx > 0, 'goes for the fish'); });
-test('a long run keeps every fish inside the sea and the light topped up', () => { const r = new Room(2, seeded(5)); for (let i = 0; i < 12000; i++) { r.step(TICK); for (const f of r.fish.values()) assert.ok(Number.isFinite(f.x + f.y + f.mass) && Math.abs(f.x) <= World.halfWidth && f.y >= World.bottom && f.y <= World.top && f.mass >= START_MASS * 0.5); } assert.ok(r.orbs.size >= ORBS_WANTED); assert.ok([...r.fish.values()].some(f => f.eaten > 0), 'bots eat'); });
+test('computer fish leave a newcomer alone, then hunt', () => { const r = quiet(), b = put(r, 60, 0, 0), h = put(r, 14, 4, 0); b.ai = { ...newMind(r.rng), greed: 12 }; h.client = {}; r.fry.add(r.fry.shoals[0], -3, 0); think(b, r); assert.ok(b.dx < 0, 'goes for the little fish'); r.time = MERCY + 1; think(b, r); assert.ok(b.dx > 0, 'goes for the fish'); });
+test('a long run keeps every fish inside the sea and the little fish topped up', () => { const r = new Room(2, seeded(5)); for (let i = 0; i < 12000; i++) { r.step(TICK); for (const f of r.fish.values()) assert.ok(Number.isFinite(f.x + f.y + f.mass) && Math.abs(f.x) <= World.halfWidth && f.y >= World.bottom && f.y <= World.top && f.mass >= START_MASS * 0.5); } assert.ok(r.fry.all.size >= FRY_WANTED * 0.85 && r.fry.all.size <= FRY_MAX); for (const f of r.fry.all.values()) assert.ok(Number.isFinite(f.x + f.y) && Math.abs(f.x) <= World.halfWidth && f.y >= World.bottom && f.y <= World.top); assert.ok([...r.fish.values()].some(f => f.eaten > 0), 'bots eat'); });
 
+test('a newcomer can eat the smallest fish at once, and they are put back', () => { const r = quiet(), a = put(r, START_MASS, 0, 0); assert.ok(sizeOf(START_MASS) * 0.9 > KINDS[1].hi); const s = r.fry.shoals[0], f = r.fry.add(s, a.size * 0.4, 0); r.step(TICK); assert.ok(!r.fry.all.has(f.id)); assert.ok(a.mass > START_MASS); r.fry.refill = 0; for (let i = 0; i < 3000; i++) r.step(TICK); assert.ok(r.fry.all.size > FRY_WANTED * 0.9); });
+test('typed names keep readable letters and drop the rest', () => {
+  for (const [a, b] of [['Hasan', 'Hasan'], ['  أبو   حسن  ', 'أبو حسن'], ['<size=99>Bob', 'size99Bob'], ['José ١٢', 'Jose 12'], ['a😀', ''], ['', ''], ['Abcdefghijklmnopq', 'Abcdefghijklmn'], ['fuck you', ''], ['F.u.c.k', ''], ['sh1t', ''], ['كس', ''], ['الكس', ''], ['كسلان', 'كسلان'], ['Scunthorpe', 'Scunthorpe'], ['Essex', 'Essex'], ['Moussa', 'Moussa'], ['نيكول', 'نيكول'], ['Dickson', 'Dickson']]) assert.equal(clean(a), b, a);
+});
 test('over the wire', async t => {
   const s = await start(0, '127.0.0.1');
   await t.test('playing alone goes straight in and gets snapshots', async () => { const a = player(s.port, Mode.solo); await until(() => a.count[Out.snapshot] > 5, 'snapshots'); assert.ok(a.id > 0); assert.ok(a.got[Out.board]); a.ws.close(1000); });
+  await t.test('typed names reach the team and the whole sea', async () => {
+    const a = player(s.port, Mode.create, 0, 0, { name: 'أبو حسن' }); await until(() => a.code, 'code'); const b = player(s.port, Mode.join, a.code, 0, { name: '' }); await until(() => a.members === 2, 'two waiting');
+    assert.ok(b.got[Out.mates].toString().includes('أبو حسن')); a.go(); await until(() => a.id && b.id, 'all in'); const late = player(s.port, Mode.solo, 0, 0, { name: 'Late Fish' }); await until(() => late.id && b.got[Out.names]?.toString().includes('Late Fish'), 'the newcomer is named');
+    assert.ok(late.got[Out.names].toString().includes('أبو حسن')); for (const p of [a, b, late]) p.ws.close(1000); await new Promise(r => setTimeout(r, 100));
+  });
   await t.test('a team waits for its leader, then shares one sea', async () => {
     const a = player(s.port, Mode.create); await until(() => a.code, 'code'); assert.ok(a.code >= 10000 && a.code < 100000); const b = player(s.port, Mode.join, a.code), c = player(s.port, Mode.join, a.code); await until(() => a.members === 3, 'three waiting'); b.go(); await new Promise(r => setTimeout(r, 150)); assert.equal(b.id, undefined, 'only the leader starts');
     a.go(); await until(() => a.id && b.id && c.id, 'all in'); const room = [...s.rooms.values()].find(r => r.fish.get(a.id)?.party); assert.equal(new Set([a, b, c].map(p => room.fish.get(p.id).party)).size, 1);

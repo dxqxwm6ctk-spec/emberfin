@@ -1,6 +1,6 @@
 // The binary messages. Little-endian throughout; ArenaWire.cs is the other half.
-export const In = { hello: 1, input: 2, ping: 3, go: 4 };
-export const Out = { welcome: 10, snapshot: 11, join: 12, leave: 13, orbs: 14, eaten: 15, kill: 16, dead: 17, pong: 18, board: 19, bite: 20, lobby: 21 };
+export const In = { hello: 1, input: 2, ping: 3, go: 4, name: 5 };
+export const Out = { welcome: 10, snapshot: 11, join: 12, leave: 13, fry: 14, gulp: 15, kill: 16, dead: 17, pong: 18, board: 19, bite: 20, lobby: 21, names: 22, mates: 23 };
 const q = v => Math.max(-32767, Math.min(32767, Math.round(v * 100)));
 
 /** How a player arrives: alone, opening a team, joining one by code, or coming back after a dropped line. */
@@ -13,16 +13,17 @@ export class Writer {
   u16(v) { this.need(2); this.p = this.b.writeUInt16LE(v & 65535, this.p); return this; }
   u32(v) { this.need(4); this.p = this.b.writeUInt32LE(v >>> 0, this.p); return this; }
   pos(v) { this.need(2); this.p = this.b.writeInt16LE(q(v), this.p); return this; }
+  text(s) { const t = Buffer.from(s); this.u8(t.length); this.need(t.length); t.copy(this.b, this.p); this.p += t.length; return this; }
   done() { return this.b.subarray(0, this.p); }
 }
 const who = (w, f) => w.u16(f.id).u8(f.hero).u8(f.skin).u8(f.nameA).u8(f.nameB).u8(f.num).u16(f.party);
-const orb = (w, o) => w.u16(o.id).pos(o.x).pos(o.y).u8(Math.min(255, Math.round(o.v * 20)));
 
-export const welcome = (room, me, proto) => { const w = new Writer(4096).u8(Out.welcome).u8(proto).u32(me.token).u16(me.id).u8(room.biome).u16(room.seed).u16(Math.round(room.world.halfWidth * 10)); w.u8(room.fish.size); for (const f of room.fish.values()) who(w, f); w.u16(room.orbs.size); for (const o of room.orbs.values()) orb(w, o); return w.done(); };
+export const welcome = (room, me, proto) => { const w = new Writer(4096).u8(Out.welcome).u8(proto).u32(me.token).u16(me.id).u8(room.biome).u16(room.seed).u16(Math.round(room.world.halfWidth * 10)); w.u8(room.fish.size); for (const f of room.fish.values()) who(w, f); return w.done(); };
 export const join = f => who(new Writer(20).u8(Out.join), f).done();
 export const leave = f => new Writer(4).u8(Out.leave).u16(f.id).done();
-export const orbs = list => { const w = new Writer(8 + list.length * 7).u8(Out.orbs).u16(list.length); for (const o of list) orb(w, o); return w.done(); };
-export const eaten = list => { const w = new Writer(8 + list.length * 4).u8(Out.eaten).u16(list.length); for (const [id, by] of list) w.u16(id).u16(by); return w.done(); };
+/** The little fish near one player, a few times a second. Any that are missing have swum out of sight. */
+export const fry = (time, near) => { const w = new Writer(8 + near.length * 7).u8(Out.fry).u32(time).u8(near.length); for (const f of near) w.u16(f.id).u8(f.kind).pos(f.x).pos(f.y); return w.done(); };
+export const gulp = list => { const w = new Writer(8 + list.length * 4).u8(Out.gulp).u8(list.length); for (const [id, by] of list) w.u16(id).u16(by); return w.done(); };
 export const kill = (v, k, x, y) => new Writer(16).u8(Out.kill).u16(v).u16(k).pos(x).pos(y).done();
 export const bite = (v, k, x, y) => new Writer(16).u8(Out.bite).u16(v).u16(k).pos(x).pos(y).done();
 export const dead = d => new Writer(24).u8(Out.dead).u16(d.killer).u8(d.rank).u32(d.best).u16(d.eaten).u16(d.seconds).done();
@@ -30,6 +31,9 @@ export const pong = t => new Writer(8).u8(Out.pong).u32(t).done();
 export const board = (humans, total, rank, top) => { const w = new Writer(48).u8(Out.board).u8(humans).u8(total).u8(rank).u8(top.length); for (const f of top) w.u16(f.id).u32(scoreOf(f)); return w.done(); };
 /** The waiting room. Flags: 1 leader, 2 you, 4 already swimming. */
 export const lobby = (party, me) => { const w = new Writer(64).u8(Out.lobby).u32(party.code).u8(party.started ? 1 : 0).u8(party.members.size); for (const c of party.members) w.u8(c.who.hero).u8(c.who.skin).u8(c.who.nameA).u8(c.who.nameB).u8(c.who.num).u8((c === party.leader ? 1 : 0) | (c === me ? 2 : 0) | (c.fish ? 4 : 0)); return w.done(); };
+/** Typed names: fish by id, and a waiting room in the order of the lobby message that follows. */
+export const names = fish => { const w = new Writer(128).u8(Out.names).u8(fish.length); for (const f of fish) w.u16(f.id).text(f.name); return w.done(); };
+export const mates = party => { const w = new Writer(128).u8(Out.mates).u8(party.members.size); for (const c of party.members) w.text(c.who.name); return w.done(); };
 export const scoreOf = f => Math.round(f.mass * 10);
 
 /** What one player can see. Flags: 1 dash, 2 roll, 4 somersault, 8 protected. */
@@ -47,6 +51,7 @@ export function read(b) {
     case In.input: return b.length === 6 ? { t: In.input, seq: b.readUInt16LE(1), dx: b.readInt8(3) / 127, dy: b.readInt8(4) / 127, dash: (b[5] & 1) === 1 } : null;
     case In.ping: return b.length === 5 ? { t: In.ping, at: b.readUInt32LE(1) } : null;
     case In.go: return b.length === 1 ? { t: In.go } : null;
+    case In.name: return b.length <= 121 ? { t: In.name, name: b.toString('utf8', 1) } : null;
     default: return null;
   }
 }

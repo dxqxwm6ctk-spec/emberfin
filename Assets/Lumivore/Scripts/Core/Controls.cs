@@ -44,7 +44,9 @@ namespace Lumivore
         public static bool Dash => Pressed(DashKey); public static bool Accept => Pressed(AcceptKey | DashKey); public static bool Back => Pressed(BackKey | PauseKey); /* leaves a menu; mid-dive it would pause by accident */ public static bool Close => Pressed(CloseKey);
         /// <summary>Spends this frame's presses, so choosing in a menu never also dashes.</summary>
         public static void Use() { Read(); before = held; }
-        static bool Pressed(int b) { Read(); return (held & ~before & b) != 0; }
+        /// <summary>Someone is typing a name: letters are letters, not moves.</summary>
+        public static bool Typing;
+        static bool Pressed(int b) { Read(); return !Typing && (held & ~before & b) != 0; }
 
         static void Read()
         {
@@ -61,6 +63,7 @@ namespace Lumivore
             }
             held = keys | pad; if (keys != 0) Last = Hands.Keys; else if (pad != 0 || stick != Vector2.zero) Last = Hands.Pad;
             var way = Direction(keys); if (way != Vector2.zero) stick = way.normalized;
+            if (Typing) { stick = step = Vector2.zero; repeatDir = 0; return; }
             int dir = held & (Left | Right | Up | Down); step = Vector2.zero; if (dir == 0) repeatDir = 0; else if (dir != repeatDir) { repeatDir = dir; repeatAt = Time.unscaledTime + .4f; step = Direction(dir); } else if (Time.unscaledTime > repeatAt) { repeatAt = Time.unscaledTime + .13f; step = Direction(dir); }
         }
         static Vector2 Direction(int m) => new((m & Right) != 0 ? (m & Left) != 0 ? 0 : 1 : (m & Left) != 0 ? -1 : 0, (m & Up) != 0 ? (m & Down) != 0 ? 0 : 1 : (m & Down) != 0 ? -1 : 0);

@@ -2,6 +2,7 @@ import http from 'node:http';
 import { pathToFileURL } from 'node:url';
 import { WebSocketServer } from 'ws';
 import { PROTO, TICK } from './rules.js';
+import { clean } from './names.js';
 import { Room, MAX_HUMANS } from './room.js';
 import { Parties } from './party.js';
 import { In, Mode, read, pong } from './wire.js';
@@ -29,7 +30,7 @@ export function start(port = 0, host = '0.0.0.0') {
   }
   function hello(c, m) {
     if (c.who) return; if (m.proto !== PROTO) { c.ws.close(Close.update, 'update'); return; }
-    c.who = { hero: m.hero, skin: m.skin, nameA: m.nameA, nameB: m.nameB, num: m.num % 100 }; c.token = m.mode === Mode.back ? m.token : 0;
+    c.who = { hero: m.hero, skin: m.skin, nameA: m.nameA, nameB: m.nameB, num: m.num % 100, name: c.name }; c.token = m.mode === Mode.back ? m.token : 0;
     // A phone that woke up on a new line may still have its old one open here: the new one takes over.
     if (c.token) for (const o of clients) if (o !== c && o.fish?.token === c.token) { o.room.exit(o, true); parties.leave(o); o.ws.terminate(); }
     const code = m.code >= 10000 && m.code < 100000 ? m.code : 0;
@@ -50,12 +51,12 @@ export function start(port = 0, host = '0.0.0.0') {
     const from = String(q.headers['x-forwarded-for'] ?? q.socket.remoteAddress).split(',')[0].trim(), n = (perAddress.get(from) ?? 0) + 1; ws.on('error', () => {}); if (n > PER_ADDRESS || clients.size >= MAX_CLIENTS) { ws.close(Close.crowd, 'crowded'); return; } perAddress.set(from, n);
     q.socket.setNoDelay(true);
     // Snapshots are skipped for anyone whose line is backed up; the next one replaces them anyway.
-    const c = { ws, who: null, token: 0, party: null, room: null, fish: null, proto: PROTO, heard: Date.now(), count: 0, countAt: 0, send(m, droppable = false) { if (ws.readyState === 1 && !(droppable && ws.bufferedAmount > 24000)) ws.send(m); } }; clients.add(c);
+    const c = { ws, who: null, name: '', token: 0, party: null, room: null, fish: null, proto: PROTO, heard: Date.now(), count: 0, countAt: 0, send(m, droppable = false) { if (ws.readyState === 1 && !(droppable && ws.bufferedAmount > 24000)) ws.send(m); } }; clients.add(c);
     ws.on('message', data => {
       const now = Date.now(); if (now - c.countAt > 1000) { c.countAt = now; c.count = 0; } if (++c.count > MAX_PER_SECOND) { ws.close(Close.fast, 'too fast'); return; } const m = read(data); if (!m) { ws.close(Close.bad, 'bad message'); return; } c.heard = now;
       if (m.t === In.ping) c.send(pong(m.at));
       else if (m.t === In.input) { const f = c.fish; if (f) { f.dx = m.dx; f.dy = m.dy; f.seq = m.seq; if (m.dash) f.wantDash = true; } }
-      else if (m.t === In.go) go(c); else hello(c, m);
+      else if (m.t === In.go) go(c); else if (m.t === In.name) { if (!c.who) c.name = clean(m.name); } else hello(c, m);
     });
     // 1000 is a player who chose to leave; anything else is a line that dropped.
     ws.on('close', code => { clients.delete(c); c.room?.exit(c, code !== 1000 && code < 4000); parties.leave(c); const k = perAddress.get(from) - 1; if (k > 0) perAddress.set(from, k); else perAddress.delete(from); });

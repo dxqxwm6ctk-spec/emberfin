@@ -11,7 +11,7 @@ namespace Lumivore
     {
         public readonly ConcurrentQueue<byte[]> Inbox = new(); public volatile bool Open, Ended; public volatile int Code; /* why the server closed it; 0 when the line just dropped */ public volatile string Why;
         readonly ClientWebSocket ws = new(); readonly CancellationTokenSource stop = new(); readonly ConcurrentQueue<byte[]> outbox = new(); readonly SemaphoreSlim more = new(0); const int Patience = 30000; volatile bool leaving;
-        public ArenaLink(string url, byte[] hello) { ws.Options.KeepAliveInterval = TimeSpan.FromSeconds(15); Send(hello); Task.Run(() => Run(new Uri(url))); }
+        public ArenaLink(string url, params byte[][] hello) { ws.Options.KeepAliveInterval = TimeSpan.FromSeconds(15); foreach (var m in hello) Send(m); Task.Run(() => Run(new Uri(url))); }
         public void Send(byte[] m) { if (Ended) return; outbox.Enqueue(m); more.Release(); }
 
         async Task Run(Uri url)

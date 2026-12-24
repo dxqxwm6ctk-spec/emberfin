@@ -8,15 +8,31 @@ namespace Lumivore
     /// <summary>The door to the open sea: alone, with a new team, or with a friend's code.</summary>
     public sealed class ArenaGate : Screen_
     {
-        readonly TextMeshProUGUI name, best, note; readonly GameObject noteBox; public string Note;
+        readonly TextMeshProUGUI name, best, note, writeText; readonly GameObject another; string typed; bool typing; TouchScreenKeyboard touch; readonly GameObject noteBox; public string Note;
         public ArenaGate(App a, Transform p) : base(a, p, "ArenaGate")
         {
-            Ui.Round(Root, Cat.back, Ui.TL, 48, -40, 96, () => app.Home_()); var c = Ui.Box(Root, "Column", Ui.CL, 110, -20, 860, 760); Ui.Text(c, "Open sea", 150, Ui.Glow, Ui.TL, -4, 0, 960, 170, TextAlignmentOptions.Left, true);
+            Ui.Round(Root, Cat.back, Ui.TL, 48, -40, 96, () => { Write(false); app.Home_(); }); var c = Ui.Box(Root, "Column", Ui.CL, 110, -20, 860, 760); Ui.Text(c, "Open sea", 150, Ui.Glow, Ui.TL, -4, 0, 960, 170, TextAlignmentOptions.Left, true);
             Ui.Text(c, "Every fish here is someone. Eat the small, flee the big, and leap out of the water when nothing else will save you.", 34, Ui.Foam, Ui.TL, 0, -196, 800, 140, TextAlignmentOptions.TopLeft);
-            var n = Ui.Box(c, "Name", Ui.TL, 0, -338, 788, 92); n.Paint(Ui.Abyss.A(.64f), 46); Ui.Text(n, "Your name", 24, Ui.Lume, Ui.TL, 40, -12, 300, 32); name = Ui.Text(n, "", 34, Ui.Glow, Ui.TL, 40, -42, 520, 44, TextAlignmentOptions.Left, true); Ui.Button(n, "Another", Ui.Style.Quiet, Ui.CR, -10, 0, 190, 72, () => { ArenaNames.Roll(); Refresh(); });
-            Ui.Button(c, "Swim", Ui.Style.Primary, Ui.TL, 0, -458, 400, 124, () => app.JoinArena(ArenaMode.Solo)); best = Ui.Text(c, "", 30, Ui.Lume, Ui.TL, 428, -500, 420, 44);
-            Ui.Button(c, "Make a team", Ui.Style.Quiet, Ui.TL, 0, -608, 380, 92, () => app.JoinArena(ArenaMode.Create)); Ui.Button(c, "I have a code", Ui.Style.Quiet, Ui.TL, 408, -608, 380, 92, () => app.Open(app.ArenaCode));
+            var n = Ui.Box(c, "Name", Ui.TL, 0, -338, 788, 92); n.Paint(Ui.Abyss.A(.64f), 46, null, true); Ui.Tappable(n, () => Write(true)); Ui.Text(n, "Your name", 24, Ui.Lume, Ui.TL, 40, -12, 300, 32); name = Ui.Text(n, "", 34, Ui.Glow, Ui.TL, 40, -42, 390, 44, TextAlignmentOptions.Left, true); name.textWrappingMode = TextWrappingModes.NoWrap; another = Ui.Button(n, "Another", Ui.Style.Quiet, Ui.CR, -10, 0, 170, 72, () => { ArenaNames.Roll(); Refresh(); }).gameObject; writeText = Ui.Button(n, "Write", Ui.Style.Quiet, Ui.CR, -190, 0, 150, 72, () => Write(!typing)).GetComponentInChildren<TextMeshProUGUI>();
+            Ui.Button(c, "Swim", Ui.Style.Primary, Ui.TL, 0, -458, 400, 124, () => { Write(false); app.JoinArena(ArenaMode.Solo); }); best = Ui.Text(c, "", 30, Ui.Lume, Ui.TL, 428, -500, 420, 44);
+            Ui.Button(c, "Make a team", Ui.Style.Quiet, Ui.TL, 0, -608, 380, 92, () => { Write(false); app.JoinArena(ArenaMode.Create); }); Ui.Button(c, "I have a code", Ui.Style.Quiet, Ui.TL, 408, -608, 380, 92, () => { Write(false); app.Open(app.ArenaCode); });
             var b = Ui.Box(Root, "Note", Ui.BR, -64, 64, 640, 150); b.Paint(Ui.Abyss.A(.82f), 40); note = Ui.Text(b, "", 32, Ui.Ember, Ui.CC, 0, 0, 570, 130, TextAlignmentOptions.Center); noteBox = b.gameObject;
+        }
+        /// <summary>Starts or ends typing. A phone brings up its own keyboard; a computer types straight into the box.</summary>
+        void Write(bool on, bool keep = true)
+        {
+            if (on == typing) return; typing = Controls.Typing = on;
+            if (on) { typed = Save.arenaName ?? ""; if (Application.isMobilePlatform) touch = TouchScreenKeyboard.Open(typed, TouchScreenKeyboardType.Default, false, false, false, false, Loc.T("Your name"), ArenaNames.Max); else if (UnityEngine.InputSystem.Keyboard.current != null) UnityEngine.InputSystem.Keyboard.current.onTextInput += Letter; }
+            else { if (UnityEngine.InputSystem.Keyboard.current != null) UnityEngine.InputSystem.Keyboard.current.onTextInput -= Letter; if (touch != null) { touch.active = false; touch = null; } Controls.Use(); if (keep) ArenaNames.Type(typed); }
+            another.SetActive(!on); writeText.Say(on ? "Done" : "Write"); Refresh();
+        }
+        void Letter(char c) { if (!char.IsControl(c)) typed = ArenaNames.Clean(typed + c, true); }
+        public override void Tick()
+        {
+            if (!typing) return; var kb = UnityEngine.InputSystem.Keyboard.current;
+            if (touch != null) { typed = ArenaNames.Clean(touch.text, true); if (touch.status != TouchScreenKeyboard.Status.Visible) { Write(false, touch.status != TouchScreenKeyboard.Status.Canceled); return; } }
+            else if (kb != null) { if (kb.backspaceKey.wasPressedThisFrame && typed.Length > 0) typed = typed[..^1]; if (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame) { Write(false); return; } if (kb.escapeKey.wasPressedThisFrame) { Write(false, false); return; } }
+            name.Say(typed + (Time.unscaledTime % 1 < .55f ? "_" : " "), true);
         }
         public override void Refresh() { name.Say(ArenaNames.Mine, true); best.Say(Save.arenaBest > 0 ? Loc.F("Best {0:N0}", Save.arenaBest) : ""); noteBox.SetActive(!string.IsNullOrEmpty(Note)); if (noteBox.activeSelf) note.Say(Note); }
     }
@@ -86,7 +102,7 @@ namespace Lumivore
         void Teach(string key, string text) { if (!Save.seenHints.Contains(key)) hints.Enqueue((key, text)); }
         public override void Refresh()
         {
-            shown = 0; hintT = sayT = 0; hintG.alpha = sayG.alpha = lostG.alpha = 0; hints.Clear(); news.Clear(); flash.color = Ui.Threat.A(0); Teach("arena_1", "Swim over the lights to grow. Teal edges are food, red edges are danger."); Teach("arena_2", "Dash costs light and leaves some behind for others."); Teach("arena_3", "Push up at the surface to leap. Nothing can touch you in the air."); Teach("arena_4", "Dash into a big fish's tail to bite off some of its light.");
+            shown = 0; hintT = sayT = 0; hintG.alpha = sayG.alpha = lostG.alpha = 0; hints.Clear(); news.Clear(); flash.color = Ui.Threat.A(0); Teach("arena_1", "Eat the small fish to grow. Teal is food, red is danger."); Teach("arena_2", "A dash uses your light and shrinks you a little."); Teach("arena_3", "Push up at the surface to leap. Nothing can touch you in the air."); Teach("arena_4", "Dash into a big fish's tail to take a bite out of it.");
         }
         public override void Tick()
         {
@@ -120,7 +136,7 @@ namespace Lumivore
         public override void Refresh()
         {
             var s = app.Arena; Ui.Clear(c); if (!s) return; Ui.Text(c, s.EndBy == null ? "You were eaten" : Loc.F("{0} ate you", s.EndBy), 68, Ui.Glow, Ui.TC, 0, -64, 1160, 90, TextAlignmentOptions.Center, true); Ui.Text(c, s.EndRecord ? "A new personal best." : Loc.F("Your best is {0:N0}.", Save.arenaBest), 34, Ui.Foam, Ui.TC, 0, -164, 1000, 50, TextAlignmentOptions.Center);
-            Stat(0, s.EndBest.ToString("N0"), "Most light"); Stat(1, s.EndRank.ToString(), "Place"); Stat(2, s.EndEaten.ToString(), "Fish eaten"); Stat(3, Ui.Time(s.EndSeconds), "Time"); var r = Ui.Box(c, "Pearls", Ui.TC, 0, -420, 260, 64); Ui.Icon(r, Cat.pearl, Color.white, Ui.CL, 30, 0, 48); Ui.Text(r, "+" + s.EndPearls, 44, Ui.Glow, Ui.CR, -24, 0, 150, 60, TextAlignmentOptions.Right, true);
+            Stat(0, s.EndBest.ToString("N0"), "Best score"); Stat(1, s.EndRank.ToString(), "Place"); Stat(2, s.EndEaten.ToString(), "Fish eaten"); Stat(3, Ui.Time(s.EndSeconds), "Time"); var r = Ui.Box(c, "Pearls", Ui.TC, 0, -420, 260, 64); Ui.Icon(r, Cat.pearl, Color.white, Ui.CL, 30, 0, 48); Ui.Text(r, "+" + s.EndPearls, 44, Ui.Glow, Ui.CR, -24, 0, 150, 60, TextAlignmentOptions.Right, true);
             Ui.Button(c, s.Code > 0 ? "Back to the team" : "Swim again", Ui.Style.Primary, Ui.BC, 0, 56, 500, 124, () => s.Go()); Ui.Button(c, "Leave", Ui.Style.Quiet, Ui.BL, 60, 72, 260, 92, () => app.LeaveArena());
         }
         void Stat(int i, string v, string n) { float x = (i - 1.5f) * 280; Ui.Text(c, v, 64, Ui.Ember, Ui.TC, x, -246, 270, 80, TextAlignmentOptions.Center, true); Ui.Text(c, n, 28, Ui.Mist, Ui.TC, x, -330, 270, 40, TextAlignmentOptions.Center); }

@@ -1,5 +1,5 @@
 // Numbers and movement shared with the phone. ArenaRules.cs holds the same values: change both together and raise PROTO.
-export const PROTO = 1;
+export const PROTO = 2;
 export const TICK = 0.05;
 export const World = { halfWidth: 80, bottom: -12.6, top: 15 };
 export const START_MASS = 10, MAX_MASS = 1400, EDIBLE = 0.9;
