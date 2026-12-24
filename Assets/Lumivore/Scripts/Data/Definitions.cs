@@ -26,5 +26,5 @@ namespace Lumivore
         public float sway;
     }
 
-    [Serializable] public struct SkinDef { public string name; [Tooltip("Target hue in degrees, or -1 to keep the natural one.")] public float hue; public float saturation, value; public Color glow; public int price; }
+    [Serializable] public struct SkinDef { public string name; [Tooltip("Target hue in degrees, or -1 to keep the natural one.")] public float hue; public float saturation, value; public Color glow; public int price; [Tooltip("Earned at this level instead of bought; 0 for none.")] public int level; [Tooltip("Degrees a second the colour wanders.")] public float spin; }
 }

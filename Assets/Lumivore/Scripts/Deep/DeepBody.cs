@@ -7,7 +7,7 @@ namespace Lumivore
     {
         static readonly int Swim = Shader.PropertyToID("_Swim"), Fx = Shader.PropertyToID("_Fx"), Hue = Shader.PropertyToID("_Hue"), Glow = Shader.PropertyToID("_GlowColor"), JawId = Shader.PropertyToID("_Jaw"), PitchId = Shader.PropertyToID("_Pitch");
         public readonly GameObject Go; public readonly Transform T; readonly MeshFilter mf; readonly MeshRenderer mr; readonly MaterialPropertyBlock mpb = new();
-        public Vector3 Pos, Vel, Fwd = Vector3.forward; public float Size = 1, Phase, Amp = .1f, Flare, Reach = 1, Jaw, JawTarget, Hit, Reveal, Fade = 1, GlowScale = 1, Bank, Beat = 1; public Vector4 HueSV = new(0, 1, 1, 0); public Color GlowColor = Color.white; float bend, pitchBend; Vector3 last = Vector3.forward; Quaternion rot = Quaternion.identity;
+        public Vector3 Pos, Vel, Fwd = Vector3.forward; public float Size = 1, Phase, Amp = .1f, Flare, Reach = 1, Jaw, JawTarget, Hit, Reveal, Fade = 1, GlowScale = 1, Bank, Beat = 1; public Vector4 HueSV = new(0, 1, 1, 0); public float Spin; public Color GlowColor = Color.white; float bend, pitchBend; Vector3 last = Vector3.forward; Quaternion rot = Quaternion.identity;
         public DeepBody(Transform parent, Mesh m, Material mat, float size) { Go = new GameObject(m.name); T = Go.transform; T.SetParent(parent, false); mf = Go.AddComponent<MeshFilter>(); mr = Go.AddComponent<MeshRenderer>(); mf.sharedMesh = m; mr.sharedMaterial = mat; mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; mr.receiveShadows = false; mr.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off; mr.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off; Size = size; Phase = Random.value * 20; }
         public bool Seen => mr.isVisible;
         public void Set(Mesh m, Material mat) { mf.sharedMesh = m; mr.sharedMaterial = mat; }
@@ -21,6 +21,6 @@ namespace Lumivore
             Phase += dt * beat; Jaw = Mathf.Lerp(Jaw, JawTarget, 1 - Mathf.Exp(-dt * (JawTarget > Jaw ? 9 : 16))); Hit = Mathf.MoveTowards(Hit, 0, dt * 2.5f); Reveal = Mathf.MoveTowards(Reveal, 0, dt * 1.2f);
             var up = upHint ?? (Mathf.Abs(Fwd.y) > .985f ? T.up : Vector3.up); T.SetPositionAndRotation(Pos, Quaternion.LookRotation(Fwd, up) * Quaternion.Euler(0, 0, Bank) * Quaternion.Euler(0, -90, 0)); T.localScale = Vector3.one * Size; Push();
         }
-        public void Push() { mpb.SetVector(Swim, new Vector4(Phase, Amp, -bend, Flare)); mpb.SetVector(Fx, new Vector4(Hit, Reveal, Fade, GlowScale)); mpb.SetVector(Hue, HueSV); mpb.SetColor(Glow, GlowColor); mpb.SetFloat(JawId, Jaw); mpb.SetVector(PitchId, new Vector4(pitchBend, Reach, 0, 0)); mr.SetPropertyBlock(mpb); }
+        public void Push() { mpb.SetVector(Swim, new Vector4(Phase, Amp, -bend, Flare)); mpb.SetVector(Fx, new Vector4(Hit, Reveal, Fade, GlowScale)); mpb.SetVector(Hue, FishBody.Turned(HueSV, Spin)); mpb.SetColor(Glow, GlowColor); mpb.SetFloat(JawId, Jaw); mpb.SetVector(PitchId, new Vector4(pitchBend, Reach, 0, 0)); mr.SetPropertyBlock(mpb); }
     }
 }

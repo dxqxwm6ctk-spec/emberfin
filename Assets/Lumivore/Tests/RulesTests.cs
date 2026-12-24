@@ -11,6 +11,11 @@ namespace Lumivore.Tests
         [Test] public void SizeGrowsEveryStageAndNeverShrinks() { float last = 0; for (int s = 0; s < Rules.Stages; s++) for (float p = 0; p <= 1; p += .25f) { float v = Rules.SizeFor(s, p); Assert.Greater(v, last - 1e-5f); last = v; } }
         [Test] public void EqualFishCannotEatEachOther() { Assert.IsFalse(Rules.CanEat(1, 1)); Assert.IsTrue(Rules.CanEat(1, .9f)); }
         [TestCase(0, 1)] [TestCase(2, 1)] [TestCase(3, 2)] [TestCase(7, 3)] [TestCase(14, 4)] [TestCase(24, 5)] [TestCase(99, 5)] public void ChainMultiplier(int chain, int x) => Assert.AreEqual(x, Rules.ChainMultiplier(chain));
+        [Test] public void LevelsNeedMoreEachTimeAndStopAtTheTop()
+        {
+            Assert.AreEqual((1, 0, 80), Rules.LevelOf(0)); Assert.AreEqual((1, 79, 80), Rules.LevelOf(79)); Assert.AreEqual((2, 0, 120), Rules.LevelOf(80)); int last = 1; for (int xp = 0; xp < 250000; xp += 37) { var (l, into, need) = Rules.LevelOf(xp); Assert.GreaterOrEqual(l, last); Assert.LessOrEqual(into, need); last = l; } Assert.AreEqual(Rules.MaxLevel, last);
+            Assert.Greater(Rules.ArenaXp(400, 2, 1), Rules.ArenaXp(400, 2, 4)); Assert.Greater(Rules.ArenaXp(400, 2, 9), Rules.ArenaXp(400, 2, 0)); Assert.LessOrEqual(Rules.ArenaXp(100, 0, 0), 5, "a life thrown away is worth nothing");
+        }
         [Test] public void Stars() { Assert.AreEqual(0, Rules.Stars(false, 0, true)); Assert.AreEqual(3, Rules.Stars(true, 0, true)); Assert.AreEqual(1, Rules.Stars(true, 2, false)); }
         [Test] public void DraftIsDistinctRespectsStacksAndHoldsOneEpicAtMost()
         {

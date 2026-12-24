@@ -10,7 +10,7 @@ namespace Lumivore
 
     [Serializable] public sealed class SaveData
     {
-        public int version = 1, pearls, hero, skin, bestEndless, streak, missionSeed;
+        public int version = 1, xp, levelPaid, pearls, hero, skin, bestEndless, streak, missionSeed;
         public string lastDaily = "", lang = "";
         public int[] stars = Array.Empty<int>();
         public List<int> heroes = new() { 0 }, skins = new() { 0 };
@@ -18,7 +18,7 @@ namespace Lumivore
         public List<string> statKeys = new(); public List<int> statValues = new();
         public List<string> claimed = new(), seenHints = new();
         public List<string> missions = new(); public List<int> missionBase = new();
-        public float music = .8f, sfx = 1; public bool haptics = true, reducedMotion;
+        public float music = .8f, sfx = 1; public bool haptics = true, reducedMotion, ranked;
         public List<string> deepFound = new(); public int deepBest; public float deepGrown; public bool deepGarden;
         public int arenaA = -1, arenaB, arenaNum, arenaBest, arenaCrowns; public string arenaName = ""; /* typed; empty means the rolled one */
         public int[] deepUp = new int[4]; public int deepPages, deepDay; public bool deepDayDone, deepBell; public List<string> deepMoments = new(); public List<DeepShot> deepShots = new();

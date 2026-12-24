@@ -31,7 +31,7 @@ export function start(port = 0, host = '0.0.0.0') {
   }
   function hello(c, m) {
     if (c.who) return; if (m.proto !== PROTO) { refuse(c.ws, Close.update, 'update'); return; }
-    c.who = { hero: m.hero, skin: m.skin, nameA: m.nameA, nameB: m.nameB, num: m.num % 100, name: c.name }; c.token = m.mode === Mode.back ? m.token : 0;
+    c.who = { hero: m.hero, skin: m.skin, nameA: m.nameA, nameB: m.nameB, num: m.num % 100, name: c.name, level: c.level }; c.token = m.mode === Mode.back ? m.token : 0;
     // A phone that woke up on a new line may still have its old one open here: the new one takes over.
     if (c.token) for (const o of clients) if (o !== c && o.fish?.token === c.token) { o.room.exit(o, true); parties.leave(o); o.ws.terminate(); }
     const code = m.code >= 10000 && m.code < 100000 ? m.code : 0;
@@ -52,12 +52,13 @@ export function start(port = 0, host = '0.0.0.0') {
     const from = String(q.headers['x-forwarded-for'] ?? q.socket.remoteAddress).split(',')[0].trim(), n = (perAddress.get(from) ?? 0) + 1; ws.on('error', () => {}); if (n > PER_ADDRESS || clients.size >= MAX_CLIENTS) { refuse(ws, Close.crowd, 'crowded'); return; } perAddress.set(from, n);
     q.socket.setNoDelay(true);
     // Snapshots are skipped for anyone whose line is backed up; the next one replaces them anyway.
-    const c = { ws, who: null, name: '', token: 0, party: null, room: null, fish: null, proto: PROTO, heard: Date.now(), count: 0, countAt: 0, send(m, droppable = false) { if (ws.readyState === 1 && !(droppable && ws.bufferedAmount > 24000)) ws.send(m); } }; clients.add(c);
+    const c = { ws, who: null, name: '', level: 0, token: 0, party: null, room: null, fish: null, proto: PROTO, heard: Date.now(), count: 0, countAt: 0, send(m, droppable = false) { if (ws.readyState === 1 && !(droppable && ws.bufferedAmount > 24000)) ws.send(m); } }; clients.add(c);
     ws.on('message', data => {
       const now = Date.now(); if (now - c.countAt > 1000) { c.countAt = now; c.count = 0; } if (++c.count > MAX_PER_SECOND) { refuse(ws, Close.fast, 'too fast'); return; } const m = read(data); if (!m) { refuse(ws, Close.bad, 'bad message'); return; } c.heard = now;
       if (m.t === In.ping) c.send(pong(m.at));
       else if (m.t === In.input) { const f = c.fish; if (f) { f.dx = m.dx; f.dy = m.dy; f.seq = m.seq; if (m.dash) f.wantDash = true; } }
       else if (m.t === In.go) go(c); else if (m.t === In.bye) { c.room?.exit(c); parties.leave(c); ws.close(1000); setTimeout(() => ws.terminate(), 2000).unref(); } // leaving on purpose; a proxy may not say so
+      else if (m.t === In.level) { if (m.level <= c.level) return; c.level = m.level; if (c.who) { c.who.level = m.level; if (c.fish) c.room.ranked(c.fish, m.level); } }
       else if (m.t === In.name) { if (!c.who) c.name = clean(m.name); } else hello(c, m);
     });
     // 1000 is a player who chose to leave; anything else is a line that dropped.

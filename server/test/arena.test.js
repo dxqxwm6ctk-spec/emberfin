@@ -17,7 +17,7 @@ function put(r, mass, x, y, extra = {}) { const f = r.spawn({ ...who, ...extra }
 
 function player(port, mode, code = 0, token = 0, more = {}) {
   const ws = new WebSocket(`ws://127.0.0.1:${port}/play`), p = { ws, got: {}, count: {}, bytes: 0, closed: null, seq: 0 }; ws.binaryType = 'nodebuffer';
-  ws.on('open', () => { if (more.name !== undefined) ws.send(Buffer.concat([Buffer.from([5]), Buffer.from(more.name)])); const b = Buffer.alloc(16); b.set([1, more.proto ?? 2, 0, 0, 5, 6, 7, mode]); b.writeUInt32LE(code, 8); b.writeUInt32LE(token, 12); ws.send(b); });
+  ws.on('open', () => { if (more.name !== undefined) ws.send(Buffer.concat([Buffer.from([5]), Buffer.from(more.name)])); if (more.level) ws.send(Buffer.from([7, more.level])); const b = Buffer.alloc(16); b.set([1, more.proto ?? 2, 0, 0, 5, 6, 7, mode]); b.writeUInt32LE(code, 8); b.writeUInt32LE(token, 12); ws.send(b); });
   ws.on('message', d => { p.got[d[0]] = d; p.count[d[0]] = (p.count[d[0]] ?? 0) + 1; p.bytes += d.length; }); ws.on('close', c => p.closed = c); ws.on('error', () => {});
   p.go = () => ws.send(Buffer.from([4])); p.steer = (x, y, dash = 0) => { const b = Buffer.alloc(6); b[0] = 2; b.writeUInt16LE(++p.seq & 65535, 1); b.writeInt8(Math.round(x * 127), 3); b.writeInt8(Math.round(y * 127), 4); b[5] = dash; if (ws.readyState === 1) ws.send(b); };
   Object.defineProperties(p, { code: { get: () => p.got[Out.lobby]?.readUInt32LE(1) }, members: { get: () => p.got[Out.lobby]?.[6] }, id: { get: () => p.got[Out.welcome]?.readUInt16LE(6) }, token: { get: () => p.got[Out.welcome]?.readUInt32LE(2) } }); return p;
@@ -56,6 +56,12 @@ test('over the wire', async t => {
   await t.test('the round clock and the winners reach every player, also one who comes in late', async () => {
     const a = player(s.port, Mode.solo, 0, 0, { name: 'Hasan' }); await until(() => a.got[Out.round] && a.id, 'clock'); const r = [...s.rooms.values()].find(x => x.fish.has(a.id)); r.fish.get(a.id).mass = 900; r.left = 0.01; await until(() => a.got[Out.podium], 'winners'); const p = a.got[Out.podium]; assert.equal(p[4], 1); assert.equal(p.readUInt16LE(16), a.id); assert.ok(p.toString().includes('Hasan'));
     const late = player(s.port, Mode.solo); await until(() => late.got[Out.podium], 'late one sees them'); assert.equal(late.got[Out.podium][4], 0); r.left = 0.01; await until(() => a.got[Out.round][1] === 0, 'next round'); assert.ok(r.fish.get(a.id).mass < 30); for (const x of [a, late]) x.ws.close(1000); await new Promise(q => setTimeout(q, 100));
+  });
+  await t.test('levels reach the team, the sea and those who come later, and only go up', async () => {
+    const lv = (p, id) => { const m = p.levels ?? {}; return m[id]; }, watch = p => { p.levels = {}; p.ws.on('message', d => { if (d[0] === Out.levels) for (let i = 0; i < d[1]; i++) p.levels[d.readUInt16LE(2 + i * 3)] = d[4 + i * 3]; }); return p; };
+    const a = watch(player(s.port, Mode.create, 0, 0, { level: 12 })); await until(() => a.code, 'code'); const b = watch(player(s.port, Mode.join, a.code, 0)); await until(() => b.got[Out.ranks]?.length === 4, 'two ranked'); assert.deepEqual([...b.got[Out.ranks]], [Out.ranks, 2, 12, 0]);
+    a.go(); await until(() => a.id && b.id && lv(b, a.id) === 12, 'the mate sees it'); const late = watch(player(s.port, Mode.solo, 0, 0, { level: 200 })); await until(() => late.id && lv(late, a.id) === 12 && lv(b, late.id) === 99, 'late one, held to the top level'); assert.equal(lv(late, b.id), undefined); assert.ok(Object.keys(late.levels).length === 2, 'computer fish have none');
+    a.ws.send(Buffer.from([7, 13])); await until(() => lv(b, a.id) === 13, 'level up while swimming'); const n = b.count[Out.levels]; a.ws.send(Buffer.from([7, 4])); await new Promise(r => setTimeout(r, 120)); assert.equal(b.count[Out.levels], n); for (const p of [a, b, late]) p.ws.close(1000); await new Promise(r => setTimeout(r, 100));
   });
   await t.test('saying goodbye takes the fish out at once', async () => { const a = player(s.port, Mode.solo), b = player(s.port, Mode.solo); await until(() => a.id && b.id, 'in'); b.ws.send(Buffer.from([6])); await until(() => a.got[Out.leave]?.readUInt16LE(1) === b.id && b.closed === 1000, 'gone'); a.ws.close(1000); });
   await t.test('a team waits for its leader, then shares one sea', async () => {

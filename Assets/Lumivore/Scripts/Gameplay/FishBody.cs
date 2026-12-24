@@ -9,7 +9,7 @@ namespace Lumivore
         MeshFilter mf; MeshRenderer mr; MaterialPropertyBlock mpb;
         float phase, yaw = 12, pitch, amp = .08f, bend, jaw, pulse, shown, arch, roll; bool right = true;
         public SpeciesDef Def { get; private set; }
-        public bool Free; public Vector2 Pos, Vel; public float Z, Size = 1, JawTarget, Puff, Hit, Threat, Fade = 1, GlowScale = 1, Lunge; public Vector4 HueSV = new(0, 1, 1, 0); public Color GlowColor;
+        public bool Free; public Vector2 Pos, Vel; public float Z, Size = 1, JawTarget, Puff, Hit, Threat, Fade = 1, GlowScale = 1, Lunge; public Vector4 HueSV = new(0, 1, 1, 0); public float Spin; public Color GlowColor;
         public float Bulk => Size * Def.bulk;
         public Vector2 Forward => (Vector2)(transform.rotation * Vector3.right).normalized is var f && f.sqrMagnitude > .1f ? f : (right ? Vector2.right : Vector2.left);
         public Vector2 Mouth => Pos + Forward * Size * .40f;
@@ -19,7 +19,7 @@ namespace Lumivore
         public static FishBody Create(Transform parent) { var g = new GameObject("Fish"); g.transform.SetParent(parent); var b = g.AddComponent<FishBody>(); b.mf = g.AddComponent<MeshFilter>(); b.mr = g.AddComponent<MeshRenderer>(); b.mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; b.mr.receiveShadows = false; b.mpb = new MaterialPropertyBlock(); return b; }
         public void Setup(SpeciesDef d, float size, Vector2 pos, bool faceRight)
         {
-            Def = d; name = d.id; mf.sharedMesh = d.mesh; mr.sharedMaterial = d.material; Size = size; Pos = pos; Vel = Vector2.zero; right = faceRight; yaw = right ? 12 : 168; phase = Random.value * 20; JawTarget = jaw = Puff = Hit = Threat = bend = pulse = Lunge = arch = roll = 0; Fade = 0; GlowScale = 1; GlowColor = d.glow; HueSV = new Vector4(0, 1, 1, 0); shown = 1; Tick(0);
+            Def = d; name = d.id; mf.sharedMesh = d.mesh; mr.sharedMaterial = d.material; Size = size; Pos = pos; Vel = Vector2.zero; right = faceRight; yaw = right ? 12 : 168; phase = Random.value * 20; JawTarget = jaw = Puff = Hit = Threat = bend = pulse = Lunge = arch = roll = 0; Fade = 0; GlowScale = 1; GlowColor = d.glow; HueSV = new Vector4(0, 1, 1, 0); Spin = 0; shown = 1; Tick(0);
         }
         public void Pulse(float a = .16f) => pulse = a;
         public void SnapJaw() { jaw = 1.1f; JawTarget = 0; }
@@ -48,11 +48,13 @@ namespace Lumivore
         }
         /// <summary>After a somersault the nose points the right way but the angle has gone all the way round.</summary>
         public void Unwind() { pitch = Mathf.DeltaAngle(0, pitch); roll = 0; }
+        /// <summary>A colour that wanders round the wheel.</summary>
+        public static Vector4 Turned(Vector4 h, float spin) { if (spin != 0) h.x += Mathf.Repeat(Time.time * spin, 360) * Mathf.Deg2Rad; return h; }
         void Show(float dt, float side)
         {
             transform.SetPositionAndRotation(new Vector3(Pos.x, Pos.y, Z), Quaternion.AngleAxis(pitch * side, Vector3.forward) * Quaternion.Euler(0, yaw, 0) * Quaternion.AngleAxis(roll, Vector3.right));
             float st = Mathf.Clamp(Lunge, 0, 1) * .16f; float s = Size * shown; transform.localScale = new Vector3(s * (1 + st - pulse * .5f), s * (1 - st * .6f + pulse), s * (1 - st * .6f + pulse)); Lunge = Mathf.MoveTowards(Lunge, 0, dt * 3.4f);
-            mpb.SetVector(Swim, new Vector4(phase, amp, bend, Puff)); mpb.SetVector(Fx, new Vector4(Hit, Threat, Fade, GlowScale)); mpb.SetVector(Hue, HueSV); mpb.SetColor(Glow, GlowColor); mpb.SetFloat(JawId, jaw); mpb.SetFloat(ArchId, arch); mr.SetPropertyBlock(mpb);
+            mpb.SetVector(Swim, new Vector4(phase, amp, bend, Puff)); mpb.SetVector(Fx, new Vector4(Hit, Threat, Fade, GlowScale)); mpb.SetVector(Hue, Turned(HueSV, Spin)); mpb.SetColor(Glow, GlowColor); mpb.SetFloat(JawId, jaw); mpb.SetFloat(ArchId, arch); mr.SetPropertyBlock(mpb);
         }
     }
 }

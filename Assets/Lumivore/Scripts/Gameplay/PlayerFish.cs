@@ -22,8 +22,8 @@ namespace Lumivore
             Hero = h; Leap.Clear(); Mutations.Clear(); Stage = 0; Growth = 0; Light01 = 1; Alive = true; Invulnerable = 2; shield = 0; dashT = 0; MaxHearts = 3 + h.extraHearts - (tide == Tide.Thin ? 1 : 0); warmth = tide == Tide.Cold ? .5f : 1; Hearts = MaxHearts; Attract = h.attract; Body.gameObject.SetActive(true);
             Body.Setup(h.species, 1, at, true); Wear(skin); Body.Size = SizeNow(0);
         }
-        public void Wear(SkinDef s) { Body.HueSV = new Vector4(s.hue < 0 ? 0 : Mathf.DeltaAngle(Body.Def.baseHue, s.hue) * Mathf.Deg2Rad, s.saturation, s.value, 0); Body.GlowColor = GlowOf(Body.Def, s); }
-        public static Color GlowOf(SpeciesDef d, SkinDef s) => s.price == 0 ? d.glow : s.glow;
+        public void Wear(SkinDef s) { Body.HueSV = new Vector4(s.hue < 0 ? 0 : Mathf.DeltaAngle(Body.Def.baseHue, s.hue) * Mathf.Deg2Rad, s.saturation, s.value, 0); Body.Spin = s.spin; Body.GlowColor = GlowOf(Body.Def, s); }
+        public static Color GlowOf(SpeciesDef d, SkinDef s) => s.price == 0 && s.level == 0 ? d.glow : s.glow;
         // Heroes differ in bulk; normalise so each plays at the same scale.
         public float SizeNow(float p01) => Rules.SizeFor(Stage, p01) / Mathf.Lerp(1, Body.Def.bulk, .8f);
 
@@ -44,7 +44,7 @@ namespace Lumivore
             idle = stick.sqrMagnitude < .02f ? idle + dt : 0; if (idle > .3f) Body.Vel += new Vector2(0, Mathf.Sin(Time.time * 1.7f)) * dt * .9f;
             float jaw = 0; Vector2 mouth = Body.Mouth; foreach (var a in g.Agents) { if (a.Spiky || !g.PlayerCanEat(a)) continue; Vector2 d = a.Body.Pos - mouth; float r = Body.Size * 1.15f + a.Body.Size * .4f; if (d.sqrMagnitude < r * r && Vector2.Dot(d, Body.Forward) > -.1f) { jaw = Mathf.Max(jaw, 1.15f - d.magnitude / r); Body.Vel += d.normalized * dt * 9; } }
             Body.JawTarget = Mathf.Clamp01(jaw * 1.7f); Body.Size = Mathf.Lerp(Body.Size, SizeNow(g.StageProgress), 1 - Mathf.Exp(-dt * 5)); Body.GlowScale = Mathf.Lerp(.35f, 1.35f, Light01) + (g.Blooming ? 1.2f : 0); Body.Fade = 1;
-            Body.Threat = Invulnerable > 0 && Mathf.Sin(Time.time * 26) > 0 ? -.8f : 0; Body.Tick(dt);
+            Body.Threat = Invulnerable > 0 && Mathf.Sin(Time.time * 26) > 0 ? -.8f : 0; Body.Tick(dt); g.Fx.Trail(Body.Pos - Body.Forward * Body.Size * .46f, Body.Vel.magnitude, Body.Size, Profile.TrailOf(Profile.Level), Body.GlowColor, dt);
         }
         /// <summary>Returns true if the bite landed.</summary>
         public bool Bite(GameSession g, Vector2 from)

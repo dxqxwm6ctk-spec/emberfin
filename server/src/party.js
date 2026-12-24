@@ -1,5 +1,5 @@
 import { randomInt } from 'node:crypto';
-import { lobby, mates } from './wire.js';
+import { lobby, mates, ranks } from './wire.js';
 
 export const PARTY_MAX = 6, KEEP_MS = 5 * 60000;
 
@@ -14,6 +14,6 @@ export class Parties {
   join(client, code) { const p = this.byCode.get(code); if (!p) return null; if (p.members.size >= PARTY_MAX) return false; this.add(p, client); return p; }
   add(p, client) { p.members.add(client); p.leader ??= client; client.party = p; this.tell(p); }
   leave(client) { const p = client.party; if (!p) return; client.party = null; p.members.delete(client); if (p.leader === client) p.leader = p.members.values().next().value ?? null; if (!p.members.size) p.emptyAt = Date.now(); this.tell(p); }
-  tell(p) { for (const c of p.members) { c.send(mates(p)); c.send(lobby(p, c)); } }
+  tell(p) { for (const c of p.members) { c.send(mates(p)); c.send(ranks(p)); c.send(lobby(p, c)); } }
   sweep(now = Date.now()) { for (const p of this.byCode.values()) if (!p.members.size && now - p.emptyAt > KEEP_MS) this.byCode.delete(p.code); }
 }

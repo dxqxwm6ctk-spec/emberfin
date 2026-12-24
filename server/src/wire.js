@@ -1,6 +1,6 @@
 // The binary messages. Little-endian throughout; ArenaWire.cs is the other half.
-export const In = { hello: 1, input: 2, ping: 3, go: 4, name: 5, bye: 6 };
-export const Out = { welcome: 10, snapshot: 11, join: 12, leave: 13, fry: 14, gulp: 15, kill: 16, dead: 17, pong: 18, board: 19, bite: 20, lobby: 21, names: 22, mates: 23, refused: 24, round: 25, podium: 26 };
+export const In = { hello: 1, input: 2, ping: 3, go: 4, name: 5, bye: 6, level: 7 };
+export const Out = { welcome: 10, snapshot: 11, join: 12, leave: 13, fry: 14, gulp: 15, kill: 16, dead: 17, pong: 18, board: 19, bite: 20, lobby: 21, names: 22, mates: 23, refused: 24, round: 25, podium: 26, levels: 27, ranks: 28 };
 const q = v => Math.max(-32767, Math.min(32767, Math.round(v * 100)));
 
 /** How a player arrives: alone, opening a team, joining one by code, or coming back after a dropped line. */
@@ -36,6 +36,9 @@ export const lobby = (party, me) => { const w = new Writer(64).u8(Out.lobby).u32
 /** Typed names: fish by id, and a waiting room in the order of the lobby message that follows. */
 export const names = fish => { const w = new Writer(128).u8(Out.names).u8(fish.length); for (const f of fish) w.u16(f.id).text(f.name); return w.done(); };
 export const mates = party => { const w = new Writer(128).u8(Out.mates).u8(party.members.size); for (const c of party.members) w.text(c.who.name); return w.done(); };
+/** Players' levels, by fish; computer fish have none. Older phones skip both messages. */
+export const levels = fish => { const w = new Writer(128).u8(Out.levels).u8(fish.length); for (const f of fish) w.u16(f.id).u8(f.level); return w.done(); };
+export const ranks = party => { const w = new Writer(16).u8(Out.ranks).u8(party.members.size); for (const c of party.members) w.u8(c.who.level); return w.done(); };
 /** The clock of the round and where the king is. Phase 0 is swimming, 1 is the prize giving; king 0 means nobody has earned the crown yet. */
 export const round = r => new Writer(16).u8(Out.round).u8(r.over ? 1 : 0).u16(Math.max(0, Math.ceil(r.left * 10))).u16(r.number).u16(r.king?.id ?? 0).pos(r.king?.x ?? 0).pos(r.king?.y ?? 0).done();
 /** Who won, and how the reader did: place 0 for somebody who was not in the water when the bell rang. */
@@ -58,6 +61,7 @@ export function read(b) {
     case In.ping: return b.length === 5 ? { t: In.ping, at: b.readUInt32LE(1) } : null;
     case In.go: return b.length === 1 ? { t: In.go } : null;
     case In.name: return b.length <= 121 ? { t: In.name, name: b.toString('utf8', 1) } : null;
+    case In.level: return b.length === 2 ? { t: In.level, level: Math.min(99, b[1]) } : null;
     case In.bye: return b.length === 1 ? { t: In.bye } : null;
     default: return null;
   }

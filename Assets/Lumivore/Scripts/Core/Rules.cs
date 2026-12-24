@@ -47,5 +47,16 @@ namespace Lumivore
         public static int DailyReward(int streakDay) => new[] { 20, 30, 40, 55, 70, 90, 150 }[Math.Max(0, streakDay) % 7];
         public static int UpgradeCost(int level) => 60 + level * level * 45 + level * 50;
         public const int MaxUpgrade = 5;
+
+        // ---- the player's level: every way to play feeds the same one
+        public const int MaxLevel = 99;
+        /// <summary>Experience between a level and the next.</summary>
+        public static int LevelNeed(int level) => 80 + 40 * (level - 1);
+        /// <summary>The level, how far into it, and how much it takes.</summary>
+        public static (int level, int into, int need) LevelOf(int xp) { int l = 1; while (l < MaxLevel && xp >= LevelNeed(l)) xp -= LevelNeed(l++); return (l, l == MaxLevel ? LevelNeed(l) : xp, LevelNeed(l)); }
+        public static int LevelPearls(int level) => Math.Min(150, 30 + level * 5);
+        public static int ArenaXp(int best, int eaten, int place) => Math.Min(150, best / 20 + eaten * 10) + (place switch { 0 => 0, 1 => 100, 2 => 60, 3 => 40, _ => 20 });
+        public static int DiveXp(bool won, int stars, bool endless, int score) => endless ? Math.Min(80, score / 100) : won ? 30 + 15 * stars : 8;
+        public static int DeepXp(int kept, float metres) => Math.Min(150, kept * 20 + (int)(metres / 25));
     }
 }

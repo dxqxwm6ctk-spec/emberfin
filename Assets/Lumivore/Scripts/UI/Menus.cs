@@ -17,15 +17,15 @@ namespace Lumivore
 
     public sealed class HomeScreen : Screen_
     {
-        readonly TextMeshProUGUI next, goal; readonly Purse purse; readonly GameObject dot;
+        readonly TextMeshProUGUI next, goal; readonly Purse purse; readonly ProfileChip chip; readonly GameObject dot;
         public HomeScreen(App a, Transform p) : base(a, p, "Home")
         {
-            purse = new Purse(Root, -164); Ui.Round(Root, Cat.gear, Ui.TR, -48, -40, 96, () => app.Open(app.Settings)); var c = Ui.Box(Root, "Column", Ui.CL, 110, 20, 860, 750);
+            purse = new Purse(Root, -164); chip = new ProfileChip(Root, app); Ui.Round(Root, Cat.gear, Ui.TR, -48, -40, 96, () => app.Open(app.Settings)); var c = Ui.Box(Root, "Column", Ui.CL, 110, -10, 860, 750);
             Ui.Text(c, "Emberfin", 168, Ui.Glow, Ui.TL, -6, 0, 900, 180, TextAlignmentOptions.Left, true); next = Ui.Text(c, "", 44, Ui.Foam, Ui.TL, 0, -214, 860, 56, TextAlignmentOptions.Left, true); goal = Ui.Text(c, "", 32, Ui.Foam, Ui.TL, 0, -274, 860, 44);
             Ui.Button(c, "Dive", Ui.Style.Primary, Ui.TL, 0, -370, 400, 124, () => app.Dive(app.NextLevel)); Ui.Button(c, "The Deep", Ui.Style.Quiet, Ui.TL, 424, -386, 274, 92, () => app.GateDeep()); Ui.Button(c, "Open sea, online", Ui.Style.Quiet, Ui.TL, 0, -520, 698, 92, () => app.GateArena()); Ui.Button(c, "Map", Ui.Style.Quiet, Ui.TL, 0, -638, 200, 92, () => app.Open(app.Map)); Ui.Button(c, "Fish", Ui.Style.Quiet, Ui.TL, 224, -638, 200, 92, () => app.Open(app.Fish));
             var m = Ui.Button(c, "Missions", Ui.Style.Quiet, Ui.TL, 448, -638, 250, 92, () => app.Open(app.Missions)); var d = Ui.Box(m.transform, "New", Ui.TR, 2, 2, 26, 26); d.Paint(Ui.Ember, 0, Cat.disc); dot = d.gameObject;
         }
-        public override void Refresh() { var l = app.NextLevel; next.Say(Loc.F("{0}, dive {1}", Loc.T(l.biome.displayName), l.Number)); goal.Say(l.Describe()); dot.SetActive(Missions.AnyClaimable()); }
+        public override void Refresh() { chip.Refresh(); var l = app.NextLevel; next.Say(Loc.F("{0}, dive {1}", Loc.T(l.biome.displayName), l.Number)); goal.Say(l.Describe()); dot.SetActive(Missions.AnyClaimable()); }
         public override void Tick() => purse.Tick();
     }
 
@@ -95,11 +95,11 @@ namespace Lumivore
                 int k = i; bool own = Save.heroes.Contains(i); var r = Ui.Box(body, "Hero", Ui.TL, i * 176, -246, 164, 164); r.Paint(i == hero ? Ui.Shelf : Ui.Trench.A(.80f), 34, null, true); var pic = Ui.Icon(r, Cat.heroes[i].species.portrait, own ? Color.white : new Color(.05f, .1f, .28f, .85f), Ui.CC, 0, 0, 150); if (i == Save.hero) { var d = Ui.Box(r, "On", Ui.TR, -12, -12, 24, 24); d.Paint(Ui.Ember, 0, Cat.disc); } if (!own) Ui.Icon(r, Cat.locked, Ui.Foam, Ui.BR, -12, 12, 34);
                 Ui.Tappable(r, () => { hero = k; Game.ShowHero(Cat.heroes[k], Cat.skins[skin]); Draw(); });
             }
-            Ui.Text(body, "Colours", 28, Ui.Mist, Ui.TL, 4, -440, 300, 40);
-            for (int i = 0; i < Cat.skins.Length; i++) { int k = i; var s = Cat.skins[i]; bool own = Save.skins.Contains(i); var r = Ui.Box(body, "Skin", Ui.TL, i * 118, -486, 100, 100); if (i == skin) { var g = Ui.Box(r, "Ring", Ui.CC, 0, 0, 124, 124); g.Paint(Ui.Glow, 0, Cat.ring); } r.Paint(PlayerFish.GlowOf(h.species, s), 0, Cat.disc, true); if (!own) Ui.Icon(r, Cat.locked, Ui.Abyss, Ui.CC, 0, 0, 38); Ui.Tappable(r, () => { skin = k; Game.ShowHero(Cat.heroes[hero], s); Draw(); }); }
-            bool skinOwned = Save.skins.Contains(skin); int cost = !owned ? h.price : !skinOwned ? Cat.skins[skin].price : 0; bool worn = hero == Save.hero && skin == Save.skin; string label = cost > 0 ? owned ? Loc.F("{0}, {1:N0}", Loc.T(Cat.skins[skin].name), cost) : Loc.F("Unlock {0}, {1:N0}", Loc.T(h.displayName), cost) : worn ? "Swimming now" : Loc.F("Swim as {0}", Loc.T(h.displayName));
-            var b = Ui.Button(body, label, Ui.Style.Primary, Ui.TL, 0, -640, 560, 116, () => { if (cost > 0) { Save.pearls -= cost; if (!owned) Save.heroes.Add(hero); else Save.skins.Add(skin); AudioDirector.Play("evolve", .7f); } if (Save.heroes.Contains(hero)) Save.hero = hero; if (Save.skins.Contains(skin)) Save.skin = skin; SaveService.Write(); Draw(); }, cost > 0 ? Cat.pearl : null); Ui.SetEnabled(b, !worn && Save.pearls >= cost);
-            if (Save.pearls < cost) Ui.Text(body, Loc.F("{0:N0} more pearls needed", cost - Save.pearls), 26, Ui.Foam, Ui.TL, 24, -768, 600, 36);
+            Ui.Text(body, "Colours", 28, Ui.Mist, Ui.TL, 4, -428, 300, 40);
+            for (int i = 0; i < Cat.skins.Length; i++) { int k = i; var s = Cat.skins[i]; bool own = Profile.Owns(i); var r = Ui.Box(body, "Skin", Ui.TL, i % 6 * 112, -476 - i / 6 * 106, 88, 88); if (i == skin) { var g = Ui.Box(r, "Ring", Ui.CC, 0, 0, 108, 108); g.Paint(Ui.Glow, 0, Cat.ring); } r.Paint(PlayerFish.GlowOf(h.species, s), 0, Cat.disc, true); if (!own) { if (s.level > 0) ProfileScreen.Badge(r, Ui.BR, 8, -8, 48, s.level); else Ui.Icon(r, Cat.locked, Ui.Abyss, Ui.CC, 0, 0, 34); } Ui.Tappable(r, () => { skin = k; Game.ShowHero(Cat.heroes[hero], s); Draw(); }); }
+            bool skinOwned = Profile.Owns(skin); int wait = skinOwned ? 0 : Cat.skins[skin].level; int cost = !owned ? h.price : !skinOwned ? Cat.skins[skin].price : 0; bool worn = hero == Save.hero && skin == Save.skin; string label = wait > 0 && owned ? Loc.F("{0} comes at level {1}", Loc.T(Cat.skins[skin].name), wait) : cost > 0 ? owned ? Loc.F("{0}, {1:N0}", Loc.T(Cat.skins[skin].name), cost) : Loc.F("Unlock {0}, {1:N0}", Loc.T(h.displayName), cost) : worn ? "Swimming now" : Loc.F("Swim as {0}", Loc.T(h.displayName));
+            var b = Ui.Button(body, label, wait > 0 && owned ? Ui.Style.Quiet : Ui.Style.Primary, Ui.TL, 0, -692, 560, 112, () => { if (cost > 0) { Save.pearls -= cost; if (!owned) Save.heroes.Add(hero); else Save.skins.Add(skin); AudioDirector.Play("evolve", .7f); } if (Save.heroes.Contains(hero)) Save.hero = hero; if (Profile.Owns(skin)) Save.skin = skin; SaveService.Write(); Draw(); }, cost > 0 ? Cat.pearl : null); Ui.SetEnabled(b, !worn && Save.pearls >= cost || wait > 0 && owned);
+            if (Save.pearls < cost) Ui.Text(body, Loc.F("{0:N0} more pearls needed", cost - Save.pearls), 26, Ui.Foam, Ui.TL, 24, -812, 600, 36);
         }
         void DrawGrowth()
         {

@@ -78,7 +78,7 @@ namespace Lumivore
             Ui.Clear(seats); for (int i = 0; i < Seats; i++)
             {
                 var r = Ui.Box(seats, "Seat", Ui.TL, i * 252, 0, 240, 300); bool on = i < s.Mates.Count; r.Paint(Ui.Trench.A(on ? .88f : .42f), 36); if (!on) { Ui.Text(r, "+", 90, Ui.Mist.A(.6f), Ui.CC, 0, 0, 200, 120, TextAlignmentOptions.Center); continue; }
-                var m = s.Mates[i]; Ui.Icon(r, Cat.heroes[m.hero].species.portrait, Color.white, Ui.TC, 0, -18, 160); Ui.Text(r, "", 27, m.me ? Ui.Lume : Ui.Glow, Ui.TC, 0, -180, 220, 72, TextAlignmentOptions.Center).Say(m.name, true); Ui.Text(r, m.leader ? "Leader" : m.swimming ? "Swimming" : "Ready", 24, m.leader ? Ui.Ember : Ui.Mist, Ui.BC, 0, 14, 220, 34, TextAlignmentOptions.Center);
+                var m = s.Mates[i]; if (m.level > 0) ProfileScreen.Badge(r, Ui.TR, -12, -12, 58, m.level); Ui.Icon(r, Cat.heroes[m.hero].species.portrait, Color.white, Ui.TC, 0, -18, 160); Ui.Text(r, "", 27, m.me ? Ui.Lume : Ui.Glow, Ui.TC, 0, -180, 220, 72, TextAlignmentOptions.Center).Say(m.name, true); Ui.Text(r, m.leader ? "Leader" : m.swimming ? "Swimming" : "Ready", 24, m.leader ? Ui.Ember : Ui.Mist, Ui.BC, 0, 14, 220, 34, TextAlignmentOptions.Center);
             }
         }
     }
@@ -140,8 +140,8 @@ namespace Lumivore
         public override void Refresh()
         {
             var s = app.Arena; Ui.Clear(c); if (!s) return; Ui.Text(c, s.EndBy == null ? "You were eaten" : Loc.F("{0} ate you", s.EndBy), 68, Ui.Glow, Ui.TC, 0, -64, 1160, 90, TextAlignmentOptions.Center, true); Ui.Text(c, s.EndRecord ? "A new personal best." : Loc.F("Your best is {0:N0}.", Save.arenaBest), 34, Ui.Foam, Ui.TC, 0, -164, 1000, 50, TextAlignmentOptions.Center);
-            Stat(0, s.EndBest.ToString("N0"), "Best score"); Stat(1, s.EndRank.ToString(), "Place"); Stat(2, s.EndEaten.ToString(), "Fish eaten"); Stat(3, Ui.Time(s.EndSeconds), "Time"); var r = Ui.Box(c, "Pearls", Ui.TC, 0, -420, 260, 64); Ui.Icon(r, Cat.pearl, Color.white, Ui.CL, 30, 0, 48); Ui.Text(r, "+" + s.EndPearls, 44, Ui.Glow, Ui.CR, -24, 0, 150, 60, TextAlignmentOptions.Right, true);
-            Ui.Button(c, s.Code > 0 ? "Back to the team" : "Swim again", Ui.Style.Primary, Ui.BC, 0, 56, 500, 124, () => s.Go()); Ui.Button(c, "Leave", Ui.Style.Quiet, Ui.BL, 60, 72, 260, 92, () => app.LeaveArena());
+            Stat(0, s.EndBest.ToString("N0"), "Best score"); Stat(1, s.EndRank.ToString(), "Place"); Stat(2, s.EndEaten.ToString(), "Fish eaten"); Stat(3, Ui.Time(s.EndSeconds), "Time"); var r = Ui.Box(c, "Pearls", Ui.TC, 0, -404, 260, 64); Ui.Icon(r, Cat.pearl, Color.white, Ui.CL, 30, 0, 48); Ui.Text(r, "+" + s.EndPearls, 44, Ui.Glow, Ui.CR, -24, 0, 150, 60, TextAlignmentOptions.Right, true);
+            ProfileScreen.Line(c, Ui.TC, 0, -480, s.EndXp); Ui.Button(c, s.Code > 0 ? "Back to the team" : "Swim again", Ui.Style.Primary, Ui.BC, 0, 56, 500, 124, () => s.Go()); Ui.Button(c, "Leave", Ui.Style.Quiet, Ui.BL, 60, 72, 260, 92, () => app.LeaveArena());
         }
         void Stat(int i, string v, string n) { float x = (i - 1.5f) * 280; Ui.Text(c, v, 64, Ui.Ember, Ui.TC, x, -246, 270, 80, TextAlignmentOptions.Center, true); Ui.Text(c, n, 28, Ui.Mist, Ui.TC, x, -330, 270, 40, TextAlignmentOptions.Center); }
     }
@@ -160,7 +160,7 @@ namespace Lumivore
                 Ui.Text(b, (i + 1).ToString(), 60, top ? Ui.Abyss : Ui.Mist, Ui.TC, 0, -14, 200, 70, TextAlignmentOptions.Center, true); var n = Ui.Text(b, "", 30, top ? Ui.Abyss : me ? Ui.Ember : Ui.Foam, Ui.TC, 0, -88, 336, 38, TextAlignmentOptions.Center); n.textWrappingMode = TextWrappingModes.NoWrap; n.Say(w.name, true); Ui.Text(b, "", 34, top ? Ui.Abyss : Ui.Glow, Ui.TC, 0, -126, 330, 42, TextAlignmentOptions.Center, true).text = w.score.ToString("N0");
                 Ui.Icon(r, Cat.heroes[w.hero].species.portrait, Color.white, Ui.BC, 0, high - face * .20f, face); if (top) Ui.Icon(r, Cat.crown, Color.white, Ui.BC, 34, high + face * .42f, 140);
             }
-            Ui.KeepSides = false; var l = Ui.Box(c, "You", Ui.BC, 0, 132, 1000, 70); bool here = s.BellPlace > 0, paid = s.BellPearls > 0; Ui.Text(l, here ? Loc.F("Your place: {0} of {1}", s.BellPlace, s.BellTotal) : Loc.T("The next round is yours to win"), 38, Ui.Lume, Ui.CC, paid ? -110 : 0, 0, 640, 56, TextAlignmentOptions.Center); if (paid) { Ui.Icon(l, Cat.pearl, Color.white, Ui.CC, 190, 0, 50); Ui.Text(l, "", 42, Ui.Glow, Ui.CC, 290, 0, 130, 56, TextAlignmentOptions.Left, true).text = "+" + s.BellPearls; }
+            Ui.KeepSides = false; var l = Ui.Box(c, "You", Ui.BC, 0, 132, 1000, 70); bool here = s.BellPlace > 0, paid = s.BellPearls > 0; Ui.Text(l, here ? Loc.F("Your place: {0} of {1}", s.BellPlace, s.BellTotal) : Loc.T("The next round is yours to win"), 38, Ui.Lume, Ui.CC, paid ? -200 : 0, 0, 560, 56, TextAlignmentOptions.Center); if (paid) { Ui.Icon(l, Cat.pearl, Color.white, Ui.CC, 112, 0, 50); Ui.Text(l, Loc.F("+{0} experience", s.BellXp), 32, Ui.Lume, Ui.CC, 432, 0, 320, 50, TextAlignmentOptions.Left); Ui.Text(l, "", 42, Ui.Glow, Ui.CC, 212, 0, 130, 56, TextAlignmentOptions.Left, true).text = "+" + s.BellPearls; }
         }
         public override void Tick()
         {

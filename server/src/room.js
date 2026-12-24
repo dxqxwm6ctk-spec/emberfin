@@ -4,7 +4,7 @@ import { think, newMind, BOT_GROWTH, SHIELD } from './bots.js';
 import { Fry } from './fry.js';
 import * as wire from './wire.js';
 
-export const MAX_HUMANS = 30, FISH_WANTED = 18, HEROES = 5, SKINS = 5, SAFE = 2.5, SIGHT = 36, GHOST = 15;
+export const MAX_HUMANS = 30, FISH_WANTED = 18, HEROES = 5, SKINS = 11, BOUGHT = 5 /* the rest are earned by level, so computer fish never wear them */, SAFE = 2.5, SIGHT = 36, GHOST = 15;
 /** Seconds a round lasts, seconds the winners are shown, and how big the first fish must be to wear the crown. */
 export const ROUND = Number(process.env.ROUND) || 300, PODIUM = 12, CROWN = START_MASS * 2;
 
@@ -23,20 +23,22 @@ export class Room {
     let id = this.nextFish; while (this.fish.has(id) || id === 0) id = (id + 1) & 65535; this.nextFish = (id + 1) & 65535; const size = sizeOf(mass); let x = 0, y = 0, best = -1; const food = who.token ? this.fry.shoals.filter(s => s.kind < 2 && s.left) : []; // people start beside something they can eat
     const mate = who.party ? [...this.fish.values()].find(o => o.party === who.party && !o.ghost) : null;
     for (let i = 0; i < 12; i++) { const by = food.length ? food[Math.floor(this.rng() * food.length)] : null, px = mate ? clampX(mate.x + (this.rng() - 0.5) * 14, size) : by ? clampX(by.x + (this.rng() < 0.5 ? -5 : 5), size) : this.anyX(), py = by && !mate ? clampY(by.y, size) : this.anyY(); let near = 1e9; for (const o of this.fish.values()) if (canEat(o.size, size)) near = Math.min(near, Math.hypot(o.x - px, o.y - py) - o.size); if (near > best) { best = near; x = px; y = py; } }
-    const f = { id, hero: who.hero % HEROES, skin: who.skin % SKINS, nameA: who.nameA, nameB: who.nameB, num: who.num % 100, name: who.name ?? '', party: who.party ?? 0, token: who.token ?? 0, ghost: 0, x, y, vx: 0, vy: 0, fx: x > 0 ? -1 : 1, fy: 0, dx: 0, dy: 0, ddx: 0, ddy: 0, mass, size, light: 1, dashT: 0, leap: 0, leapT: 0, leapRest: 0, wantDash: false, safe: SAFE, bitten: 0, seq: 0, eaten: 0, best: mass, born: this.time, ai: null, client: null };
+    const f = { id, hero: who.hero % HEROES, skin: who.skin % SKINS, nameA: who.nameA, nameB: who.nameB, num: who.num % 100, name: who.name ?? '', level: who.level ?? 0, party: who.party ?? 0, token: who.token ?? 0, ghost: 0, x, y, vx: 0, vy: 0, fx: x > 0 ? -1 : 1, fy: 0, dx: 0, dy: 0, ddx: 0, ddy: 0, mass, size, light: 1, dashT: 0, leap: 0, leapT: 0, leapRest: 0, wantDash: false, safe: SAFE, bitten: 0, seq: 0, eaten: 0, best: mass, born: this.time, ai: null, client: null };
     this.fish.set(id, f); return f;
   }
   fillBots(first = false) {
     const want = Math.max(this.humans < MAX_HUMANS ? 3 : 0, FISH_WANTED - this.humans); let have = 0, last = null; for (const f of this.fish.values()) if (f.ai && !f.ghost) { have++; if (!last || f.mass < last.mass) last = f; }
     const r = this.rng, byte = () => Math.floor(r() * 256);
-    while (have < want) { const b = this.spawn({ hero: byte(), skin: byte(), nameA: byte(), nameB: byte(), num: byte() }, first ? this.botMass() : START_MASS * (0.6 + r() * 0.6)); b.bot = true; b.ai = newMind(r); have++; if (!first) this.cast(wire.join(b)); if (!first) break; }
+    while (have < want) { const b = this.spawn({ hero: byte(), skin: byte() % BOUGHT, nameA: byte(), nameB: byte(), num: byte() }, first ? this.botMass() : START_MASS * (0.6 + r() * 0.6)); b.bot = true; b.ai = newMind(r); have++; if (!first) this.cast(wire.join(b)); if (!first) break; }
     if (have > want + 1 && last) this.remove(last, true);
   }
   enter(client, who) {
     client.room = this; this.clients.add(client); let f = who.token ? [...this.fish.values()].find(o => o.ghost > 0 && o.token === who.token) : null;
-    if (f) { f.ghost = 0; f.ai = null; f.dx = f.dy = 0; f.safe = SAFE; } else { f = this.spawn({ ...who, token: randomInt(1, 2 ** 32) }); this.cast(wire.join(f), client); if (f.name) this.cast(wire.names([f]), client); }
-    f.client = client; client.fish = f; client.send(wire.welcome(this, f, client.proto)); const named = [...this.fish.values()].filter(x => x.name); if (named.length) client.send(wire.names(named)); if (this.over) client.send(wire.podium(this.podium, this.podium.of.get(f.id))); this.boardIn = 0; return f;
+    if (f) { f.ghost = 0; f.ai = null; f.dx = f.dy = 0; f.safe = SAFE; } else { f = this.spawn({ ...who, token: randomInt(1, 2 ** 32) }); this.cast(wire.join(f), client); if (f.name) this.cast(wire.names([f]), client); if (f.level) this.cast(wire.levels([f]), client); }
+    f.client = client; client.fish = f; client.send(wire.welcome(this, f, client.proto)); const named = [...this.fish.values()].filter(x => x.name); if (named.length) client.send(wire.names(named)); const high = [...this.fish.values()].filter(x => x.level); if (high.length) client.send(wire.levels(high)); if (this.over) client.send(wire.podium(this.podium, this.podium.of.get(f.id))); this.boardIn = 0; return f;
   }
+  /** Somebody went up a level while swimming. */
+  ranked(f, level) { f.level = level; this.cast(wire.levels([f])); }
   /** A line that drops leaves the fish swimming by itself for a while, so its owner can come back to it. */
   exit(client, dropped = false) { this.clients.delete(client); const f = client.fish; if (f) { f.client = null; if (dropped) { f.ghost = GHOST; f.ai = newMind(this.rng); } else this.remove(f, true); } client.fish = null; client.room = null; }
   remove(f, burst) { if (!this.fish.delete(f.id)) return; if (burst) this.fry.burst(f.x, f.y, f.mass * 0.5, f.size * 0.4); this.cast(wire.leave(f)); }
