@@ -245,7 +245,7 @@ namespace Lumivore.EditorTools
             var icon = Load<Texture2D>(A + "Art/Icon/icon.png");
             foreach (var t in new[] { UnityEditor.Build.NamedBuildTarget.Android, UnityEditor.Build.NamedBuildTarget.iOS }) { PlayerSettings.SetApplicationIdentifier(t, "com.alhasan.emberfin"); PlayerSettings.SetScriptingBackend(t, ScriptingImplementation.IL2CPP); PlayerSettings.SetManagedStrippingLevel(t, ManagedStrippingLevel.Medium); }
             PlayerSettings.SetIcons(UnityEditor.Build.NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any);
-            PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64; PlayerSettings.Android.minSdkVersion = (AndroidSdkVersions)26; PlayerSettings.iOS.targetOSVersionString = "15.0"; PlayerSettings.iOS.appleEnableAutomaticSigning = true; PlayerSettings.Android.renderOutsideSafeArea = true;
+            PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64; PlayerSettings.Android.minSdkVersion = (AndroidSdkVersions)26; PlayerSettings.iOS.targetOSVersionString = "15.0"; PlayerSettings.iOS.appleEnableAutomaticSigning = true; PlayerSettings.Android.renderOutsideSafeArea = true; PlayerSettings.Android.forceInternetPermission = true; /* the open sea */
         }
     }
 }

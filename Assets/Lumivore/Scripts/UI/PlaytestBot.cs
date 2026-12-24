@@ -30,6 +30,7 @@ namespace Lumivore
             if (mode == "filmdeep") { yield return Film.Deep(app, dir); Application.Quit(); yield break; }
 #endif
             if (mode.StartsWith("deep")) { yield return DeepBot.Run(app, dir, mode, seconds); Application.Quit(); yield break; }
+            if (mode.StartsWith("arena")) { yield return ArenaBot.Run(app, dir, mode); Application.Quit(); yield break; }
             if (mode == "splash") { yield return Opening(); Application.Quit(); yield break; }
             var s = SaveService.Data; s.pearls = 860; s.stars = new int[Ui.Cat.levels.Length]; int until = mode == "menus" ? 20 : level; for (int i = 0; i < until; i++) s.stars[i] = 3 - i % 2; for (int i = until; i < level; i++) s.stars[i] = 1; if (mode != "menus") for (int i = 0; i < level; i++) s.stars[i] = 3; s.heroes.Add(1); s.AddStat("eat", 412); s.AddStat("eat_sprat", 100); Missions.Roll(); if (mode == "menus") yield return Menus(); else if (mode == "hands") yield return HandsOn(); else if (mode == "leap") yield return Leaps(); else if (mode == "balance") yield return Balance(); else yield return Play(); Application.Quit(); }
         /// <summary>Photographs the opening film every quarter second. -skip 1 presses a key early on.</summary>

@@ -5,7 +5,7 @@ namespace Lumivore
     {
         static Loc()
         {
-            void A(string en, string ar) => Table[en] = ar;
+            WordsOfArena(); void A(string en, string ar) => Table[en] = ar;
             A("The Deep", "الأعماق"); A("Swim down. Stay close to strange animals until you know them, then bring what you learned back up.", "اسبح إلى الأسفل. ابق قريبا من الكائنات الغريبة حتى تتعرف عليها، ثم عد باكتشافاتك إلى الأعلى."); A("Book of the Deep", "كتاب الأعماق"); A("{0} of {1} found", "اكتشفت {0} من {1}"); A("{0} of {1} found, deepest {2} m", "اكتشفت {0} من {1}، وأعمق نقطة {2} م"); A("{0} m", "{0} م"); A("Carrying {0}. Safe above 260 m", "معك {0}. الأمان فوق 260 م");
             A("Stay close", "ابق قريبا"); A("New species", "كائن جديد"); A("Unknown", "مجهول"); A("Still out there. Swim close and stay with it until the ring fills.", "ما زال هناك. اقترب منه وابق معه حتى تكتمل الحلقة."); A("Follow the cliff down", "انزل بمحاذاة الجرف"); A("Safe water", "مياه آمنة"); A("Kept in your book: {0}", "حفظت في كتابك: {0}");
             A("Left thumb swims, right thumb looks around.", "الإبهام الأيسر للسباحة، والأيمن لتدوير الكاميرا."); A("W swims where you look. Click to dash, F for a pulse of light.", "زر W يسبح إلى حيث تنظر. انقر للاندفاع، وF لنبضة ضوء."); A("Left stick swims, right stick looks. X sends a pulse of light.", "العصا اليسرى للسباحة، واليمنى للنظر. زر X يطلق نبضة ضوء.");

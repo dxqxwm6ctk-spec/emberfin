@@ -54,6 +54,17 @@ namespace Lumivore.Tests
             var c = Cat; var all = c.species.Select(x => x.displayName).Concat(c.biomes.SelectMany(b => new[] { b.displayName, b.tagline })).Concat(c.heroes.SelectMany(h => new[] { h.displayName, h.abilityName, h.ability })).Concat(c.skins.Select(k => k.name)).Concat(c.mutations.SelectMany(m => new[] { m.name, m.description })).Concat(c.missions.Concat(c.achievements).Select(m => m.text)).Concat(c.levels.SelectMany(l => new[] { l.TideName, l.TideLine }));
             try { Loc.Apply("ar"); Loc.Missing.Clear(); foreach (var t in all) Loc.T(t); Assert.IsEmpty(Loc.Missing); } finally { Loc.Apply("en"); }
         }
+        [Test] public void OpenSeaFishStayInTheWaterAndComeBackFromALeap()
+        {
+            var f = new Swimmer { Pos = new UnityEngine.Vector2(0, World.Top - 1), Stick = new UnityEngine.Vector2(.4f, 1) }; bool leapt = false; for (int i = 0; i < 600; i++) { ArenaRules.Move(f, 1 / 60f); leapt |= f.Leap != 0; Assert.LessOrEqual(UnityEngine.Mathf.Abs(f.Pos.x), World.HalfWidth); Assert.LessOrEqual(f.Pos.y, World.Top); } Assert.IsTrue(leapt); Assert.AreEqual(100, ArenaRules.ScoreOf(ArenaRules.SizeOf(10)));
+            var d = new Swimmer { WantDash = true, Stick = UnityEngine.Vector2.right }; Assert.AreEqual(1, ArenaRules.Move(d, .016f)); Assert.Less(d.Light, .7f); d.DashT = 0; d.Light = .2f; d.WantDash = true; Assert.AreEqual(0, ArenaRules.Move(d, .016f));
+        }
+        [Test] public void OpenSeaRulesMatchTheServer()
+        {
+            var js = System.IO.File.ReadAllText("server/src/rules.js"); float N(string k) { var m = System.Text.RegularExpressions.Regex.Match(js, @"\b" + k + @"\s*[=:]\s*(-?[\d.]+)"); Assert.IsTrue(m.Success, k); return float.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture); }
+            Assert.AreEqual(ArenaRules.Proto, N("PROTO")); Assert.AreEqual(ArenaRules.StartMass, N("START_MASS")); Assert.AreEqual(ArenaRules.Edible, N("EDIBLE")); Assert.AreEqual(ArenaRules.DashCost, N("DASH_COST")); Assert.AreEqual(ArenaRules.DashTime, N("DASH_TIME")); Assert.AreEqual(ArenaRules.DashSpeed, N("DASH_SPEED")); Assert.AreEqual(ArenaRules.LightRegen, N("LIGHT_REGEN")); Assert.AreEqual(ArenaRules.Roll, N("LEAP_ROLL")); Assert.AreEqual(ArenaRules.Flip, N("LEAP_FLIP")); Assert.AreEqual(ArenaRules.LeapRest, N("LEAP_REST")); Assert.AreEqual(World.Top, N("top")); Assert.AreEqual(World.Bottom, N("bottom"));
+            var room = System.IO.File.ReadAllText("server/src/room.js"); StringAssert.Contains($"HEROES = {Cat.heroes.Length}, SKINS = {Cat.skins.Length}", room);
+        }
         [Test] public void MutationsCoverEveryId() => Assert.AreEqual(System.Enum.GetValues(typeof(MutationId)).Length, Cat.mutations.Select(m => m.id).Distinct().Count());
     }
 }

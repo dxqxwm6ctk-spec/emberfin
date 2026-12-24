@@ -1,0 +1,52 @@
+// The binary messages. Little-endian throughout; ArenaWire.cs is the other half.
+export const In = { hello: 1, input: 2, ping: 3, go: 4 };
+export const Out = { welcome: 10, snapshot: 11, join: 12, leave: 13, orbs: 14, eaten: 15, kill: 16, dead: 17, pong: 18, board: 19, bite: 20, lobby: 21 };
+const q = v => Math.max(-32767, Math.min(32767, Math.round(v * 100)));
+
+/** How a player arrives: alone, opening a team, joining one by code, or coming back after a dropped line. */
+export const Mode = { solo: 0, create: 1, join: 2, back: 3 };
+
+export class Writer {
+  constructor(n = 256) { this.b = Buffer.allocUnsafe(n); this.p = 0; }
+  need(n) { if (this.p + n > this.b.length) { const c = Buffer.allocUnsafe(Math.max(this.b.length * 2, this.p + n)); this.b.copy(c, 0, 0, this.p); this.b = c; } }
+  u8(v) { this.need(1); this.b[this.p++] = v & 255; return this; }
+  u16(v) { this.need(2); this.p = this.b.writeUInt16LE(v & 65535, this.p); return this; }
+  u32(v) { this.need(4); this.p = this.b.writeUInt32LE(v >>> 0, this.p); return this; }
+  pos(v) { this.need(2); this.p = this.b.writeInt16LE(q(v), this.p); return this; }
+  done() { return this.b.subarray(0, this.p); }
+}
+const who = (w, f) => w.u16(f.id).u8(f.hero).u8(f.skin).u8(f.nameA).u8(f.nameB).u8(f.num).u16(f.party);
+const orb = (w, o) => w.u16(o.id).pos(o.x).pos(o.y).u8(Math.min(255, Math.round(o.v * 20)));
+
+export const welcome = (room, me, proto) => { const w = new Writer(4096).u8(Out.welcome).u8(proto).u32(me.token).u16(me.id).u8(room.biome).u16(room.seed).u16(Math.round(room.world.halfWidth * 10)); w.u8(room.fish.size); for (const f of room.fish.values()) who(w, f); w.u16(room.orbs.size); for (const o of room.orbs.values()) orb(w, o); return w.done(); };
+export const join = f => who(new Writer(20).u8(Out.join), f).done();
+export const leave = f => new Writer(4).u8(Out.leave).u16(f.id).done();
+export const orbs = list => { const w = new Writer(8 + list.length * 7).u8(Out.orbs).u16(list.length); for (const o of list) orb(w, o); return w.done(); };
+export const eaten = list => { const w = new Writer(8 + list.length * 4).u8(Out.eaten).u16(list.length); for (const [id, by] of list) w.u16(id).u16(by); return w.done(); };
+export const kill = (v, k, x, y) => new Writer(16).u8(Out.kill).u16(v).u16(k).pos(x).pos(y).done();
+export const bite = (v, k, x, y) => new Writer(16).u8(Out.bite).u16(v).u16(k).pos(x).pos(y).done();
+export const dead = d => new Writer(24).u8(Out.dead).u16(d.killer).u8(d.rank).u32(d.best).u16(d.eaten).u16(d.seconds).done();
+export const pong = t => new Writer(8).u8(Out.pong).u32(t).done();
+export const board = (humans, total, rank, top) => { const w = new Writer(48).u8(Out.board).u8(humans).u8(total).u8(rank).u8(top.length); for (const f of top) w.u16(f.id).u32(scoreOf(f)); return w.done(); };
+/** The waiting room. Flags: 1 leader, 2 you, 4 already swimming. */
+export const lobby = (party, me) => { const w = new Writer(64).u8(Out.lobby).u32(party.code).u8(party.started ? 1 : 0).u8(party.members.size); for (const c of party.members) w.u8(c.who.hero).u8(c.who.skin).u8(c.who.nameA).u8(c.who.nameB).u8(c.who.num).u8((c === party.leader ? 1 : 0) | (c === me ? 2 : 0) | (c.fish ? 4 : 0)); return w.done(); };
+export const scoreOf = f => Math.round(f.mass * 10);
+
+/** What one player can see. Flags: 1 dash, 2 roll, 4 somersault, 8 protected. */
+export function snapshot(time, me, near) {
+  const w = new Writer(16 + near.length * 13).u8(Out.snapshot).u32(time).u16(me.seq).u8(near.length);
+  for (const f of near) w.u16(f.id).pos(f.x).pos(f.y).u16(Math.round(f.size * 1000)).u8(Math.round(f.light * 255)).u8((f.dashT > 0 ? 1 : 0) | (f.leap === 1 ? 2 : 0) | (f.leap === 2 ? 4 : 0) | (f.safe > 0 ? 8 : 0)).u8(Math.round(Math.min(1, f.leapT) * 255));
+  return w.done();
+}
+
+/** Reads a client message; null for anything malformed. */
+export function read(b) {
+  if (!Buffer.isBuffer(b) || b.length < 1) return null;
+  switch (b[0]) {
+    case In.hello: return b.length === 16 ? { t: In.hello, proto: b[1], hero: b[2], skin: b[3], nameA: b[4], nameB: b[5], num: b[6], mode: b[7], code: b.readUInt32LE(8), token: b.readUInt32LE(12) } : null;
+    case In.input: return b.length === 6 ? { t: In.input, seq: b.readUInt16LE(1), dx: b.readInt8(3) / 127, dy: b.readInt8(4) / 127, dash: (b[5] & 1) === 1 } : null;
+    case In.ping: return b.length === 5 ? { t: In.ping, at: b.readUInt32LE(1) } : null;
+    case In.go: return b.length === 1 ? { t: In.go } : null;
+    default: return null;
+  }
+}

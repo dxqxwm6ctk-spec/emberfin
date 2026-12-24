@@ -25,6 +25,12 @@ namespace Lumivore
         public void Boot() { Rig = new CameraRig(cam, volume); Sea = new SeaLighting(catalog); sea = new SeaBuilder(catalog, transform); Fx = new Fx(catalog, transform); Input = new SwimInput(); life = new BackgroundLife(catalog, transform); actors = new GameObject("Actors"); actors.transform.SetParent(transform); Player = new PlayerFish(actors.transform, catalog.leap); director = new SpawnDirector(this); }
         /// <summary>The Deep borrows the camera; the side-view sea waits, switched off.</summary>
         public void Sleep(bool on) { enabled = !on; if (on) { asleep.Clear(); foreach (Transform t in transform) if (t.gameObject.activeSelf && t.name is not ("Canvas" or "Audio" or "Events" or "Deep")) { asleep.Add(t.gameObject); t.gameObject.SetActive(false); } } else { foreach (var g in asleep) if (g) g.SetActive(true); asleep.Clear(); } }
+        /// <summary>The open sea uses the same water, light and camera, with its own fish; dives wait until it gives them back.</summary>
+        public BiomeDef LentBiome { get; private set; } public bool Lent => LentBiome;
+        public void Lend(BiomeDef b, int seed, float halfWidth) { foreach (var a in Agents) { a.Despawn(); pool.Push(a); } Agents.Clear(); Threat = null; enabled = false; actors.SetActive(false); Time.timeScale = 1; World.HalfWidth = halfWidth; LentBiome = b; Sea.Apply(b); Sea.Bloom01 = 0; Fx.Flow(0); sea.Build(b, seed); Fx.Biome(b); Input.Clear(); life.Reset(cam.transform.position); AudioDirector.I?.Music(b.music); }
+        public void Return() { if (!Lent) return; LentBiome = null; World.HalfWidth = World.Reef; Input.Clear(); enabled = true; actors.SetActive(true); }
+        /// <summary>Keeps the borrowed water moving.</summary>
+        public void Drift(float dt, Vector2 focus) { var c = cam.transform.position; sea.Follow(c); Fx.Follow(c); if (dt > 0) { Fx.Tick(dt, focus); life.Tick(c, dt); } }
         readonly List<GameObject> asleep = new(); public Camera Cam => cam; public Volume Volume => volume;
         /// <summary>The interface is rebuilt when the language changes; the old one must stop listening.</summary>
         public void ClearListeners() { DraftReady = null; Ended = null; Died = BloomStarted = Hurt = Evolved = StateChanged = null; Ate = null; }

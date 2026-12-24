@@ -1,0 +1,14 @@
+# Render blueprint for the online arena. Free plan: it sleeps when nobody plays and takes up to a minute to wake.
+services:
+  - type: web
+    name: emberfin-arena
+    runtime: docker
+    plan: free
+    region: frankfurt
+    rootDir: server
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeployTrigger: "off"
+    envVars:
+      - key: MAX_ROOMS
+        value: "2"

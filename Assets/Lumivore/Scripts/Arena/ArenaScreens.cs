@@ -1,0 +1,128 @@
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Lumivore
+{
+    /// <summary>The door to the open sea: alone, with a new team, or with a friend's code.</summary>
+    public sealed class ArenaGate : Screen_
+    {
+        readonly TextMeshProUGUI name, best, note; readonly GameObject noteBox; public string Note;
+        public ArenaGate(App a, Transform p) : base(a, p, "ArenaGate")
+        {
+            Ui.Round(Root, Cat.back, Ui.TL, 48, -40, 96, () => app.Home_()); var c = Ui.Box(Root, "Column", Ui.CL, 110, -20, 860, 760); Ui.Text(c, "Open sea", 150, Ui.Glow, Ui.TL, -4, 0, 960, 170, TextAlignmentOptions.Left, true);
+            Ui.Text(c, "Every fish here is someone. Eat the small, flee the big, and leap out of the water when nothing else will save you.", 34, Ui.Foam, Ui.TL, 0, -196, 800, 140, TextAlignmentOptions.TopLeft);
+            var n = Ui.Box(c, "Name", Ui.TL, 0, -338, 788, 92); n.Paint(Ui.Abyss.A(.64f), 46); Ui.Text(n, "Your name", 24, Ui.Lume, Ui.TL, 40, -12, 300, 32); name = Ui.Text(n, "", 34, Ui.Glow, Ui.TL, 40, -42, 520, 44, TextAlignmentOptions.Left, true); Ui.Button(n, "Another", Ui.Style.Quiet, Ui.CR, -10, 0, 190, 72, () => { ArenaNames.Roll(); Refresh(); });
+            Ui.Button(c, "Swim", Ui.Style.Primary, Ui.TL, 0, -458, 400, 124, () => app.JoinArena(ArenaMode.Solo)); best = Ui.Text(c, "", 30, Ui.Lume, Ui.TL, 428, -500, 420, 44);
+            Ui.Button(c, "Make a team", Ui.Style.Quiet, Ui.TL, 0, -608, 380, 92, () => app.JoinArena(ArenaMode.Create)); Ui.Button(c, "I have a code", Ui.Style.Quiet, Ui.TL, 408, -608, 380, 92, () => app.Open(app.ArenaCode));
+            var b = Ui.Box(Root, "Note", Ui.BR, -64, 64, 640, 150); b.Paint(Ui.Abyss.A(.82f), 40); note = Ui.Text(b, "", 32, Ui.Ember, Ui.CC, 0, 0, 570, 130, TextAlignmentOptions.Center); noteBox = b.gameObject;
+        }
+        public override void Refresh() { name.Say(ArenaNames.Mine, true); best.Say(Save.arenaBest > 0 ? Loc.F("Best {0:N0}", Save.arenaBest) : ""); noteBox.SetActive(!string.IsNullOrEmpty(Note)); if (noteBox.activeSelf) note.Say(Note); }
+    }
+
+    /// <summary>Five digits on big keys. The fifth one joins.</summary>
+    public sealed class ArenaCode : Screen_
+    {
+        readonly TextMeshProUGUI[] slots = new TextMeshProUGUI[5]; string typed = "";
+        public ArenaCode(App a, Transform p) : base(a, p, "ArenaCode")
+        {
+            Scrim(.62f); Ui.Round(Root, Cat.back, Ui.TL, 48, -40, 96, () => app.GateArena()); Ui.Text(Root, "Your friend's code", 72, Ui.Glow, Ui.TC, 0, -64, 1200, 90, TextAlignmentOptions.Center, true); Ui.KeepSides = true;
+            for (int i = 0; i < 5; i++) { var b = Ui.Box(Root, "Slot", Ui.TC, (i - 2) * 142, -186, 124, 150); b.Paint(Ui.Abyss.A(.78f), 32); slots[i] = Ui.Text(b, "", 92, Ui.Glow, Ui.CC, 0, 0, 120, 120, TextAlignmentOptions.Center, true); }
+            for (int i = 0; i < 12; i++) { if (i == 9) continue; string k = i == 10 ? "0" : i == 11 ? "" : (i + 1).ToString(); var b = Ui.Button(Root, k, Ui.Style.Quiet, Ui.TC, (i % 3 - 1) * 236, -386 - i / 3 * 146, 216, 126, () => Press(k)); if (i == 11) Ui.Icon(b.transform, Cat.back, Ui.Foam, Ui.CC, 0, 0, 52); else { var t = b.GetComponentInChildren<TextMeshProUGUI>(); t.fontSize = 60; t.font = Cat.display; } } Ui.KeepSides = false;
+        }
+        public void Press(string k) { if (k == "") { if (typed.Length > 0) typed = typed[..^1]; } else if (typed.Length < 5) typed += k; Draw(); if (typed.Length == 5) app.JoinArena(ArenaMode.Join, int.Parse(typed)); }
+        void Draw() { for (int i = 0; i < 5; i++) slots[i].text = i < typed.Length ? typed[i].ToString() : ""; }
+        public override void Refresh() { typed = ""; Draw(); }
+        public override void Tick() { var kb = UnityEngine.InputSystem.Keyboard.current; if (kb == null) return; for (int i = 0; i < 10; i++) if (kb[UnityEngine.InputSystem.Key.Digit1 + i].wasPressedThisFrame || kb[UnityEngine.InputSystem.Key.Numpad0 + (i + 1) % 10].wasPressedThisFrame) { Press(((i + 1) % 10).ToString()); return; } if (kb.backspaceKey.wasPressedThisFrame) Press(""); }
+    }
+
+    /// <summary>Shown while the line opens. A free server sleeps when the sea is empty, so the wait says what it is.</summary>
+    public sealed class ArenaWait : Screen_
+    {
+        readonly TextMeshProUGUI head, line; readonly RectTransform ring;
+        public ArenaWait(App a, Transform p) : base(a, p, "ArenaWait") { Scrim(.62f); ring = Ui.Box(Root, "Ring", Ui.CC, 0, 170, 190, 190); var i = ring.Paint(Ui.Ember, 0, Cat.ring); i.type = Image.Type.Filled; i.fillMethod = Image.FillMethod.Radial360; i.fillAmount = .28f; Ui.Icon(Root, Cat.dash, Ui.Glow, Ui.CC, 0, 170, 84); head = Ui.Text(Root, "", 64, Ui.Glow, Ui.CC, 0, 0, 1400, 84, TextAlignmentOptions.Center, true); line = Ui.Text(Root, "", 34, Ui.Foam, Ui.CC, 0, -96, 1000, 100, TextAlignmentOptions.Center); Ui.Button(Root, "Cancel", Ui.Style.Quiet, Ui.CC, 0, -240, 320, 92, () => app.LeaveArena()); }
+        public override void Tick() { ring.Rotate(0, 0, -Time.unscaledDeltaTime * 210); float t = Time.unscaledTime - app.Arena.Since; bool slow = t > 5; head.Say(slow ? "Waking the sea" : "Swimming out"); line.Say(slow ? Loc.F("The first one in waits a little, up to a minute. {0}", Ui.Time(t)) : ""); }
+        public override void Refresh() => Tick();
+    }
+
+    /// <summary>The waiting room of a team: the code to pass on, who has come, and the leader's button that takes everyone in together.</summary>
+    public sealed class ArenaTeam : Screen_
+    {
+        readonly TextMeshProUGUI code, line; readonly RectTransform seats; readonly Button go, copy; readonly TextMeshProUGUI copyText; const int Seats = 6;
+        public ArenaTeam(App a, Transform p) : base(a, p, "ArenaTeam")
+        {
+            Scrim(.5f); Ui.Round(Root, Cat.back, Ui.TL, 48, -40, 96, () => app.LeaveArena()); Ui.Text(Root, "Your team", 64, Ui.Glow, Ui.TC, 0, -50, 900, 84, TextAlignmentOptions.Center, true);
+            var b = Ui.Box(Root, "Code", Ui.TC, 0, -154, 860, 230); b.Paint(Ui.Abyss.A(.80f), 48); Ui.Text(b, "Send this code to your friends", 30, Ui.Lume, Ui.TC, 0, -22, 800, 40, TextAlignmentOptions.Center); code = Ui.Text(b, "", 124, Ui.Ember, Ui.CC, -110, -26, 560, 140, TextAlignmentOptions.Center, true); copy = Ui.Button(b, "Copy", Ui.Style.Quiet, Ui.CR, -44, -26, 210, 92, () => { GUIUtility.systemCopyBuffer = app.Arena.Code.ToString(); copyText.Say("Copied"); Tweens.Run("copied", 1.6f, _ => { }, 0, () => { if (copyText) copyText.Say("Copy"); }); }); copyText = copy.GetComponentInChildren<TextMeshProUGUI>();
+            seats = Ui.Box(Root, "Seats", Ui.TC, 0, -424, 1500, 330); go = Ui.Button(Root, "Everyone in", Ui.Style.Primary, Ui.BC, 0, 118, 460, 124, () => app.Arena.Go()); line = Ui.Text(Root, "", 32, Ui.Foam, Ui.BC, 0, 52, 1200, 46, TextAlignmentOptions.Center);
+        }
+        public override void Refresh()
+        {
+            var s = app.Arena; if (!s) return; code.Say(s.Code.ToString()); bool may = s.Leader || s.TeamStarted; go.gameObject.SetActive(may); line.Say(s.Leader && !s.TeamStarted ? s.Mates.Count > 1 ? "You all dive together and never eat each other." : "You can wait for them, or they can follow you in." : s.TeamStarted ? "Your team is already swimming." : "The leader takes everyone in."); go.GetComponentInChildren<TextMeshProUGUI>().Say(s.TeamStarted ? "Swim" : "Everyone in");
+            Ui.Clear(seats); for (int i = 0; i < Seats; i++)
+            {
+                var r = Ui.Box(seats, "Seat", Ui.TL, i * 252, 0, 240, 300); bool on = i < s.Mates.Count; r.Paint(Ui.Trench.A(on ? .88f : .42f), 36); if (!on) { Ui.Text(r, "+", 90, Ui.Mist.A(.6f), Ui.CC, 0, 0, 200, 120, TextAlignmentOptions.Center); continue; }
+                var m = s.Mates[i]; Ui.Icon(r, Cat.heroes[m.hero].species.portrait, Color.white, Ui.TC, 0, -18, 160); Ui.Text(r, "", 27, m.me ? Ui.Lume : Ui.Glow, Ui.TC, 0, -180, 220, 72, TextAlignmentOptions.Center).Say(m.name, true); Ui.Text(r, m.leader ? "Leader" : m.swimming ? "Swimming" : "Ready", 24, m.leader ? Ui.Ember : Ui.Mist, Ui.BC, 0, 14, 220, 34, TextAlignmentOptions.Center);
+            }
+        }
+    }
+
+    public sealed class ArenaHud : Screen_
+    {
+        readonly RectTransform canvas, stick, knob, board, hintBox, sayBox, lostBox; readonly TextMeshProUGUI score, place, hint, say, lost, team; readonly TextMeshProUGUI[] names = new TextMeshProUGUI[6], scores = new TextMeshProUGUI[6]; readonly GameObject[] rows = new GameObject[6]; readonly CanvasGroup hintG, sayG, lostG; readonly Image lightRing, dashIcon, flash; readonly List<(RectTransform r, Image face)> arrows = new(); float hintT, sayT; int shown; readonly Queue<(string key, string text)> hints = new(); readonly Queue<string> news = new();
+        public ArenaHud(App a, Transform p, RectTransform canvasRoot) : base(a, p, "ArenaHud")
+        {
+            Ui.KeepSides = true; canvas = canvasRoot; var fr = Ui.Fill(Root, "Flash", -300); flash = fr.Paint(Ui.Threat.A(0), 0, Cat.vignette); flash.preserveAspect = false; stick = Ui.Box(Root, "Stick", Ui.BL, 0, 0, 270, 270); stick.pivot = Ui.CC; stick.Paint(Ui.Foam.A(.20f), 0, Cat.ring); knob = Ui.Box(stick, "Knob", Ui.CC, 0, 0, 104, 104); knob.Paint(Ui.Foam.A(.42f), 0, Cat.disc);
+            score = Ui.Text(Root, "0", 76, Ui.Glow, Ui.TC, 0, -26, 600, 90, TextAlignmentOptions.Center, true); var pb = Ui.Box(Root, "Place", Ui.TC, 0, -112, 190, 46); pb.Paint(Ui.Abyss.A(.6f), 23); place = Ui.Text(pb, "", 28, Ui.Foam, Ui.CC, 0, 0, 190, 40, TextAlignmentOptions.Center); Shade(score); Shade(place); Ui.Round(Root, Cat.pause, Ui.TL, 48, -30, 96, () => app.ArenaLeave.Show()); team = Ui.Text(Root, "", 28, Ui.Lume, Ui.TL, 166, -58, 420, 40); Shade(team);
+            board = Ui.Box(Root, "Board", Ui.TR, -48, -30, 400, 250); board.Paint(Ui.Abyss.A(.50f), 32); for (int i = 0; i < 6; i++) { var r = Ui.Box(board, "Row", Ui.TL, 0, -14 - i * 37, 400, 36); rows[i] = r.gameObject; names[i] = Ui.Text(r, "", 24, Ui.Foam, Ui.TL, 24, 0, 260, 36); names[i].textWrappingMode = TextWrappingModes.NoWrap; scores[i] = Ui.Text(r, "", 24, Ui.Foam, Ui.TR, -24, 0, 120, 36, TextAlignmentOptions.Right); }
+            var d = Ui.Box(Root, "Dash", Ui.BR, -76, 70, 204, 204); d.Paint(Ui.Trench.A(.55f), 0, Cat.disc, true); var lr = Ui.Fill(d, "Light", -6); lightRing = lr.Paint(Ui.Lume, 0, Cat.ring); lightRing.type = Image.Type.Filled; lightRing.fillMethod = Image.FillMethod.Radial360; lightRing.fillOrigin = 2; dashIcon = Ui.Icon(d, Cat.dash, Ui.Foam, Ui.CC, 0, 0, 92); d.gameObject.AddComponent<DownButton>().Down = () => Game.Input.PressDash(); d.gameObject.AddComponent<PressFeel>();
+            for (int i = 0; i < 5; i++) { var r = Ui.Box(Root, "Mate", Ui.CC, 0, 0, 92, 92); r.Paint(Ui.Lume.A(.85f), 0, Cat.disc); var inner = Ui.Fill(r, "In", 6); inner.Paint(Ui.Trench, 0, Cat.disc); arrows.Add((r, Ui.Icon(r, Cat.star, Color.white, Ui.CC, 0, 0, 72))); r.gameObject.SetActive(false); }
+            hintBox = Ui.Box(Root, "Hint", Ui.BC, 0, 64, 860, 84); hintBox.Paint(Ui.Abyss.A(.72f), 42); hintG = hintBox.gameObject.AddComponent<CanvasGroup>(); hint = Ui.Text(hintBox, "", 30, Ui.Foam, Ui.CC, 0, 0, 1020, 80, TextAlignmentOptions.Center); sayBox = Ui.Box(Root, "Say", Ui.TC, 0, -172, 900, 60); sayG = sayBox.gameObject.AddComponent<CanvasGroup>(); say = Ui.Text(sayBox, "", 36, Ui.Ember, Ui.CC, 0, 0, 900, 60, TextAlignmentOptions.Center, true); Shade(say);
+            lostBox = Ui.Box(Root, "Lost", Ui.CC, 0, 150, 760, 90); lostBox.Paint(Ui.Abyss.A(.84f), 45); lostG = lostBox.gameObject.AddComponent<CanvasGroup>(); lost = Ui.Text(lostBox, "", 34, Ui.Ember, Ui.CC, 0, 0, 720, 80, TextAlignmentOptions.Center); hintG.alpha = sayG.alpha = lostG.alpha = 0; Ui.KeepSides = false;
+        }
+        void Shade(TextMeshProUGUI t) { t.fontSharedMaterial = t.font == Cat.display ? Cat.displayShade : Cat.textShade; t.UpdateMeshPadding(); }
+        public void Flash() => flash.color = Ui.Threat.A(.7f);
+        public void Say(string s) { if (news.Count < 3) news.Enqueue(s); }
+        void Teach(string key, string text) { if (!Save.seenHints.Contains(key)) hints.Enqueue((key, text)); }
+        public override void Refresh()
+        {
+            shown = 0; hintT = sayT = 0; hintG.alpha = sayG.alpha = lostG.alpha = 0; hints.Clear(); news.Clear(); flash.color = Ui.Threat.A(0); Teach("arena_1", "Swim over the lights to grow. Teal edges are food, red edges are danger."); Teach("arena_2", "Dash costs light and leaves some behind for others."); Teach("arena_3", "Push up at the surface to leap. Nothing can touch you in the air."); Teach("arena_4", "Dash into a big fish's tail to bite off some of its light.");
+        }
+        public override void Tick()
+        {
+            var s = app.Arena; float dt = Time.unscaledDeltaTime; if (!s) return; shown = Mathf.CeilToInt(Mathf.Lerp(shown, s.Score, 1 - Mathf.Exp(-dt * 10))); if (s.Me != null) score.text = shown.ToString("N0"); place.Say(s.Rank > 0 ? Loc.F("{0} of {1}", s.Rank, s.Total) : ""); team.Say(s.Code > 0 ? Loc.F("Team {0}", s.Code) : "");
+            bool inTop = false; for (int i = 0; i < 6; i++) { bool own = i == 5 && !inTop && s.Rank > 5 && s.Me != null, on = i < s.Top.Count || own; rows[i].SetActive(on); if (!on) continue; int id = own ? s.Me.id : s.Top[i].id; s.All.TryGetValue(id, out var f); bool me = s.Me != null && id == s.Me.id; inTop |= me; string n = f?.name ?? ""; names[i].Say(n == "" ? "" : $"{(own ? s.Rank : i + 1)}. {n}", true); scores[i].text = (own ? s.Score : s.Top[i].score).ToString("N0"); names[i].color = scores[i].color = me ? Ui.Ember : s.Mate(f) ? Ui.Lume : Ui.Foam; } board.sizeDelta = new Vector2(400, 28 + 37 * (Mathf.Min(5, s.Top.Count) + (rows[5].activeSelf ? 1 : 0)));
+            float light = s.Self.Light; lightRing.fillAmount = light; bool can = light >= ArenaRules.DashCost; lightRing.color = can ? Ui.Lume : Ui.Mist.A(.6f); dashIcon.color = Ui.Foam.A(can ? 1 : .35f); flash.color = flash.color.A(Mathf.MoveTowards(flash.color.a, 0, dt * 1.6f));
+            var inp = Game.Input; bool st = inp.StickActive && !app.ArenaBusy; stick.gameObject.SetActive(st); if (st) { float k = canvas.rect.height / Screen.height; stick.position = inp.Origin; knob.anchoredPosition = Vector2.ClampMagnitude((inp.Knob - inp.Origin) * k, 100); }
+            Point(s); hintT -= dt; if (hintT < -1.5f && hints.Count > 0) { var (key, text) = hints.Dequeue(); Save.seenHints.Add(key); hint.Say(text); var want = hint.GetPreferredValues(hint.text, 1000, 0); hintBox.sizeDelta = new Vector2(Mathf.Min(1000, want.x) + 84, Mathf.Max(84, want.y + 40)); hintT = 5.5f; } hintG.alpha = Mathf.MoveTowards(hintG.alpha, hintT > 0 ? 1 : 0, dt * 4);
+            sayT -= dt; if (sayT <= 0 && news.Count > 0) { say.Say(news.Dequeue(), true); sayT = 1.9f; } sayG.alpha = Mathf.MoveTowards(sayG.alpha, sayT > .25f ? 1 : 0, dt * 5); if (s.Lost) lost.Say("Lost the line. Finding your fish again"); lostG.alpha = Mathf.MoveTowards(lostG.alpha, s.Lost ? 1 : 0, dt * 4);
+        }
+        /// <summary>Team mates out of sight show as their faces at the edge of the screen.</summary>
+        void Point(ArenaSession s)
+        {
+            int n = 0; var cam = Game.Cam; float w = Root.rect.width * .5f - 80, h = Root.rect.height * .5f - 80; if (s.Me != null) foreach (var f in s.All.Values)
+            {
+                if (n >= arrows.Count || !s.Mate(f) || f.body == null) continue; var v = cam.WorldToViewportPoint(new Vector3(f.pos.x, f.pos.y, 0)); if (v.x is > .02f and < .98f && v.y is > .02f and < .98f) continue; var (r, face) = arrows[n++]; r.gameObject.SetActive(true); face.sprite = Cat.heroes[f.hero].species.portrait; r.anchoredPosition = new Vector2(Mathf.Clamp((v.x - .5f) * Root.rect.width, -w, w), Mathf.Clamp((v.y - .5f) * Root.rect.height, v.x > .5f ? -h + 270 : -h + 60, h - 260));
+            }
+            for (; n < arrows.Count; n++) arrows[n].r.gameObject.SetActive(false);
+        }
+    }
+
+    public sealed class ArenaLeave : Screen_
+    {
+        readonly TextMeshProUGUI code; public ArenaLeave(App a, Transform p) : base(a, p, "ArenaLeave") { Scrim(.45f); var c = Panel(Ui.CC, 0, 0, 760, 640, .98f); Ui.Text(c, "The sea does not pause", 52, Ui.Glow, Ui.TC, 0, -40, 700, 70, TextAlignmentOptions.Center, true); code = Ui.Text(c, "", 32, Ui.Ember, Ui.TC, 0, -118, 660, 44, TextAlignmentOptions.Center); Ui.Button(c, "Keep swimming", Ui.Style.Primary, Ui.TC, 0, -196, 540, 116, Hide); Ui.Button(c, "Settings", Ui.Style.Quiet, Ui.TC, 0, -342, 540, 92, () => app.Settings.Show()); Ui.Button(c, "Leave the sea", Ui.Style.Quiet, Ui.TC, 0, -458, 540, 92, () => app.LeaveArena()); }
+        public override void Refresh() => code.Say(app.Arena && app.Arena.Code > 0 ? Loc.F("Team code {0}", app.Arena.Code) : "Others can still eat you");
+    }
+
+    public sealed class ArenaEnd : Screen_
+    {
+        readonly RectTransform c; public ArenaEnd(App a, Transform p) : base(a, p, "ArenaEnd") { Scrim(.55f); c = Panel(Ui.CC, 0, 0, 1240, 720, .97f); }
+        public override void Refresh()
+        {
+            var s = app.Arena; Ui.Clear(c); if (!s) return; Ui.Text(c, s.EndBy == null ? "You were eaten" : Loc.F("{0} ate you", s.EndBy), 68, Ui.Glow, Ui.TC, 0, -64, 1160, 90, TextAlignmentOptions.Center, true); Ui.Text(c, s.EndRecord ? "A new personal best." : Loc.F("Your best is {0:N0}.", Save.arenaBest), 34, Ui.Foam, Ui.TC, 0, -164, 1000, 50, TextAlignmentOptions.Center);
+            Stat(0, s.EndBest.ToString("N0"), "Most light"); Stat(1, s.EndRank.ToString(), "Place"); Stat(2, s.EndEaten.ToString(), "Fish eaten"); Stat(3, Ui.Time(s.EndSeconds), "Time"); var r = Ui.Box(c, "Pearls", Ui.TC, 0, -420, 260, 64); Ui.Icon(r, Cat.pearl, Color.white, Ui.CL, 30, 0, 48); Ui.Text(r, "+" + s.EndPearls, 44, Ui.Glow, Ui.CR, -24, 0, 150, 60, TextAlignmentOptions.Right, true);
+            Ui.Button(c, s.Code > 0 ? "Back to the team" : "Swim again", Ui.Style.Primary, Ui.BC, 0, 56, 500, 124, () => s.Go()); Ui.Button(c, "Leave", Ui.Style.Quiet, Ui.BL, 60, 72, 260, 92, () => app.LeaveArena());
+        }
+        void Stat(int i, string v, string n) { float x = (i - 1.5f) * 280; Ui.Text(c, v, 64, Ui.Ember, Ui.TC, x, -246, 270, 80, TextAlignmentOptions.Center, true); Ui.Text(c, n, 28, Ui.Mist, Ui.TC, x, -330, 270, 40, TextAlignmentOptions.Center); }
+    }
+}

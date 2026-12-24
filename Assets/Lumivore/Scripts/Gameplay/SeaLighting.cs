@@ -25,5 +25,5 @@ namespace Lumivore
         }
     }
 
-    public static class World { public const float HalfWidth = 37, Bottom = -12.6f, Top = 15f, /* where water meets air */ Line = Top + 1.6f; public static Vector2 Clamp(Vector2 p, float pad) => new(Mathf.Clamp(p.x, -HalfWidth + pad, HalfWidth - pad), Mathf.Clamp(p.y, Bottom + pad * .5f, Top - pad * .5f)); }
+    public static class World { public const float Reef = 37; /* the open sea is wider */ public static float HalfWidth = Reef; public const float Bottom = -12.6f, Top = 15f, /* where water meets air */ Line = Top + 1.6f; public static Vector2 Clamp(Vector2 p, float pad) => new(Mathf.Clamp(p.x, -HalfWidth + pad, HalfWidth - pad), Mathf.Clamp(p.y, Bottom + pad * .5f, Top - pad * .5f)); }
 }
