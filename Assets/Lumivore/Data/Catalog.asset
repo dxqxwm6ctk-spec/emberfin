@@ -495,6 +495,7 @@ MonoBehaviour:
   back: {fileID: 21300000, guid: 8df6d89bb5efcb444b9482dfa9ec0bcc, type: 3}
   gear: {fileID: 21300000, guid: c7cd2b1433eef9e4ab155983b25d77c9, type: 3}
   locked: {fileID: 21300000, guid: e738977056a87604db3a8954fa2a8101, type: 3}
+  crown: {fileID: 21300000, guid: 1ff9d1010ff04839aa2b7ab4fb88cc6f, type: 3}
   splash: {fileID: 32900000, guid: be6d79508c1b393498c4fcaf73556bfa, type: 3}
   deep: {fileID: 11400000, guid: d92fad748da2a054bb9586200ec00180, type: 2}
   menuMusic: {fileID: 8300000, guid: 542f65f65e4a8064eb27e967d2b604f7, type: 3}

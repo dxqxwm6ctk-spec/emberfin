@@ -8,13 +8,13 @@ namespace Lumivore
     /// <summary>The door to the open sea: alone, with a new team, or with a friend's code.</summary>
     public sealed class ArenaGate : Screen_
     {
-        readonly TextMeshProUGUI name, best, note, writeText; readonly GameObject another; string typed; bool typing; TouchScreenKeyboard touch; readonly GameObject noteBox; public string Note;
+        readonly TextMeshProUGUI name, best, crowns, note, writeText; readonly RectTransform crownBox; readonly GameObject another; string typed; bool typing; TouchScreenKeyboard touch; readonly GameObject noteBox; public string Note;
         public ArenaGate(App a, Transform p) : base(a, p, "ArenaGate")
         {
             Ui.Round(Root, Cat.back, Ui.TL, 48, -40, 96, () => { Write(false); app.Home_(); }); var c = Ui.Box(Root, "Column", Ui.CL, 110, -20, 860, 760); Ui.Text(c, "Open sea", 150, Ui.Glow, Ui.TL, -4, 0, 960, 170, TextAlignmentOptions.Left, true);
             Ui.Text(c, "Every fish here is someone. Eat the small, flee the big, and leap out of the water when nothing else will save you.", 34, Ui.Foam, Ui.TL, 0, -196, 800, 140, TextAlignmentOptions.TopLeft);
             var n = Ui.Box(c, "Name", Ui.TL, 0, -338, 788, 92); n.Paint(Ui.Abyss.A(.64f), 46, null, true); Ui.Tappable(n, () => Write(true)); Ui.Text(n, "Your name", 24, Ui.Lume, Ui.TL, 40, -12, 300, 32); name = Ui.Text(n, "", 34, Ui.Glow, Ui.TL, 40, -42, 390, 44, TextAlignmentOptions.Left, true); name.textWrappingMode = TextWrappingModes.NoWrap; another = Ui.Button(n, "Another", Ui.Style.Quiet, Ui.CR, -10, 0, 170, 72, () => { ArenaNames.Roll(); Refresh(); }).gameObject; writeText = Ui.Button(n, "Write", Ui.Style.Quiet, Ui.CR, -190, 0, 150, 72, () => Write(!typing)).GetComponentInChildren<TextMeshProUGUI>();
-            Ui.Button(c, "Swim", Ui.Style.Primary, Ui.TL, 0, -458, 400, 124, () => { Write(false); app.JoinArena(ArenaMode.Solo); }); best = Ui.Text(c, "", 30, Ui.Lume, Ui.TL, 428, -500, 420, 44);
+            Ui.Button(c, "Swim", Ui.Style.Primary, Ui.TL, 0, -458, 400, 124, () => { Write(false); app.JoinArena(ArenaMode.Solo); }); best = Ui.Text(c, "", 30, Ui.Lume, Ui.TL, 428, -500, 420, 44); crownBox = Ui.Box(c, "Crowns", Ui.TL, 428, -520, 300, 60); Ui.Icon(crownBox, Cat.crown, Color.white, Ui.CL, 0, 2, 60); crowns = Ui.Text(crownBox, "", 36, Ui.Ember, Ui.CL, 74, 0, 200, 50, TextAlignmentOptions.Left, true);
             Ui.Button(c, "Make a team", Ui.Style.Quiet, Ui.TL, 0, -608, 380, 92, () => { Write(false); app.JoinArena(ArenaMode.Create); }); Ui.Button(c, "I have a code", Ui.Style.Quiet, Ui.TL, 408, -608, 380, 92, () => { Write(false); app.Open(app.ArenaCode); });
             var b = Ui.Box(Root, "Note", Ui.BR, -64, 64, 640, 150); b.Paint(Ui.Abyss.A(.82f), 40); note = Ui.Text(b, "", 32, Ui.Ember, Ui.CC, 0, 0, 570, 130, TextAlignmentOptions.Center); noteBox = b.gameObject;
         }
@@ -34,7 +34,7 @@ namespace Lumivore
             else if (kb != null) { if (kb.backspaceKey.wasPressedThisFrame && typed.Length > 0) typed = typed[..^1]; if (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame) { Write(false); return; } if (kb.escapeKey.wasPressedThisFrame) { Write(false, false); return; } }
             name.Say(typed + (Time.unscaledTime % 1 < .55f ? "_" : " "), true);
         }
-        public override void Refresh() { name.Say(ArenaNames.Mine, true); best.Say(Save.arenaBest > 0 ? Loc.F("Best {0:N0}", Save.arenaBest) : ""); noteBox.SetActive(!string.IsNullOrEmpty(Note)); if (noteBox.activeSelf) note.Say(Note); }
+        public override void Refresh() { name.Say(ArenaNames.Mine, true); best.Say(Save.arenaBest > 0 ? Loc.F("Best {0:N0}", Save.arenaBest) : ""); bool won = Save.arenaCrowns > 0; best.rectTransform.anchoredPosition = new Vector2(best.rectTransform.anchoredPosition.x, won ? -472 : -500); crownBox.gameObject.SetActive(won); crowns.Say(Save.arenaCrowns.ToString()); noteBox.SetActive(!string.IsNullOrEmpty(Note)); if (noteBox.activeSelf) note.Say(Note); }
     }
 
     /// <summary>Five digits on big keys. The fifth one joins.</summary>
@@ -85,14 +85,15 @@ namespace Lumivore
 
     public sealed class ArenaHud : Screen_
     {
-        readonly RectTransform canvas, stick, knob, board, hintBox, sayBox, lostBox; readonly TextMeshProUGUI score, place, hint, say, lost, team; readonly TextMeshProUGUI[] names = new TextMeshProUGUI[6], scores = new TextMeshProUGUI[6]; readonly GameObject[] rows = new GameObject[6]; readonly CanvasGroup hintG, sayG, lostG; readonly Image lightRing, dashIcon, flash; readonly List<(RectTransform r, Image face)> arrows = new(); float hintT, sayT; int shown; readonly Queue<(string key, string text)> hints = new(); readonly Queue<string> news = new();
+        readonly RectTransform canvas, stick, knob, board, hintBox, sayBox, lostBox; readonly TextMeshProUGUI score, place, clock, hint, say, lost, team; readonly RectTransform placeBox, clockBox, kingArrow; readonly Image[] crowns = new Image[6]; int ticked; readonly TextMeshProUGUI[] names = new TextMeshProUGUI[6], scores = new TextMeshProUGUI[6]; readonly GameObject[] rows = new GameObject[6]; readonly CanvasGroup hintG, sayG, lostG; readonly Image lightRing, dashIcon, flash; readonly List<(RectTransform r, Image face)> arrows = new(); float hintT, sayT; int shown; readonly Queue<(string key, string text)> hints = new(); readonly Queue<string> news = new();
         public ArenaHud(App a, Transform p, RectTransform canvasRoot) : base(a, p, "ArenaHud")
         {
             Ui.KeepSides = true; canvas = canvasRoot; var fr = Ui.Fill(Root, "Flash", -300); flash = fr.Paint(Ui.Threat.A(0), 0, Cat.vignette); flash.preserveAspect = false; stick = Ui.Box(Root, "Stick", Ui.BL, 0, 0, 270, 270); stick.pivot = Ui.CC; stick.Paint(Ui.Foam.A(.20f), 0, Cat.ring); knob = Ui.Box(stick, "Knob", Ui.CC, 0, 0, 104, 104); knob.Paint(Ui.Foam.A(.42f), 0, Cat.disc);
-            score = Ui.Text(Root, "0", 76, Ui.Glow, Ui.TC, 0, -26, 600, 90, TextAlignmentOptions.Center, true); var pb = Ui.Box(Root, "Place", Ui.TC, 0, -112, 190, 46); pb.Paint(Ui.Abyss.A(.6f), 23); place = Ui.Text(pb, "", 28, Ui.Foam, Ui.CC, 0, 0, 190, 40, TextAlignmentOptions.Center); Shade(score); Shade(place); Ui.Round(Root, Cat.pause, Ui.TL, 48, -30, 96, () => app.ArenaLeave.Show()); team = Ui.Text(Root, "", 28, Ui.Lume, Ui.TL, 166, -58, 420, 40); Shade(team);
-            board = Ui.Box(Root, "Board", Ui.TR, -48, -30, 400, 250); board.Paint(Ui.Abyss.A(.50f), 32); for (int i = 0; i < 6; i++) { var r = Ui.Box(board, "Row", Ui.TL, 0, -14 - i * 37, 400, 36); rows[i] = r.gameObject; names[i] = Ui.Text(r, "", 24, Ui.Foam, Ui.TL, 24, 0, 260, 36); names[i].textWrappingMode = TextWrappingModes.NoWrap; scores[i] = Ui.Text(r, "", 24, Ui.Foam, Ui.TR, -24, 0, 120, 36, TextAlignmentOptions.Right); }
+            score = Ui.Text(Root, "0", 76, Ui.Glow, Ui.TC, 0, -26, 600, 90, TextAlignmentOptions.Center, true); var pb = Ui.Box(Root, "Place", Ui.TC, 0, -112, 190, 46); pb.Paint(Ui.Abyss.A(.6f), 23); place = Ui.Text(pb, "", 28, Ui.Foam, Ui.CC, 0, 0, 190, 40, TextAlignmentOptions.Center); Shade(score); Shade(place); placeBox = pb; clockBox = Ui.Box(Root, "Clock", Ui.TC, -106, -112, 170, 46); clockBox.Paint(Ui.Abyss.A(.6f), 23); clock = Ui.Text(clockBox, "", 30, Ui.Glow, Ui.CC, 0, 0, 170, 40, TextAlignmentOptions.Center); Shade(clock); Ui.Round(Root, Cat.pause, Ui.TL, 48, -30, 96, () => app.ArenaLeave.Show()); team = Ui.Text(Root, "", 28, Ui.Lume, Ui.TL, 166, -58, 420, 40); Shade(team);
+            board = Ui.Box(Root, "Board", Ui.TR, -48, -30, 400, 250); board.Paint(Ui.Abyss.A(.50f), 32); for (int i = 0; i < 6; i++) { var r = Ui.Box(board, "Row", Ui.TL, 0, -14 - i * 37, 400, 36); rows[i] = r.gameObject; crowns[i] = Ui.Icon(r, Cat.crown, Color.white, Ui.TL, 12, -3, 30); names[i] = Ui.Text(r, "", 24, Ui.Foam, Ui.TL, 48, 0, 240, 36); names[i].textWrappingMode = TextWrappingModes.NoWrap; scores[i] = Ui.Text(r, "", 24, Ui.Foam, Ui.TR, -24, 0, 120, 36, TextAlignmentOptions.Right); }
             var d = Ui.Box(Root, "Dash", Ui.BR, -76, 70, 204, 204); d.Paint(Ui.Trench.A(.55f), 0, Cat.disc, true); var lr = Ui.Fill(d, "Light", -6); lightRing = lr.Paint(Ui.Lume, 0, Cat.ring); lightRing.type = Image.Type.Filled; lightRing.fillMethod = Image.FillMethod.Radial360; lightRing.fillOrigin = 2; dashIcon = Ui.Icon(d, Cat.dash, Ui.Foam, Ui.CC, 0, 0, 92); d.gameObject.AddComponent<DownButton>().Down = () => Game.Input.PressDash(); d.gameObject.AddComponent<PressFeel>();
             for (int i = 0; i < 5; i++) { var r = Ui.Box(Root, "Mate", Ui.CC, 0, 0, 92, 92); r.Paint(Ui.Lume.A(.85f), 0, Cat.disc); var inner = Ui.Fill(r, "In", 6); inner.Paint(Ui.Trench, 0, Cat.disc); arrows.Add((r, Ui.Icon(r, Cat.star, Color.white, Ui.CC, 0, 0, 72))); r.gameObject.SetActive(false); }
+            kingArrow = Ui.Box(Root, "King", Ui.CC, 0, 0, 104, 104); kingArrow.Paint(Ui.Ember.A(.9f), 0, Cat.disc); var ki = Ui.Fill(kingArrow, "In", 6); ki.Paint(Ui.Trench, 0, Cat.disc); Ui.Icon(kingArrow, Cat.crown, Color.white, Ui.CC, 0, 2, 70); kingArrow.gameObject.SetActive(false);
             hintBox = Ui.Box(Root, "Hint", Ui.BC, 0, 64, 860, 84); hintBox.Paint(Ui.Abyss.A(.72f), 42); hintG = hintBox.gameObject.AddComponent<CanvasGroup>(); hint = Ui.Text(hintBox, "", 30, Ui.Foam, Ui.CC, 0, 0, 1020, 80, TextAlignmentOptions.Center); sayBox = Ui.Box(Root, "Say", Ui.TC, 0, -172, 900, 60); sayG = sayBox.gameObject.AddComponent<CanvasGroup>(); say = Ui.Text(sayBox, "", 36, Ui.Ember, Ui.CC, 0, 0, 900, 60, TextAlignmentOptions.Center, true); Shade(say);
             lostBox = Ui.Box(Root, "Lost", Ui.CC, 0, 150, 760, 90); lostBox.Paint(Ui.Abyss.A(.84f), 45); lostG = lostBox.gameObject.AddComponent<CanvasGroup>(); lost = Ui.Text(lostBox, "", 34, Ui.Ember, Ui.CC, 0, 0, 720, 80, TextAlignmentOptions.Center); hintG.alpha = sayG.alpha = lostG.alpha = 0; Ui.KeepSides = false;
         }
@@ -102,12 +103,13 @@ namespace Lumivore
         void Teach(string key, string text) { if (!Save.seenHints.Contains(key)) hints.Enqueue((key, text)); }
         public override void Refresh()
         {
-            shown = 0; hintT = sayT = 0; hintG.alpha = sayG.alpha = lostG.alpha = 0; hints.Clear(); news.Clear(); flash.color = Ui.Threat.A(0); Teach("arena_1", "Eat the small fish to grow. Teal is food, red is danger."); Teach("arena_2", "A dash uses your light and shrinks you a little."); Teach("arena_3", "Push up at the surface to leap. Nothing can touch you in the air."); Teach("arena_4", "Dash into a big fish's tail to take a bite out of it.");
+            shown = 0; hintT = sayT = 0; hintG.alpha = sayG.alpha = lostG.alpha = 0; hints.Clear(); news.Clear(); flash.color = Ui.Threat.A(0); Teach("arena_1", "Eat the small fish to grow. Teal is food, red is danger."); Teach("arena_5", "Be the biggest fish when the clock runs out and you win the round."); Teach("arena_2", "A dash uses your light and shrinks you a little."); Teach("arena_3", "Push up at the surface to leap. Nothing can touch you in the air."); Teach("arena_4", "Dash into a big fish's tail to take a bite out of it.");
         }
         public override void Tick()
         {
             var s = app.Arena; float dt = Time.unscaledDeltaTime; if (!s) return; shown = Mathf.CeilToInt(Mathf.Lerp(shown, s.Score, 1 - Mathf.Exp(-dt * 10))); if (s.Me != null) score.text = shown.ToString("N0"); place.Say(s.Rank > 0 ? Loc.F("{0} of {1}", s.Rank, s.Total) : ""); team.Say(s.Code > 0 ? Loc.F("Team {0}", s.Code) : "");
-            bool inTop = false; for (int i = 0; i < 6; i++) { bool own = i == 5 && !inTop && s.Rank > 5 && s.Me != null, on = i < s.Top.Count || own; rows[i].SetActive(on); if (!on) continue; int id = own ? s.Me.id : s.Top[i].id; s.All.TryGetValue(id, out var f); bool me = s.Me != null && id == s.Me.id; inTop |= me; string n = f?.name ?? ""; names[i].Say(n == "" ? "" : $"{(own ? s.Rank : i + 1)}. {n}", true); scores[i].text = (own ? s.Score : s.Top[i].score).ToString("N0"); names[i].color = scores[i].color = me ? Ui.Ember : s.Mate(f) ? Ui.Lume : Ui.Foam; } board.sizeDelta = new Vector2(400, 28 + 37 * (Mathf.Min(5, s.Top.Count) + (rows[5].activeSelf ? 1 : 0)));
+            float left = s.Left; bool timed = s.HasRounds && !s.Bell; clockBox.gameObject.SetActive(timed); placeBox.anchoredPosition = new Vector2(timed ? 96 : 0, -112); if (timed) { int sec = Mathf.CeilToInt(left); clock.text = Ui.Time(sec); bool hot = sec <= 30; clock.color = hot ? Ui.Ember : Ui.Glow; clockBox.localScale = Vector3.one * (hot ? 1 + .14f * Mathf.Repeat(left, 1) : 1); if (sec != ticked) { if (ticked > sec) { if (sec == 60) Say(Loc.T("One minute left")); if (sec == 30) Say(Loc.T("Thirty seconds left")); if (sec is > 0 and <= 10) AudioDirector.Play("tap", .7f, sec <= 3 ? 1.5f : 1.1f); } ticked = sec; } }
+            bool inTop = false; for (int i = 0; i < 6; i++) { bool own = i == 5 && !inTop && s.Rank > 5 && s.Me != null, on = i < s.Top.Count || own; rows[i].SetActive(on); if (!on) continue; int id = own ? s.Me.id : s.Top[i].id; s.All.TryGetValue(id, out var f); bool me = s.Me != null && id == s.Me.id; inTop |= me; crowns[i].enabled = id == s.King; string n = f?.name ?? ""; names[i].Say(n == "" ? "" : $"{(own ? s.Rank : i + 1)}. {n}", true); scores[i].text = (own ? s.Score : s.Top[i].score).ToString("N0"); names[i].color = scores[i].color = me ? Ui.Ember : s.Mate(f) ? Ui.Lume : Ui.Foam; } board.sizeDelta = new Vector2(400, 28 + 37 * (Mathf.Min(5, s.Top.Count) + (rows[5].activeSelf ? 1 : 0)));
             float light = s.Self.Light; lightRing.fillAmount = light; bool can = light >= ArenaRules.DashCost; lightRing.color = can ? Ui.Lume : Ui.Mist.A(.6f); dashIcon.color = Ui.Foam.A(can ? 1 : .35f); flash.color = flash.color.A(Mathf.MoveTowards(flash.color.a, 0, dt * 1.6f));
             var inp = Game.Input; bool st = inp.StickActive && !app.ArenaBusy; stick.gameObject.SetActive(st); if (st) { float k = canvas.rect.height / Screen.height; stick.position = inp.Origin; knob.anchoredPosition = Vector2.ClampMagnitude((inp.Knob - inp.Origin) * k, 100); }
             Point(s); hintT -= dt; if (hintT < -1.5f && hints.Count > 0) { var (key, text) = hints.Dequeue(); Save.seenHints.Add(key); hint.Say(text); var want = hint.GetPreferredValues(hint.text, 1000, 0); hintBox.sizeDelta = new Vector2(Mathf.Min(1000, want.x) + 84, Mathf.Max(84, want.y + 40)); hintT = 5.5f; } hintG.alpha = Mathf.MoveTowards(hintG.alpha, hintT > 0 ? 1 : 0, dt * 4);
@@ -118,9 +120,11 @@ namespace Lumivore
         {
             int n = 0; var cam = Game.Cam; float w = Root.rect.width * .5f - 80, h = Root.rect.height * .5f - 80; if (s.Me != null) foreach (var f in s.All.Values)
             {
-                if (n >= arrows.Count || !s.Mate(f) || f.body == null) continue; var v = cam.WorldToViewportPoint(new Vector3(f.pos.x, f.pos.y, 0)); if (v.x is > .02f and < .98f && v.y is > .02f and < .98f) continue; var (r, face) = arrows[n++]; r.gameObject.SetActive(true); face.sprite = Cat.heroes[f.hero].species.portrait; r.anchoredPosition = new Vector2(Mathf.Clamp((v.x - .5f) * Root.rect.width, -w, w), Mathf.Clamp((v.y - .5f) * Root.rect.height, v.x > .5f ? -h + 270 : -h + 60, h - 260));
+                if (n >= arrows.Count || f.id == s.King || !s.Mate(f) || f.body == null) continue; var v = cam.WorldToViewportPoint(new Vector3(f.pos.x, f.pos.y, 0)); if (v.x is > .02f and < .98f && v.y is > .02f and < .98f) continue; var (r, face) = arrows[n++]; r.gameObject.SetActive(true); face.sprite = Cat.heroes[f.hero].species.portrait; r.anchoredPosition = new Vector2(Mathf.Clamp((v.x - .5f) * Root.rect.width, -w, w), Mathf.Clamp((v.y - .5f) * Root.rect.height, v.x > .5f ? -h + 270 : -h + 60, h - 260));
             }
             for (; n < arrows.Count; n++) arrows[n].r.gameObject.SetActive(false);
+            // the king is marked wherever they are: that is the price of the crown
+            bool far = false; if (s.Me != null && s.King != 0 && s.King != s.Me.id) { var at = s.All.TryGetValue(s.King, out var k) && k.shown ? k.pos : s.KingAt; var v = cam.WorldToViewportPoint(new Vector3(at.x, at.y, 0)); far = !(v.x is > .02f and < .98f && v.y is > .02f and < .98f); if (far) kingArrow.anchoredPosition = new Vector2(Mathf.Clamp((v.x - .5f) * Root.rect.width, -w, w), Mathf.Clamp((v.y - .5f) * Root.rect.height, v.x > .5f ? -h + 270 : -h + 60, h - 260)); } if (kingArrow.gameObject.activeSelf != far) kingArrow.gameObject.SetActive(far);
         }
     }
 
@@ -140,5 +144,28 @@ namespace Lumivore
             Ui.Button(c, s.Code > 0 ? "Back to the team" : "Swim again", Ui.Style.Primary, Ui.BC, 0, 56, 500, 124, () => s.Go()); Ui.Button(c, "Leave", Ui.Style.Quiet, Ui.BL, 60, 72, 260, 92, () => app.LeaveArena());
         }
         void Stat(int i, string v, string n) { float x = (i - 1.5f) * 280; Ui.Text(c, v, 64, Ui.Ember, Ui.TC, x, -246, 270, 80, TextAlignmentOptions.Center, true); Ui.Text(c, n, 28, Ui.Mist, Ui.TC, x, -330, 270, 40, TextAlignmentOptions.Center); }
+    }
+
+    /// <summary>The prize giving between two rounds: three winners on their steps, and how this player did.</summary>
+    public sealed class ArenaPodium : Screen_
+    {
+        readonly RectTransform c; readonly TextMeshProUGUI next; RectTransform[] step = new RectTransform[3]; float shownAt; int popped;
+        public ArenaPodium(App a, Transform p) : base(a, p, "ArenaPodium") { Scrim(.86f); c = Ui.Fill(Root, "Card"); next = Ui.Text(Root, "", 34, Ui.Foam, Ui.BC, 0, 60, 900, 48, TextAlignmentOptions.Center); Ui.Button(Root, "Leave", Ui.Style.Quiet, Ui.BL, 60, 48, 240, 84, () => app.LeaveArena()); }
+        public override void Refresh()
+        {
+            var s = app.Arena; Ui.Clear(c); step = new RectTransform[3]; shownAt = Time.unscaledTime; popped = 0; if (!s || s.Winners.Count == 0) return; Ui.Text(c, "", 72, Ui.Glow, Ui.TC, 0, -44, 1500, 96, TextAlignmentOptions.Center, true).Say(s.BellPlace == 1 ? Loc.T("You win the round") : Loc.F("{0} wins the round", s.Winners[0].name), true); Ui.KeepSides = true;
+            for (int i = 0; i < 3 && i < s.Winners.Count; i++)
+            {
+                var w = s.Winners[i]; float high = i == 0 ? 330 : i == 1 ? 256 : 196, x = i == 0 ? 0 : i == 1 ? -370 : 370, face = i == 0 ? 250 : 200; bool me = i + 1 == s.BellPlace; var r = step[i] = Ui.Box(c, "Step", Ui.BC, x, 232, 350, high + face); r.localScale = Vector3.zero; var b = Ui.Box(r, "Block", Ui.BC, 0, 0, 350, high); bool top = i == 0; b.Paint(top ? Ui.Ember : Color.Lerp(Ui.Trench, Ui.Lume, .12f), 36);
+                Ui.Text(b, (i + 1).ToString(), 60, top ? Ui.Abyss : Ui.Mist, Ui.TC, 0, -14, 200, 70, TextAlignmentOptions.Center, true); var n = Ui.Text(b, "", 30, top ? Ui.Abyss : me ? Ui.Ember : Ui.Foam, Ui.TC, 0, -88, 336, 38, TextAlignmentOptions.Center); n.textWrappingMode = TextWrappingModes.NoWrap; n.Say(w.name, true); Ui.Text(b, "", 34, top ? Ui.Abyss : Ui.Glow, Ui.TC, 0, -126, 330, 42, TextAlignmentOptions.Center, true).text = w.score.ToString("N0");
+                Ui.Icon(r, Cat.heroes[w.hero].species.portrait, Color.white, Ui.BC, 0, high - face * .20f, face); if (top) Ui.Icon(r, Cat.crown, Color.white, Ui.BC, 34, high + face * .42f, 140);
+            }
+            Ui.KeepSides = false; var l = Ui.Box(c, "You", Ui.BC, 0, 132, 1000, 70); bool here = s.BellPlace > 0, paid = s.BellPearls > 0; Ui.Text(l, here ? Loc.F("Your place: {0} of {1}", s.BellPlace, s.BellTotal) : Loc.T("The next round is yours to win"), 38, Ui.Lume, Ui.CC, paid ? -110 : 0, 0, 640, 56, TextAlignmentOptions.Center); if (paid) { Ui.Icon(l, Cat.pearl, Color.white, Ui.CC, 190, 0, 50); Ui.Text(l, "", 42, Ui.Glow, Ui.CC, 290, 0, 130, 56, TextAlignmentOptions.Left, true).text = "+" + s.BellPearls; }
+        }
+        public override void Tick()
+        {
+            var s = app.Arena; if (!s) return; next.Say(Loc.F("Next round in {0}", Mathf.CeilToInt(s.Left))); float t = Time.unscaledTime - shownAt;
+            for (int i = 0; i < 3; i++) { if (!step[i]) continue; float k = Mathf.Clamp01((t - (2 - i) * .35f - .15f) / .4f); if (k > 0 && (popped & 1 << i) == 0) { popped |= 1 << i; AudioDirector.Play("chain_" + (6 - i * 2), .5f); } k = 1 - k; step[i].localScale = Vector3.one * Mathf.Max(0, 1 - k * k * (1 + 2.4f * k - 2.4f)); }
+        }
     }
 }

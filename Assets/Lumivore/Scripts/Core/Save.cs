@@ -20,7 +20,7 @@ namespace Lumivore
         public List<string> missions = new(); public List<int> missionBase = new();
         public float music = .8f, sfx = 1; public bool haptics = true, reducedMotion;
         public List<string> deepFound = new(); public int deepBest; public float deepGrown; public bool deepGarden;
-        public int arenaA = -1, arenaB, arenaNum, arenaBest; public string arenaName = ""; /* typed; empty means the rolled one */
+        public int arenaA = -1, arenaB, arenaNum, arenaBest, arenaCrowns; public string arenaName = ""; /* typed; empty means the rolled one */
         public int[] deepUp = new int[4]; public int deepPages, deepDay; public bool deepDayDone, deepBell; public List<string> deepMoments = new(); public List<DeepShot> deepShots = new();
 
         public int Stat(string k) { int i = statKeys.IndexOf(k); return i < 0 ? 0 : statValues[i]; }

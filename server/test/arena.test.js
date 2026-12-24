@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import WebSocket from 'ws';
 import { start } from '../src/index.js';
-import { Room, SAFE } from '../src/room.js';
+import { Room, SAFE, ROUND, PODIUM } from '../src/room.js';
 import { think, newMind, MERCY } from '../src/bots.js';
 import { World, sizeOf, START_MASS, TICK, LEAP_ROLL } from '../src/rules.js';
 import { Mode, Out } from '../src/wire.js';
@@ -38,6 +38,13 @@ test('a newcomer can eat the smallest fish at once, and they are put back', () =
 test('typed names keep readable letters and drop the rest', () => {
   for (const [a, b] of [['Hasan', 'Hasan'], ['  أبو   حسن  ', 'أبو حسن'], ['<size=99>Bob', 'size99Bob'], ['José ١٢', 'Jose 12'], ['a😀', ''], ['', ''], ['Abcdefghijklmnopq', 'Abcdefghijklmn'], ['fuck you', ''], ['F.u.c.k', ''], ['sh1t', ''], ['كس', ''], ['الكس', ''], ['كسلان', 'كسلان'], ['Scunthorpe', 'Scunthorpe'], ['Essex', 'Essex'], ['Moussa', 'Moussa'], ['نيكول', 'نيكول'], ['Dickson', 'Dickson']]) assert.equal(clean(a), b, a);
 });
+test('the biggest fish wears the crown, the bell stops the eating, and everyone starts small again', () => {
+  const r = quiet(), got = [], c = { send: m => got.push(m) }, a = put(r, 90, 0, 0), b = put(r, 15, 30, 0), z = put(r, 40, -30, 0); r.clients.add(c); c.fish = b; b.client = c; b.eaten = 2; const last = t => got.filter(m => m[0] === t).at(-1);
+  r.step(TICK); assert.equal(r.king, a); const m = last(Out.round); assert.equal(m[1], 0); assert.equal(m.readUInt16LE(6), a.id); assert.ok(m.readUInt16LE(2) > (ROUND - 1) * 10);
+  a.mass = 12; z.mass = 13; r.boardIn = 0; r.step(TICK); assert.equal(r.king, null, 'nobody is big enough yet'); a.mass = 90; z.mass = 40;
+  r.left = TICK / 2; r.step(TICK); assert.ok(r.over); const p = last(Out.podium); assert.equal(p[4], 3, 'place'); assert.equal(p.readUInt16LE(13), 2, 'eaten'); assert.equal(p[15], 3, 'three winners'); assert.equal(p.readUInt16LE(16), a.id); assert.equal(last(Out.round)[1], 1);
+  Object.assign(b, { x: a.x + a.size * 0.4, y: a.y }); r.contact(a, b); assert.ok(r.fish.has(b.id), 'nobody is eaten at the prize giving'); r.grow(a, 50); assert.equal(a.mass, 90);
+  for (let i = 0; i < PODIUM / TICK + 2; i++) r.step(TICK); assert.ok(!r.over); assert.equal(r.number, 2); for (const f of [a, b, z]) { assert.ok(f.mass < START_MASS * 1.5); assert.equal(f.eaten, 0); } assert.ok(r.left > ROUND - 1); });
 test('over the wire', async t => {
   const s = await start(0, '127.0.0.1');
   await t.test('playing alone goes straight in and gets snapshots', async () => { const a = player(s.port, Mode.solo); await until(() => a.count[Out.snapshot] > 5, 'snapshots'); assert.ok(a.id > 0); assert.ok(a.got[Out.board]); a.ws.close(1000); });
@@ -45,6 +52,10 @@ test('over the wire', async t => {
     const a = player(s.port, Mode.create, 0, 0, { name: 'أبو حسن' }); await until(() => a.code, 'code'); const b = player(s.port, Mode.join, a.code, 0, { name: '' }); await until(() => a.members === 2, 'two waiting');
     assert.ok(b.got[Out.mates].toString().includes('أبو حسن')); a.go(); await until(() => a.id && b.id, 'all in'); const late = player(s.port, Mode.solo, 0, 0, { name: 'Late Fish' }); await until(() => late.id && b.got[Out.names]?.toString().includes('Late Fish'), 'the newcomer is named');
     assert.ok(late.got[Out.names].toString().includes('أبو حسن')); for (const p of [a, b, late]) p.ws.close(1000); await new Promise(r => setTimeout(r, 100));
+  });
+  await t.test('the round clock and the winners reach every player, also one who comes in late', async () => {
+    const a = player(s.port, Mode.solo, 0, 0, { name: 'Hasan' }); await until(() => a.got[Out.round] && a.id, 'clock'); const r = [...s.rooms.values()].find(x => x.fish.has(a.id)); r.fish.get(a.id).mass = 900; r.left = 0.01; await until(() => a.got[Out.podium], 'winners'); const p = a.got[Out.podium]; assert.equal(p[4], 1); assert.equal(p.readUInt16LE(16), a.id); assert.ok(p.toString().includes('Hasan'));
+    const late = player(s.port, Mode.solo); await until(() => late.got[Out.podium], 'late one sees them'); assert.equal(late.got[Out.podium][4], 0); r.left = 0.01; await until(() => a.got[Out.round][1] === 0, 'next round'); assert.ok(r.fish.get(a.id).mass < 30); for (const x of [a, late]) x.ws.close(1000); await new Promise(q => setTimeout(q, 100));
   });
   await t.test('saying goodbye takes the fish out at once', async () => { const a = player(s.port, Mode.solo), b = player(s.port, Mode.solo); await until(() => a.id && b.id, 'in'); b.ws.send(Buffer.from([6])); await until(() => a.got[Out.leave]?.readUInt16LE(1) === b.id && b.closed === 1000, 'gone'); a.ws.close(1000); });
   await t.test('a team waits for its leader, then shares one sea', async () => {
