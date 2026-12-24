@@ -165,11 +165,12 @@ namespace Lumivore
 
     public sealed class SettingsScreen : Screen_
     {
-        readonly RectTransform panel; public Action Back;
+        readonly RectTransform panel; public Action Back; bool failed;
         public SettingsScreen(App a, Transform p) : base(a, p, "Settings") { Scrim(); panel = Panel(Ui.CC, 0, 0, 920, 840, .98f); }
         public override void Refresh()
         {
-            Ui.Clear(panel); Ui.Text(panel, "Settings", 64, Ui.Glow, Ui.TL, 60, -48, 600, 76, TextAlignmentOptions.Left, true); Slide(-168, "Music", Save.music, v => Save.music = v); Slide(-268, "Sound", Save.sfx, v => Save.sfx = v); Toggle(-368, "Vibration", Save.haptics, v => Save.haptics = v); Toggle(-468, "Less camera motion", Save.reducedMotion, v => Save.reducedMotion = v); Languages(-576);
+            bool choice = Ads.CanChoose; if (!choice) Ads.CheckChoice(() => { if (Open) Refresh(); }); panel.sizeDelta = new Vector2(920, choice ? 946 : 840); Ui.Clear(panel); Ui.Text(panel, "Settings", 64, Ui.Glow, Ui.TL, 60, -48, 600, 76, TextAlignmentOptions.Left, true); Slide(-168, "Music", Save.music, v => Save.music = v); Slide(-268, "Sound", Save.sfx, v => Save.sfx = v); Toggle(-368, "Vibration", Save.haptics, v => Save.haptics = v); Toggle(-468, "Less camera motion", Save.reducedMotion, v => Save.reducedMotion = v); Languages(-576);
+            if (choice) { Ui.Text(panel, "Ad privacy choices", 34, Ui.Foam, Ui.TL, 60, -682, 400, 72, TextAlignmentOptions.Left); Ui.Button(panel, failed ? "Try again" : "Change", Ui.Style.Quiet, Ui.TR, -60, -680, 300, 76, () => Ads.Choose(ok => { failed = !ok; if (Open) Refresh(); })); }
             Ui.Button(panel, "Privacy policy", Ui.Style.Quiet, Ui.BC, -205, 52, 380, 92, () => Application.OpenURL("https://dxqxwm6ctk-spec.github.io/emberfin/privacy.html")); Ui.Button(panel, "Done", Ui.Style.Primary, Ui.BC, 205, 44, 380, 108, () => { SaveService.Write(); Hide(); Back?.Invoke(); });
         }
         /// <summary>Each language is written in itself, so it can be found from the other one.</summary>

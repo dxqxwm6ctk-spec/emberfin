@@ -65,7 +65,21 @@ namespace Lumivore
             MobileAds.SetiOSAppPauseOnBackground(true); MobileAds.SetRequestConfiguration(new RequestConfiguration { MaxAdContentRating = MaxAdContentRating.G });
             MobileAds.Initialize(s => Main(() => { if (s == null) { Failed("did not start"); return; } started = true; Debug.Log("[Ads] started"); Fetch(); }));
         }
-        static void Fetch() => RewardedAd.Load(Application.platform == RuntimePlatform.IPhonePlayer ? TestApple : TestAndroid, new AdRequest(), (a, e) => Main(() =>
+        /// <summary>Only where the law gives a choice, and only once the player has been asked: before that there is nothing to change.</summary>
+        public static bool CanChoose => ConsentInformation.PrivacyOptionsRequirementStatus == PrivacyOptionsRequirementStatus.Required;
+        /// <summary>Google forgets whether a choice is needed each launch. Asks again quietly, and never for a player who has not opened the shop.</summary>
+        public static void CheckChoice(Action changed)
+        {
+            if (CanChoose || ConsentInformation.ConsentStatus is not (ConsentStatus.Required or ConsentStatus.Obtained)) return;
+            MobileAdsEventExecutor.Initialize(); ConsentInformation.Update(new ConsentRequestParameters(), e => Main(() => { if (e != null) Debug.Log($"[Ads] consent: {e.Message}"); else if (CanChoose) changed(); }));
+        }
+        /// <summary>Google's own form. An ad fetched under the old answer is thrown away.</summary>
+        public static void Choose(Action<bool> done)
+        {
+            MobileAdsEventExecutor.Initialize(); ConsentForm.ShowPrivacyOptionsForm(e => Main(() => { if (e != null) Debug.Log($"[Ads] choices: {e.Message}"); else if (State == AdState.Ready) Drop(); done(e == null); }));
+        }
+        static void Fetch() { if (ConsentInformation.CanRequestAds()) Request(); else Failed("no consent"); }
+        static void Request() => RewardedAd.Load(Application.platform == RuntimePlatform.IPhonePlayer ? TestApple : TestAndroid, new AdRequest(), (a, e) => Main(() =>
         {
             if (e != null || a == null) { Failed($"none: {e?.GetMessage()}"); return; }
             ad = a; State = AdState.Ready; Debug.Log("[Ads] ready");
@@ -79,6 +93,7 @@ namespace Lumivore
             State = AdState.Showing; ad.Show(_ => Main(() => { Debug.Log("[Ads] earned"); Pay(); }));
         }
 #else
+        public static bool CanChoose => Offered; public static void CheckChoice(Action changed) { } public static void Choose(Action<bool> done) => done(PlaytestBot.Arg("ad") != "none");
         // Playtests on a computer: "-ad ok" always has one, "-ad none" never does
         static void Load() { if (PlaytestBot.Arg("ad") == "none") Failed("none"); else State = AdState.Ready; }
         public static void Watch() { if (State != AdState.Ready || Left <= 0) return; Pay(); State = AdState.Off; }
