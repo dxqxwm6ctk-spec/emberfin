@@ -1,6 +1,6 @@
 // The binary messages. Little-endian throughout; ArenaWire.cs is the other half.
-export const In = { hello: 1, input: 2, ping: 3, go: 4, name: 5 };
-export const Out = { welcome: 10, snapshot: 11, join: 12, leave: 13, fry: 14, gulp: 15, kill: 16, dead: 17, pong: 18, board: 19, bite: 20, lobby: 21, names: 22, mates: 23 };
+export const In = { hello: 1, input: 2, ping: 3, go: 4, name: 5, bye: 6 };
+export const Out = { welcome: 10, snapshot: 11, join: 12, leave: 13, fry: 14, gulp: 15, kill: 16, dead: 17, pong: 18, board: 19, bite: 20, lobby: 21, names: 22, mates: 23, refused: 24 };
 const q = v => Math.max(-32767, Math.min(32767, Math.round(v * 100)));
 
 /** How a player arrives: alone, opening a team, joining one by code, or coming back after a dropped line. */
@@ -27,6 +27,8 @@ export const gulp = list => { const w = new Writer(8 + list.length * 4).u8(Out.g
 export const kill = (v, k, x, y) => new Writer(16).u8(Out.kill).u16(v).u16(k).pos(x).pos(y).done();
 export const bite = (v, k, x, y) => new Writer(16).u8(Out.bite).u16(v).u16(k).pos(x).pos(y).done();
 export const dead = d => new Writer(24).u8(Out.dead).u16(d.killer).u8(d.rank).u32(d.best).u16(d.eaten).u16(d.seconds).done();
+/** Why the line is about to close. Render's proxy does not pass close codes on, so the reason travels as a message too. */
+export const refused = code => Buffer.from([Out.refused, code - 4000]);
 export const pong = t => new Writer(8).u8(Out.pong).u32(t).done();
 export const board = (humans, total, rank, top) => { const w = new Writer(48).u8(Out.board).u8(humans).u8(total).u8(rank).u8(top.length); for (const f of top) w.u16(f.id).u32(scoreOf(f)); return w.done(); };
 /** The waiting room. Flags: 1 leader, 2 you, 4 already swimming. */
@@ -52,6 +54,7 @@ export function read(b) {
     case In.ping: return b.length === 5 ? { t: In.ping, at: b.readUInt32LE(1) } : null;
     case In.go: return b.length === 1 ? { t: In.go } : null;
     case In.name: return b.length <= 121 ? { t: In.name, name: b.toString('utf8', 1) } : null;
+    case In.bye: return b.length === 1 ? { t: In.bye } : null;
     default: return null;
   }
 }

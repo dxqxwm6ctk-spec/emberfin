@@ -46,6 +46,7 @@ test('over the wire', async t => {
     assert.ok(b.got[Out.mates].toString().includes('أبو حسن')); a.go(); await until(() => a.id && b.id, 'all in'); const late = player(s.port, Mode.solo, 0, 0, { name: 'Late Fish' }); await until(() => late.id && b.got[Out.names]?.toString().includes('Late Fish'), 'the newcomer is named');
     assert.ok(late.got[Out.names].toString().includes('أبو حسن')); for (const p of [a, b, late]) p.ws.close(1000); await new Promise(r => setTimeout(r, 100));
   });
+  await t.test('saying goodbye takes the fish out at once', async () => { const a = player(s.port, Mode.solo), b = player(s.port, Mode.solo); await until(() => a.id && b.id, 'in'); b.ws.send(Buffer.from([6])); await until(() => a.got[Out.leave]?.readUInt16LE(1) === b.id && b.closed === 1000, 'gone'); a.ws.close(1000); });
   await t.test('a team waits for its leader, then shares one sea', async () => {
     const a = player(s.port, Mode.create); await until(() => a.code, 'code'); assert.ok(a.code >= 10000 && a.code < 100000); const b = player(s.port, Mode.join, a.code), c = player(s.port, Mode.join, a.code); await until(() => a.members === 3, 'three waiting'); b.go(); await new Promise(r => setTimeout(r, 150)); assert.equal(b.id, undefined, 'only the leader starts');
     a.go(); await until(() => a.id && b.id && c.id, 'all in'); const room = [...s.rooms.values()].find(r => r.fish.get(a.id)?.party); assert.equal(new Set([a, b, c].map(p => room.fish.get(p.id).party)).size, 1);
@@ -55,7 +56,7 @@ test('over the wire', async t => {
     a.ws.close(1000); await until(() => !room.fish.has(a.id), 'leader left'); await until(() => [late, back].some(p => { const l = p.got[Out.lobby]; for (let i = 0; i < l[6]; i++) if ((l[7 + i * 6 + 5] & 3) === 3) return true; }), 'new leader'); for (const p of [back, late]) p.ws.close(1000);
   });
   await t.test('wrong codes, full teams, old versions and rubbish are turned away', async () => {
-    const x = player(s.port, Mode.join, 9); await until(() => x.closed, 'closed'); assert.equal(x.closed, 4003); const old = player(s.port, Mode.solo, 0, 0, { proto: 0 }); await until(() => old.closed, 'closed'); assert.equal(old.closed, 4001);
+    const x = player(s.port, Mode.join, 9); await until(() => x.closed, 'closed'); assert.equal(x.closed, 4003); assert.deepEqual([...x.got[Out.refused]], [Out.refused, 3]); const old = player(s.port, Mode.solo, 0, 0, { proto: 0 }); await until(() => old.closed, 'closed'); assert.equal(old.closed, 4001);
     const a = player(s.port, Mode.create); await until(() => a.code, 'code'); const m = [1, 2, 3, 4, 5].map(() => player(s.port, Mode.join, a.code)); await until(() => a.members === 6, 'six'); const z = player(s.port, Mode.join, a.code); await until(() => z.closed, 'closed'); assert.equal(z.closed, 4004); for (const p of [a, ...m]) p.ws.close(1000);
     for (const junk of [Buffer.alloc(0), Buffer.from([99]), Buffer.from([2, 1]), 'text', Buffer.alloc(400)]) { const w = new WebSocket(`ws://127.0.0.1:${s.port}/play`); let shut = false; w.on('close', () => shut = true); w.on('error', () => {}); w.on('open', () => w.send(junk)); await until(() => shut, 'junk closed'); }
     const f = player(s.port, Mode.solo); await until(() => f.id, 'in'); for (let i = 0; i < 90; i++) f.steer(1, 0); await until(() => f.closed, 'flood closed'); assert.equal(f.closed, 4009);

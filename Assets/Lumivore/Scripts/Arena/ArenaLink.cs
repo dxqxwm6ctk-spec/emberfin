@@ -22,7 +22,7 @@ namespace Lumivore
                 while (true)
                 {
                     var r = await ws.ReceiveAsync(new ArraySegment<byte>(buf, n, buf.Length - n), stop.Token).ConfigureAwait(false); if (r.MessageType == WebSocketMessageType.Close) { Code = (int)(ws.CloseStatus ?? 0); break; }
-                    n += r.Count; if (!r.EndOfMessage) { if (n == buf.Length) Array.Resize(ref buf, n * 2); continue; } var m = new byte[n]; Buffer.BlockCopy(buf, 0, m, 0, n); Inbox.Enqueue(m); n = 0;
+                    n += r.Count; if (!r.EndOfMessage) { if (n == buf.Length) Array.Resize(ref buf, n * 2); continue; } var m = new byte[n]; Buffer.BlockCopy(buf, 0, m, 0, n); if (n == 2 && m[0] == 24) { Code = 4000 + m[1]; break; } /* refused, and why: proxies swallow close codes */ Inbox.Enqueue(m); n = 0;
                 }
             }
             catch (Exception e) { Why = e.GetType().Name + ": " + e.Message; if (Code == 0 && ws.CloseStatus.HasValue) Code = (int)ws.CloseStatus.Value; }
@@ -30,7 +30,7 @@ namespace Lumivore
         }
         async Task Pour() { try { while (!stop.IsCancellationRequested) { await more.WaitAsync(stop.Token).ConfigureAwait(false); if (outbox.TryDequeue(out var m)) await ws.SendAsync(new ArraySegment<byte>(m), WebSocketMessageType.Binary, true, stop.Token).ConfigureAwait(false); } } catch (Exception) { Drop(); } }
         /// <summary>Says goodbye, so the server takes the fish out at once.</summary>
-        public void Leave() { if (leaving) return; leaving = true; Task.Run(async () => { try { if (Open) { using var t = new CancellationTokenSource(1500); await ws.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, "", t.Token).ConfigureAwait(false); await Task.Delay(300).ConfigureAwait(false); } } catch (Exception) { } try { stop.Cancel(); ws.Dispose(); } catch (Exception) { } Ended = true; }); }
+        public void Leave() { if (leaving) return; leaving = true; Task.Run(async () => { try { if (Open) { Send(new byte[] { 6 }); await Task.Delay(150).ConfigureAwait(false); using var t = new CancellationTokenSource(1500); await ws.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, "", t.Token).ConfigureAwait(false); await Task.Delay(300).ConfigureAwait(false); } } catch (Exception) { } try { stop.Cancel(); ws.Dispose(); } catch (Exception) { } Ended = true; }); }
         /// <summary>Cuts the line without a word, as a tunnel would.</summary>
         public void Drop() { try { stop.Cancel(); ws.Abort(); } catch (Exception) { } }
     }
