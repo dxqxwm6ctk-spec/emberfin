@@ -49,6 +49,9 @@ namespace Lumivore
         public const int MaxUpgrade = 5;
 
         // ---- the player's level: every way to play feeds the same one
+        /// <summary>Pearls for watching one ad, and how many of them count in a day: a little help, never the best way to earn.</summary>
+        public const int AdPearls = 30, AdsPerDay = 5;
+        public static int AdsLeft(int today, int lastDay, int seen) => today != lastDay ? AdsPerDay : Math.Max(0, AdsPerDay - seen);
         public const int MaxLevel = 99;
         /// <summary>Experience between a level and the next.</summary>
         public static int LevelNeed(int level) => 80 + 40 * (level - 1);

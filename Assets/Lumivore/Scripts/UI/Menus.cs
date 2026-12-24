@@ -12,7 +12,22 @@ namespace Lumivore
     {
         readonly TextMeshProUGUI t; int shown = -1;
         public Purse(Transform p, float x = -48) { var r = Ui.Box(p, "Purse", Ui.TR, x, -40, 220, 80); r.Paint(Ui.Trench.A(.80f), 40); Ui.Icon(r, Ui.Cat.pearl, Color.white, Ui.CL, 22, 0, 44); t = Ui.Text(r, "", 34, Ui.Glow, Ui.CR, -28, 0, 130, 60, TextAlignmentOptions.Right, true); }
-        public void Tick() { int v = SaveService.Data.pearls; if (shown == v) return; shown = shown < 0 ? v : Mathf.Abs(v - shown) < 3 ? v : (int)Mathf.Lerp(shown, v, .2f); t.text = shown.ToString("N0"); }
+        public void Tick() { int v = SaveService.Data.pearls; if (shown == v) return; shown = shown < 0 ? v : Mathf.Abs(v - shown) < 6 ? v /* a fifth of less than five rounds to nothing */ : (int)Mathf.Lerp(shown, v, .2f); t.text = shown.ToString("N0"); }
+    }
+
+    /// <summary>The offer beside the purse: a video for pearls. Only where there are such ads, and always the player's own choice.</summary>
+    public sealed class AdOffer
+    {
+        readonly Button b; readonly TextMeshProUGUI t; AdState shown; int left = -1;
+        public AdOffer(Transform p)
+        {
+            if (!Ads.Offered) return; b = Ui.Button(p, "Ad", Ui.Style.Quiet, Ui.TR, -292, -40, 400, 80, Ads.Watch); t = b.GetComponentInChildren<TextMeshProUGUI>(); t.Say("");
+        }
+        public void Tick()
+        {
+            if (!b) return; Ads.Prepare(); if (shown == Ads.State && left == Ads.Left) return; shown = Ads.State; left = Ads.Left;
+            t.Say(left <= 0 ? "More ads tomorrow" : shown == AdState.Ready ? Loc.F("Watch an ad, +{0}", Rules.AdPearls) : shown == AdState.None ? "No ad right now" : "Looking for an ad"); Ui.SetEnabled(b, shown == AdState.Ready && left > 0);
+        }
     }
 
     public sealed class HomeScreen : Screen_
@@ -82,8 +97,8 @@ namespace Lumivore
     public sealed class FishScreen : Screen_
     {
         static readonly (string n, string d)[] Upgrades = { ("Fins", "Swim 3% faster"), ("Lantern", "Light reaches 5% further"), ("Heart", "Light returns 8% sooner"), ("Nose", "Earn 6% more pearls") };
-        readonly RectTransform body; readonly Purse purse; int hero, skin; bool growth;
-        public FishScreen(App a, Transform p) : base(a, p, "Fish") { Ui.Round(Root, Cat.back, Ui.TL, 48, -40, 96, () => app.Home_()); purse = new Purse(Root); body = Ui.Box(Root, "Body", Ui.TL, 48, -160, 900, 880); }
+        readonly RectTransform body; readonly Purse purse; readonly AdOffer offer; int hero, skin; bool growth; int had;
+        public FishScreen(App a, Transform p) : base(a, p, "Fish") { Ui.Round(Root, Cat.back, Ui.TL, 48, -40, 96, () => app.Home_()); purse = new Purse(Root); offer = new AdOffer(Root); body = Ui.Box(Root, "Body", Ui.TL, 48, -160, 900, 880); }
         public override void Refresh() { hero = Save.hero; skin = Save.skin; growth = false; Draw(); }
         void Tab(string s, float x, bool on, Action go) { var r = Ui.Box(Root, "Tab", Ui.TL, x, -48, 210, 80); r.SetParent(body, true); r.Paint(on ? Ui.Shelf.A(.96f) : Ui.Trench.A(.7f), 40, null, true); Ui.Text(r, s, 30, on ? Ui.Foam : Ui.Mist, Ui.CC, 0, 0, 210, 60, TextAlignmentOptions.Center); Ui.Tappable(r, go); }
         void Draw()
@@ -110,7 +125,7 @@ namespace Lumivore
                 if (n >= Rules.MaxUpgrade) { Ui.Text(r, "Full", 32, Ui.Lume, Ui.CR, -50, 0, 180, 50, TextAlignmentOptions.Right); continue; } int cost = Rules.UpgradeCost(n); var b = Ui.Button(r, cost.ToString("N0"), Ui.Style.Quiet, Ui.CR, -24, 0, 200, 88, () => { Save.pearls -= cost; Save.upgrades[k]++; SaveService.Write(); AudioDirector.Play("evolve", .6f); Draw(); }, Cat.pearl); Ui.SetEnabled(b, Save.pearls >= cost);
             }
         }
-        public override void Tick() => purse.Tick();
+        public override void Tick() { purse.Tick(); offer.Tick(); if (Save.pearls > had) Draw(); had = Save.pearls; /* an ad paid: what was too dear may not be now */ }
     }
 
     /// <summary>Three missions a day, picked from the pool by date; progress is measured against lifetime stats.</summary>

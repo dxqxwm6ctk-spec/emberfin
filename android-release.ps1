@@ -27,7 +27,7 @@ try {
     $env:LUMIVORE_KEYSTORE = $Keystore; $env:LUMIVORE_KEY_ALIAS = $Alias; $env:LUMIVORE_KEY_PASS = $env:LUMIVORE_KEYSTORE_PASS
     $env:LUMIVORE_NDK = 'D:\dev\AndroidTools\android-ndk-r27c'; $env:LUMIVORE_SDK = "$env:LOCALAPPDATA\Android\Sdk"; $env:GRADLE_USER_HOME = "$PSScriptRoot\Build\gradle"
     Write-Host 'Building. This takes several minutes, leave the window open.'
-    $p = Start-Process "$editor\Unity.exe" -ArgumentList "-batchmode -quit -projectPath `"$PSScriptRoot`" -executeMethod Lumivore.EditorTools.Builds.Aab -logFile `"$PSScriptRoot\Logs\aab-release.log`"" -PassThru -Wait
+    $p = Start-Process "$editor\Unity.exe" -ArgumentList "-batchmode -quit -buildTarget Android -projectPath `"$PSScriptRoot`" -executeMethod Lumivore.EditorTools.Builds.Aab -logFile `"$PSScriptRoot\Logs\aab-release.log`"" -PassThru -Wait
     if ($p.ExitCode -ne 0) { Write-Host 'The build failed. Go back to Claude, it can read the log.' -ForegroundColor Red; exit 1 }
     & "$java\jarsigner.exe" -verify "$PSScriptRoot\Build\Android\Emberfin.aab" | Select-Object -First 3
     Write-Host "Done. Go back to Claude. Keep a backup of $Folder" -ForegroundColor Green

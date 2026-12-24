@@ -70,6 +70,7 @@ namespace Lumivore.Tests
             Assert.AreEqual(ArenaRules.Proto, N("PROTO")); Assert.AreEqual(ArenaRules.StartMass, N("START_MASS")); Assert.AreEqual(ArenaRules.Edible, N("EDIBLE")); Assert.AreEqual(ArenaRules.DashCost, N("DASH_COST")); Assert.AreEqual(ArenaRules.DashTime, N("DASH_TIME")); Assert.AreEqual(ArenaRules.DashSpeed, N("DASH_SPEED")); Assert.AreEqual(ArenaRules.LightRegen, N("LIGHT_REGEN")); Assert.AreEqual(ArenaRules.Roll, N("LEAP_ROLL")); Assert.AreEqual(ArenaRules.Flip, N("LEAP_FLIP")); Assert.AreEqual(ArenaRules.LeapRest, N("LEAP_REST")); Assert.AreEqual(World.Top, N("top")); Assert.AreEqual(World.Bottom, N("bottom"));
             var room = System.IO.File.ReadAllText("server/src/room.js"); StringAssert.Contains($"HEROES = {Cat.heroes.Length}, SKINS = {Cat.skins.Length}", room);
         }
+        [Test] public void AdsStopAfterADaysWorthAndComeBackTomorrow() { Assert.AreEqual(Rules.AdsPerDay, Rules.AdsLeft(10, 0, 0)); Assert.AreEqual(Rules.AdsPerDay - 2, Rules.AdsLeft(10, 10, 2)); Assert.AreEqual(0, Rules.AdsLeft(10, 10, 99)); Assert.AreEqual(Rules.AdsPerDay, Rules.AdsLeft(11, 10, 99)); }
         [Test] public void MutationsCoverEveryId() => Assert.AreEqual(System.Enum.GetValues(typeof(MutationId)).Length, Cat.mutations.Select(m => m.id).Distinct().Count());
     }
 }
