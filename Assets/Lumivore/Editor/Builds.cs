@@ -34,6 +34,14 @@ namespace Lumivore.EditorTools
         [MenuItem("Lumivore/Build/Android APK")] public static void Apk() { Ndk(); EditorUserBuildSettings.buildAppBundle = false; WithSdk(() => Make("Build/Android/Emberfin.apk", BuildTarget.Android, BuildOptions.None)); }
         /// <summary>Store bundle. Signing comes from the environment so no key ever sits in the project.</summary>
         [MenuItem("Lumivore/Build/Android App Bundle")] public static void Aab() { Ndk(); string ks = Environment.GetEnvironmentVariable("LUMIVORE_KEYSTORE"); if (!string.IsNullOrEmpty(ks)) { PlayerSettings.Android.useCustomKeystore = true; PlayerSettings.Android.keystoreName = ks; PlayerSettings.Android.keystorePass = Environment.GetEnvironmentVariable("LUMIVORE_KEYSTORE_PASS"); PlayerSettings.Android.keyaliasName = Environment.GetEnvironmentVariable("LUMIVORE_KEY_ALIAS"); PlayerSettings.Android.keyaliasPass = Environment.GetEnvironmentVariable("LUMIVORE_KEY_PASS"); } EditorUserBuildSettings.buildAppBundle = true; WithSdk(() => Make("Build/Android/Emberfin.aab", BuildTarget.Android, BuildOptions.None)); }
+        /// <summary>A clean Windows game with a launcher that opens two windows side by side, to play against yourself.</summary>
+        [MenuItem("Lumivore/Build/Windows desktop")] public static void Desktop()
+        {
+            bool was = PlayerSettings.resizableWindow; PlayerSettings.resizableWindow = true;
+            try { Make("Build/Desktop/Emberfin.exe", BuildTarget.StandaloneWindows64, BuildOptions.None); } finally { PlayerSettings.resizableWindow = was; }
+            System.IO.File.WriteAllText("Build/Desktop/Play against yourself.bat", "@echo off\r\ncd /d \"%~dp0\"\r\nstart \"\" Emberfin.exe -screen-fullscreen 0 -seat 0\r\nstart \"\" Emberfin.exe -screen-fullscreen 0 -seat 1\r\n");
+        }
+        public static void DesktopAndPlaytest() { Desktop(); Playtest(); }
         [MenuItem("Lumivore/Build/iOS Xcode project")] public static void Ios() => Make("Build/iOS/Emberfin", BuildTarget.iOS, BuildOptions.None);
     }
 }
