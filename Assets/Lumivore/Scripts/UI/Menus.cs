@@ -148,6 +148,19 @@ namespace Lumivore
         public override void Tick() => purse.Tick();
     }
 
+    /// <summary>The notices that come with the fonts and the ad library. Their words are the licence, so they stay in English.</summary>
+    public sealed class LicenceScreen : Screen_
+    {
+        readonly RectTransform list; bool filled;
+        public LicenceScreen(App a, Transform p) : base(a, p, "LicencePage") { Scrim(.8f); var c = Panel(Ui.CC, 0, 0, 1400, 940, .99f); Ui.Text(c, "Licences", 56, Ui.Glow, Ui.TL, 60, -40, 700, 70, TextAlignmentOptions.Left, true); Ui.Button(c, "Done", Ui.Style.Primary, Ui.TR, -50, -34, 240, 80, Hide); list = Scroll.Make(c, Ui.TC, 0, -140, 1280, 760); }
+        public override void Refresh()
+        {
+            list.anchoredPosition = Vector2.zero; if (filled) return; filled = true; float y = 0; bool keep = Ui.KeepSides; Ui.KeepSides = true; // one text per part: a single one this long is too much for a mesh
+            foreach (var part in Resources.Load<TextAsset>("licences").text.Replace("\r", "").Split("\n====\n")) { var t = Ui.Text(list, "", 22, Ui.Foam, Ui.TL, 10, -y, 1250, 100, TextAlignmentOptions.TopLeft); t.richText = false; t.Say(part.Trim(), true); float h = t.GetPreferredValues(t.text, 1250, 0).y; t.rectTransform.sizeDelta = new Vector2(1250, h); y += h + 44; }
+            Ui.KeepSides = keep; list.sizeDelta = new Vector2(1280, y);
+        }
+    }
+
     public sealed class SettingsScreen : Screen_
     {
         readonly RectTransform panel; public Action Back; bool failed;
@@ -156,7 +169,7 @@ namespace Lumivore
         {
             bool choice = Ads.CanChoose; if (!choice) Ads.CheckChoice(() => { if (Open) Refresh(); }); panel.sizeDelta = new Vector2(920, choice ? 946 : 840); Ui.Clear(panel); Ui.Text(panel, "Settings", 64, Ui.Glow, Ui.TL, 60, -48, 600, 76, TextAlignmentOptions.Left, true); Slide(-168, "Music", Save.music, v => Save.music = v); Slide(-268, "Sound", Save.sfx, v => Save.sfx = v); Toggle(-368, "Vibration", Save.haptics, v => Save.haptics = v); Toggle(-468, "Less camera motion", Save.reducedMotion, v => Save.reducedMotion = v); Languages(-576);
             if (choice) { Ui.Text(panel, "Ad privacy choices", 34, Ui.Foam, Ui.TL, 60, -682, 400, 72, TextAlignmentOptions.Left); Ui.Button(panel, failed ? "Try again" : "Change", Ui.Style.Quiet, Ui.TR, -60, -680, 300, 76, () => Ads.Choose(ok => { failed = !ok; if (Open) Refresh(); })); }
-            Ui.Button(panel, "Privacy policy", Ui.Style.Quiet, Ui.BC, -205, 52, 380, 92, () => Application.OpenURL("https://dxqxwm6ctk-spec.github.io/emberfin/privacy.html")); Ui.Button(panel, "Done", Ui.Style.Primary, Ui.BC, 205, 44, 380, 108, () => { SaveService.Write(); Hide(); Back?.Invoke(); });
+            Ui.Button(panel, "Privacy policy", Ui.Style.Quiet, Ui.BC, -286, 52, 270, 92, () => Application.OpenURL("https://dxqxwm6ctk-spec.github.io/emberfin/privacy.html")); Ui.Button(panel, "Licences", Ui.Style.Quiet, Ui.BC, 0, 52, 270, 92, () => app.Licences.Show()); Ui.Button(panel, "Done", Ui.Style.Primary, Ui.BC, 286, 44, 270, 108, () => { SaveService.Write(); Hide(); Back?.Invoke(); });
         }
         /// <summary>Each language is written in itself, so it can be found from the other one.</summary>
         void Languages(float y)

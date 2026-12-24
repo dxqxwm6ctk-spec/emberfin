@@ -63,6 +63,12 @@ namespace Lumivore
         public static string Time(float s) => $"{(int)s / 60}:{(int)s % 60:00}";
     }
 
+    /// <summary>A window onto a longer column; returns the column, whose height the caller sets.</summary>
+    public static class Scroll
+    {
+        public static RectTransform Make(Transform p, Vector2 corner, float x, float y, float w, float h) { var view = Ui.Box(p, "View", corner, x, y, w, h); view.gameObject.AddComponent<RectMask2D>(); view.Paint(new Color(0, 0, 0, 0), 0, null, true); var list = Ui.Box(view, "List", Ui.TC, 0, 0, w, h); var sr = view.gameObject.AddComponent<ScrollRect>(); sr.content = list; sr.horizontal = false; sr.viewport = view; sr.scrollSensitivity = 40; return list; }
+    }
+
     public sealed class PressFeel : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
     {
         float k; bool down; Vector3 baseScale = Vector3.one; void Awake() => baseScale = transform.localScale;

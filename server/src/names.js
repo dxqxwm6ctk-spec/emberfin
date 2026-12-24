@@ -11,7 +11,7 @@ export function clean(s) {
 const ANYWHERE = ['fuck', 'bitch', 'nigger', 'nigga', 'faggot', 'whore', 'pussy', 'porn', 'asshole', 'hitler', 'penis', 'vagina', 'شرموط', 'قحبه', 'منيوك', 'منيك', 'عاهره', 'متناك', 'كسمك', 'كساختك', 'زبي'];
 const ALONE = ['shit', 'cunt', 'dick', 'cock', 'slut', 'rape', 'rapist', 'nazi', 'fag', 'sex', 'cum', 'isis', 'كس', 'زب', 'طيز', 'نيك', 'شرج', 'سكس', 'خول', 'عرص', 'داعش'];
 const LEET = { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't' };
-const plain = s => s.toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+export const plain = s => s.toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
 const once = s => s.replace(/(.)\1+/g, '$1');
 export function rude(name) {
   const p = plain(name), leet = p.replace(/[013457]/g, d => LEET[d]);

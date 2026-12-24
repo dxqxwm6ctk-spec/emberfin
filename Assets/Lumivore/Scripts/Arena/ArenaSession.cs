@@ -7,6 +7,7 @@ namespace Lumivore
 {
     public enum ArenaState { Off, Connecting, Waiting, Swimming, Dead }
     public enum ArenaMode : byte { Solo, Create, Join, Back }
+    public sealed class ArenaMet { public int id, hero; public string name; public bool reported; }
     public struct ArenaWinner { public int id, hero, score; public string name; }
     public struct ArenaMate { public int hero, skin; public int level; public string name; public bool leader, me, swimming; }
 
@@ -16,7 +17,7 @@ namespace Lumivore
         /// <summary>Where the server lives. The phone needs nothing else, so moving it later means changing this line.</summary>
         public const string Home = "wss://emberfin-arena.onrender.com/play"; public static string Address => PlaytestBot.Active ? PlaytestBot.Arg("server", Home) : Home;
         internal struct Sample { public float t, size, leapT; public Vector2 pos; public byte flags; }
-        public sealed class Fish { public int id, hero, skin, party; public string name; public FishBody body; public TextMeshPro label; public int level; public float half; public Transform badge; public bool shown, typed, wet = true; public int leap; public float light = 1, size = .95f; public Vector2 pos, vel; internal readonly List<Sample> past = new(); }
+        public sealed class Fish { public int id, hero, skin, party; public string name, made; public FishBody body; public TextMeshPro label; public int level; public float half; public Transform badge; public string wrote = ""; public bool shown, typed, wet = true; public int leap; public float light = 1, size = .95f; public Vector2 pos, vel; internal readonly List<Sample> past = new(); }
         /// <summary>One of the little fish everyone feeds on. Ours to eat at once; it comes back if the server disagrees.</summary>
         sealed class Fry { public int id, kind; public float size, sent, heard, gone; public Vector2 last, vel, pos, drift; public FishBody body; }
 
@@ -42,7 +43,7 @@ namespace Lumivore
             var typed = System.Text.Encoding.UTF8.GetBytes(s.arenaName ?? ""); var named = new byte[typed.Length + 1]; named[0] = 5; typed.CopyTo(named, 1); /* sent even when empty: it tells the server we can read names */ mateNames.Clear(); sentLevel = Profile.Level; link = new ArenaLink(Address, named, new byte[] { 7, (byte)sentLevel }, w.ToArray()); heardAt = pingAt = Time.unscaledTime; retryAt = 0;
         }
         /// <summary>Leaves for good: the line, the team and every fish.</summary>
-        public void Stop() { link?.Leave(); link = null; State = ArenaState.Off; Lost = false; pendingWelcome = null; Code = 0; token = 0; Mates.Clear(); Clear(); InSea = false; lifeAt = 0; sea = -1; HasRounds = Bell = false; King = 0; }
+        public void Stop() { link?.Leave(); link = null; State = ArenaState.Off; Lost = false; pendingWelcome = null; Code = 0; token = 0; Mates.Clear(); Clear(); InSea = false; lifeAt = 0; sea = -1; HasRounds = Bell = false; King = 0; Met.Clear(); }
         int sentLevel; void TellLevel() { int l = Profile.Level; if (l == sentLevel || link == null) return; sentLevel = l; link.Send(new byte[] { 7, (byte)l }); }
         /// <summary>One life or one round, written into the player's numbers. The caller writes the save.</summary>
         int Count(int best, int eaten, int place) { var s = SaveService.Data; s.AddStat("arena"); s.AddStat("arena_eaten", eaten); if (lifeAt > 0) s.AddStat("arena_secs", Mathf.Min(3600, Mathf.RoundToInt(Time.unscaledTime - lifeAt))); lifeAt = 0; if (place is > 0 and < 4) s.AddStat("arena_top3"); int xp = Rules.ArenaXp(best, eaten, place); Profile.Gain(xp); TellLevel(); return xp; }
@@ -83,13 +84,21 @@ namespace Lumivore
                 case 26: if (InSea) Prizes(r); break;
                 case 20: Bitten(r.ReadUInt16(), r.ReadUInt16(), V(r)); break;
                 case 21: Lobby(r); break;
-                case 22: for (int n = r.ReadByte(); n > 0; n--) { int id = r.ReadUInt16(); string s = Typed(r); if (s != "" && All.TryGetValue(id, out var f)) { f.name = s; f.typed = true; if (f.label) { f.label.Say(s, true); ShowLevel(f); } } } break;
+                case 22: for (int n = r.ReadByte(); n > 0; n--) { int id = r.ReadUInt16(); string s = Typed(r); if (!All.TryGetValue(id, out var f)) continue; if (s == "") Met.RemoveAll(x => x.id == id && !x.reported); else if (f != Me) { Met.RemoveAll(x => x.id == id || x.name == s); Met.Insert(0, new ArenaMet { id = id, hero = f.hero, name = s }); if (Met.Count > 30) Met.RemoveAt(30); } f.typed = s != ""; f.wrote = s; Call(f); } break;
                 case 27: for (int n = r.ReadByte(); n > 0; n--) { int id = r.ReadUInt16(), l = r.ReadByte(); if (All.TryGetValue(id, out var f)) { f.level = l; ShowLevel(f); } } break;
                 case 28: mateLevels.Clear(); for (int n = r.ReadByte(); n > 0; n--) mateLevels.Add(r.ReadByte()); break;
-                case 23: mateNames.Clear(); for (int n = r.ReadByte(); n > 0; n--) mateNames.Add(Typed(r)); break;
+                case 23: mateNames.Clear(); for (int n = r.ReadByte(); n > 0; n--) { string s = Typed(r); mateNames.Add(Hidden(s) ? "" : s); } break;
             }
         }
         readonly List<int> mateLevels = new(); readonly List<string> mateNames = new(); static string Typed(BinaryReader r) => ArenaNames.Clean(System.Text.Encoding.UTF8.GetString(r.ReadBytes(r.ReadByte())));
+        // ---- typed names somebody would rather not see
+        /// <summary>People with a typed name met in this sea, the latest first; also those who have left.</summary>
+        public readonly List<ArenaMet> Met = new();
+        public static bool Hidden(string s) => s != "" && SaveService.Data.hiddenNames.Contains(s);
+        void Call(Fish f) { f.name = f.wrote == "" || f != Me && Hidden(f.wrote) ? f.made : f.wrote; if (f.label) { f.label.Say(f.name, true); ShowLevel(f); } }
+        public void Hide(string s, bool on) { var l = SaveService.Data.hiddenNames; l.Remove(s); if (on) l.Add(s); if (l.Count > 300) l.RemoveAt(0); SaveService.Write(); foreach (var f in All.Values) if (f.wrote == s) Call(f); }
+        /// <summary>Tells the server, which takes the name away for everyone once enough people have said so. It is hidden here at once.</summary>
+        public void Report(ArenaMet m) { m.reported = true; link?.Send(new byte[] { 8, (byte)m.id, (byte)(m.id >> 8) }); Hide(m.name, true); }
         /// <summary>The server kept its own name for us, because it does not allow the typed one.</summary>
         public bool NameRefused => Me != null && !Me.typed && !string.IsNullOrEmpty(SaveService.Data.arenaName);
         void Lobby(BinaryReader r)
@@ -100,7 +109,7 @@ namespace Lumivore
         Fish Who(BinaryReader r)
         {
             int id = r.ReadUInt16(), h = r.ReadByte(), k = r.ReadByte(), a = r.ReadByte(), b = r.ReadByte(), n = r.ReadByte(), party = r.ReadUInt16(); if (All.TryGetValue(id, out var old)) Remove(old);
-            var f = new Fish { id = id, hero = h % Ui.Cat.heroes.Length, skin = k % Ui.Cat.skins.Length, name = ArenaNames.Of(a, b, n), party = party }; All[id] = f; return f;
+            var f = new Fish { id = id, hero = h % Ui.Cat.heroes.Length, skin = k % Ui.Cat.skins.Length, name = ArenaNames.Of(a, b, n), made = ArenaNames.Of(a, b, n), party = party }; All[id] = f; return f;
         }
         void Shoals(BinaryReader r)
         {
@@ -116,8 +125,8 @@ namespace Lumivore
         readonly List<byte[]> early = new();
         void Enter(byte[] m)
         {
-            using var r = new BinaryReader(new MemoryStream(m)); r.ReadByte(); r.ReadByte(); token = r.ReadUInt32(); int me = r.ReadUInt16(), biome = r.ReadByte(), seed = r.ReadUInt16(); float half = r.ReadUInt16() * .1f; Clear(); if (sea != seed * 256 + biome) { sea = seed * 256 + biome; g.Lend(Ui.Cat.biomes[biome % Mathf.Min(6, Ui.Cat.biomes.Length)], seed, half); }
-            for (int n = r.ReadByte(); n > 0; n--) Who(r); Me = All.TryGetValue(me, out var f) ? f : null; placed = false; State = ArenaState.Swimming; if (lifeAt == 0) lifeAt = Time.unscaledTime; g.Input.Clear(); chain = 0; Self.Leap = 0; Self.DashT = 0; Self.LeapRest = 0; Self.Light = 1; Self.Vel = Vector2.zero; clockSet = 0; refuseAt = Time.unscaledTime + 1.5f; app.ArenaSwimming();
+            using var r = new BinaryReader(new MemoryStream(m)); r.ReadByte(); r.ReadByte(); token = r.ReadUInt32(); int me = r.ReadUInt16(), biome = r.ReadByte(), seed = r.ReadUInt16(); float half = r.ReadUInt16() * .1f; Clear(); if (sea != seed * 256 + biome) { sea = seed * 256 + biome; Met.Clear(); g.Lend(Ui.Cat.biomes[biome % Mathf.Min(6, Ui.Cat.biomes.Length)], seed, half); }
+            for (int n = r.ReadByte(); n > 0; n--) Who(r); Me = All.TryGetValue(me, out var f) ? f : null; Met.RemoveAll(x => x.id == me); placed = false; State = ArenaState.Swimming; if (lifeAt == 0) lifeAt = Time.unscaledTime; g.Input.Clear(); chain = 0; Self.Leap = 0; Self.DashT = 0; Self.LeapRest = 0; Self.Light = 1; Self.Vel = Vector2.zero; clockSet = 0; refuseAt = Time.unscaledTime + 1.5f; app.ArenaSwimming();
         }
         void Clear() { foreach (var f in All.Values) Park(f); All.Clear(); foreach (var f in new List<Fry>(fry.Values)) Drop(f); Me = null; Top.Clear(); }
         void Remove(Fish f) { Park(f); All.Remove(f.id); }
@@ -152,7 +161,7 @@ namespace Lumivore
         void Prizes(BinaryReader r)
         {
             int number = r.ReadUInt16(); BellTotal = r.ReadByte(); BellPlace = r.ReadByte(); BellScore = (int)r.ReadUInt32(); int best = (int)r.ReadUInt32(), eaten = r.ReadUInt16(); Winners.Clear();
-            for (int n = r.ReadByte(); n > 0; n--) { int id = r.ReadUInt16(), h = r.ReadByte(); r.ReadByte(); int a = r.ReadByte(), b = r.ReadByte(), num = r.ReadByte(); r.ReadUInt16(); int score = (int)r.ReadUInt32(); string typed = Typed(r); Winners.Add(new ArenaWinner { id = id, hero = h % Ui.Cat.heroes.Length, score = score, name = typed != "" ? typed : ArenaNames.Of(a, b, num) }); }
+            for (int n = r.ReadByte(); n > 0; n--) { int id = r.ReadUInt16(), h = r.ReadByte(); r.ReadByte(); int a = r.ReadByte(), b = r.ReadByte(), num = r.ReadByte(); r.ReadUInt16(); int score = (int)r.ReadUInt32(); string typed = Typed(r); Winners.Add(new ArenaWinner { id = id, hero = h % Ui.Cat.heroes.Length, score = score, name = typed != "" && (id == Me?.id || !Hidden(typed)) ? typed : ArenaNames.Of(a, b, num) }); }
             if (Winners.Count > 0) King = Winners[0].id; if (prized != number) { prized = number; BellPearls = BellXp = 0; if (BellPlace > 0) { BellPearls = Mathf.Min(80, best / 150 + eaten * 4) + (BellPlace switch { 1 => 60, 2 => 40, 3 => 25, _ => 0 }); var s = SaveService.Data; s.pearls += BellPearls; s.arenaBest = Mathf.Max(s.arenaBest, best); if (BellPlace == 1) s.arenaCrowns++; BellXp = Count(best, eaten, BellPlace); SaveService.Write(); } AudioDirector.Play(BellPlace is > 0 and < 4 ? "win" : "evolve", .8f); }
             app.ArenaBell();
         }

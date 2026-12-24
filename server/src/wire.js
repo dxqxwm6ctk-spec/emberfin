@@ -1,5 +1,5 @@
 // The binary messages. Little-endian throughout; ArenaWire.cs is the other half.
-export const In = { hello: 1, input: 2, ping: 3, go: 4, name: 5, bye: 6, level: 7 };
+export const In = { hello: 1, input: 2, ping: 3, go: 4, name: 5, bye: 6, level: 7, report: 8 };
 export const Out = { welcome: 10, snapshot: 11, join: 12, leave: 13, fry: 14, gulp: 15, kill: 16, dead: 17, pong: 18, board: 19, bite: 20, lobby: 21, names: 22, mates: 23, refused: 24, round: 25, podium: 26, levels: 27, ranks: 28 };
 const q = v => Math.max(-32767, Math.min(32767, Math.round(v * 100)));
 
@@ -33,7 +33,7 @@ export const pong = t => new Writer(8).u8(Out.pong).u32(t).done();
 export const board = (humans, total, rank, top) => { const w = new Writer(48).u8(Out.board).u8(humans).u8(total).u8(rank).u8(top.length); for (const f of top) w.u16(f.id).u32(scoreOf(f)); return w.done(); };
 /** The waiting room. Flags: 1 leader, 2 you, 4 already swimming. */
 export const lobby = (party, me) => { const w = new Writer(64).u8(Out.lobby).u32(party.code).u8(party.started ? 1 : 0).u8(party.members.size); for (const c of party.members) w.u8(c.who.hero).u8(c.who.skin).u8(c.who.nameA).u8(c.who.nameB).u8(c.who.num).u8((c === party.leader ? 1 : 0) | (c === me ? 2 : 0) | (c.fish ? 4 : 0)); return w.done(); };
-/** Typed names: fish by id, and a waiting room in the order of the lobby message that follows. */
+/** Typed names (empty when one was taken away): fish by id, and a waiting room in the order of the lobby message that follows. */
 export const names = fish => { const w = new Writer(128).u8(Out.names).u8(fish.length); for (const f of fish) w.u16(f.id).text(f.name); return w.done(); };
 export const mates = party => { const w = new Writer(128).u8(Out.mates).u8(party.members.size); for (const c of party.members) w.text(c.who.name); return w.done(); };
 /** Players' levels, by fish; computer fish have none. Older phones skip both messages. */
@@ -62,6 +62,7 @@ export function read(b) {
     case In.go: return b.length === 1 ? { t: In.go } : null;
     case In.name: return b.length <= 121 ? { t: In.name, name: b.toString('utf8', 1) } : null;
     case In.level: return b.length === 2 ? { t: In.level, level: Math.min(99, b[1]) } : null;
+    case In.report: return b.length === 3 ? { t: In.report, id: b.readUInt16LE(1) } : null;
     case In.bye: return b.length === 1 ? { t: In.bye } : null;
     default: return null;
   }

@@ -7,6 +7,7 @@ import { think, newMind, MERCY } from '../src/bots.js';
 import { World, sizeOf, START_MASS, TICK, LEAP_ROLL } from '../src/rules.js';
 import { Mode, Out } from '../src/wire.js';
 import { clean } from '../src/names.js';
+import { Reports, KEEP_MS } from '../src/reports.js';
 import { FRY_WANTED, FRY_MAX, KINDS } from '../src/fry.js';
 
 const seeded = (s = 1) => () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -16,7 +17,7 @@ function quiet() { const r = new Room(1, seeded()); r.fish.clear(); r.fry.all.cl
 function put(r, mass, x, y, extra = {}) { const f = r.spawn({ ...who, ...extra }, mass); Object.assign(f, { x, y, safe: 0, fx: 1, fy: 0, size: sizeOf(mass) }); return f; }
 
 function player(port, mode, code = 0, token = 0, more = {}) {
-  const ws = new WebSocket(`ws://127.0.0.1:${port}/play`), p = { ws, got: {}, count: {}, bytes: 0, closed: null, seq: 0 }; ws.binaryType = 'nodebuffer';
+  const ws = new WebSocket(`ws://127.0.0.1:${port}/play`, { headers: more.headers }), p = { ws, got: {}, count: {}, bytes: 0, closed: null, seq: 0 }; ws.binaryType = 'nodebuffer';
   ws.on('open', () => { if (more.name !== undefined) ws.send(Buffer.concat([Buffer.from([5]), Buffer.from(more.name)])); if (more.level) ws.send(Buffer.from([7, more.level])); const b = Buffer.alloc(16); b.set([1, more.proto ?? 2, 0, 0, 5, 6, 7, mode]); b.writeUInt32LE(code, 8); b.writeUInt32LE(token, 12); ws.send(b); });
   ws.on('message', d => { p.got[d[0]] = d; p.count[d[0]] = (p.count[d[0]] ?? 0) + 1; p.bytes += d.length; }); ws.on('close', c => p.closed = c); ws.on('error', () => {});
   p.go = () => ws.send(Buffer.from([4])); p.steer = (x, y, dash = 0) => { const b = Buffer.alloc(6); b[0] = 2; b.writeUInt16LE(++p.seq & 65535, 1); b.writeInt8(Math.round(x * 127), 3); b.writeInt8(Math.round(y * 127), 4); b[5] = dash; if (ws.readyState === 1) ws.send(b); };
@@ -45,6 +46,9 @@ test('the biggest fish wears the crown, the bell stops the eating, and everyone 
   r.left = TICK / 2; r.step(TICK); assert.ok(r.over); const p = last(Out.podium); assert.equal(p[4], 3, 'place'); assert.equal(p.readUInt16LE(13), 2, 'eaten'); assert.equal(p[15], 3, 'three winners'); assert.equal(p.readUInt16LE(16), a.id); assert.equal(last(Out.round)[1], 1);
   Object.assign(b, { x: a.x + a.size * 0.4, y: a.y }); r.contact(a, b); assert.ok(r.fish.has(b.id), 'nobody is eaten at the prize giving'); r.grow(a, 50); assert.equal(a.mass, 90);
   for (let i = 0; i < PODIUM / TICK + 2; i++) r.step(TICK); assert.ok(!r.over); assert.equal(r.number, 2); for (const f of [a, b, z]) { assert.ok(f.mass < START_MASS * 1.5); assert.equal(f.eaten, 0); } assert.ok(r.left > ROUND - 1); });
+test('a name goes after complaints from two places, and comes back after a day', () => {
+  const r = new Reports(); assert.ok(!r.add('Bad Guy', '1.1.1.1', 0)); assert.ok(!r.add('bad guy', '1.1.1.1', 0), 'the same place twice'); assert.ok(!r.gone('Bad Guy')); assert.ok(r.add('BADGUY', '2.2.2.2', 0)); assert.ok(r.gone('Bad.Guy')); assert.ok(!r.gone('Good Guy')); assert.ok(!r.gone(''));
+  const kept = JSON.stringify([...r.names].map(([k, x]) => [k, ...x.by])); assert.ok(!kept.includes('1.1.1') && !/bad/i.test(kept), 'only marks are kept'); r.sweep(KEEP_MS - 1); assert.ok(r.gone('Bad Guy')); r.sweep(KEEP_MS + 1); assert.ok(!r.gone('Bad Guy')); });
 test('over the wire', async t => {
   const s = await start(0, '127.0.0.1');
   await t.test('playing alone goes straight in and gets snapshots', async () => { const a = player(s.port, Mode.solo); await until(() => a.count[Out.snapshot] > 5, 'snapshots'); assert.ok(a.id > 0); assert.ok(a.got[Out.board]); a.ws.close(1000); });
@@ -52,6 +56,11 @@ test('over the wire', async t => {
     const a = player(s.port, Mode.create, 0, 0, { name: 'أبو حسن' }); await until(() => a.code, 'code'); const b = player(s.port, Mode.join, a.code, 0, { name: '' }); await until(() => a.members === 2, 'two waiting');
     assert.ok(b.got[Out.mates].toString().includes('أبو حسن')); a.go(); await until(() => a.id && b.id, 'all in'); const late = player(s.port, Mode.solo, 0, 0, { name: 'Late Fish' }); await until(() => late.id && b.got[Out.names]?.toString().includes('Late Fish'), 'the newcomer is named');
     assert.ok(late.got[Out.names].toString().includes('أبو حسن')); for (const p of [a, b, late]) p.ws.close(1000); await new Promise(r => setTimeout(r, 100));
+  });
+  await t.test('reported names leave the sea, also for the one who comes back with it', async () => {
+    const via = ip => ({ headers: { 'x-forwarded-for': ip } }), a = player(s.port, Mode.solo, 0, 0, { name: 'Nasty One' }), b = player(s.port, Mode.solo, 0, 0, { name: 'Bee Bee', ...via('10.0.0.2') }), c = player(s.port, Mode.solo, 0, 0, via('10.0.0.3')); await until(() => a.id && b.id && c.id && c.got[Out.names], 'in'); const say = (p, id) => { const m = Buffer.alloc(3); m[0] = 8; m.writeUInt16LE(id, 1); p.ws.send(m); }, room = [...s.rooms.values()].find(r => r.fish.has(a.id));
+    say(b, b.id); say(b, 60000); say(b, a.id); say(b, a.id); await new Promise(r => setTimeout(r, 100)); assert.equal(room.fish.get(a.id).name, 'Nasty One', 'one place is not enough'); say(c, a.id); await until(() => room.fish.get(a.id).name === '', 'taken away'); await until(() => a.got[Out.names].length === 5 && a.got[Out.names][4] === 0, 'everyone is told');
+    assert.equal(room.fish.get(b.id).name, 'Bee Bee'); assert.equal(b.closed, null); const back = player(s.port, Mode.solo, 0, 0, { name: 'nasty one' }); await until(() => back.id, 'back'); assert.equal(room.fish.get(back.id)?.name ?? '', ''); for (const p of [a, b, c, back]) p.ws.close(1000); await new Promise(r => setTimeout(r, 100));
   });
   await t.test('the round clock and the winners reach every player, also one who comes in late', async () => {
     const a = player(s.port, Mode.solo, 0, 0, { name: 'Hasan' }); await until(() => a.got[Out.round] && a.id, 'clock'); const r = [...s.rooms.values()].find(x => x.fish.has(a.id)); r.fish.get(a.id).mass = 900; r.left = 0.01; await until(() => a.got[Out.podium], 'winners'); const p = a.got[Out.podium]; assert.equal(p[4], 1); assert.equal(p.readUInt16LE(16), a.id); assert.ok(p.toString().includes('Hasan'));

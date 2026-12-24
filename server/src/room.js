@@ -12,7 +12,7 @@ export const ROUND = Number(process.env.ROUND) || 300, PODIUM = 12, CROWN = STAR
 export class Room {
   constructor(id, rng = Math.random) {
     this.id = id; this.rng = rng; this.world = World; this.biome = Math.floor(rng() * 6); this.seed = Math.floor(rng() * 65535); this.fish = new Map(); this.clients = new Set();
-    this.time = 0; this.nextFish = 1; this.gone = []; this.fryIn = 0; this.boardIn = 0; this.empty = 0; this.sizes = []; this.left = ROUND; this.over = false; this.number = 1; this.king = null; this.podium = null;
+    this.time = 0; this.nextFish = 1; this.gone = []; this.fryIn = 0; this.boardIn = 0; this.empty = 0; this.sizes = []; this.left = ROUND; this.over = false; this.number = 1; this.king = null; this.podium = null; this.named = new Map(); // typed names by fish, also of those who just left, so they can be reported
     this.fry = new Fry(this); this.fillBots(true);
   }
   get humans() { return this.clients.size; }
@@ -24,7 +24,7 @@ export class Room {
     const mate = who.party ? [...this.fish.values()].find(o => o.party === who.party && !o.ghost) : null;
     for (let i = 0; i < 12; i++) { const by = food.length ? food[Math.floor(this.rng() * food.length)] : null, px = mate ? clampX(mate.x + (this.rng() - 0.5) * 14, size) : by ? clampX(by.x + (this.rng() < 0.5 ? -5 : 5), size) : this.anyX(), py = by && !mate ? clampY(by.y, size) : this.anyY(); let near = 1e9; for (const o of this.fish.values()) if (canEat(o.size, size)) near = Math.min(near, Math.hypot(o.x - px, o.y - py) - o.size); if (near > best) { best = near; x = px; y = py; } }
     const f = { id, hero: who.hero % HEROES, skin: who.skin % SKINS, nameA: who.nameA, nameB: who.nameB, num: who.num % 100, name: who.name ?? '', level: who.level ?? 0, party: who.party ?? 0, token: who.token ?? 0, ghost: 0, x, y, vx: 0, vy: 0, fx: x > 0 ? -1 : 1, fy: 0, dx: 0, dy: 0, ddx: 0, ddy: 0, mass, size, light: 1, dashT: 0, leap: 0, leapT: 0, leapRest: 0, wantDash: false, safe: SAFE, bitten: 0, seq: 0, eaten: 0, best: mass, born: this.time, ai: null, client: null };
-    this.fish.set(id, f); return f;
+    this.fish.set(id, f); this.named.delete(id); if (f.name) { this.named.set(id, f.name); if (this.named.size > 200) this.named.delete(this.named.keys().next().value); } return f;
   }
   fillBots(first = false) {
     const want = Math.max(this.humans < MAX_HUMANS ? 3 : 0, FISH_WANTED - this.humans); let have = 0, last = null; for (const f of this.fish.values()) if (f.ai && !f.ghost) { have++; if (!last || f.mass < last.mass) last = f; }
@@ -37,6 +37,8 @@ export class Room {
     if (f) { f.ghost = 0; f.ai = null; f.dx = f.dy = 0; f.safe = SAFE; } else { f = this.spawn({ ...who, token: randomInt(1, 2 ** 32) }); this.cast(wire.join(f), client); if (f.name) this.cast(wire.names([f]), client); if (f.level) this.cast(wire.levels([f]), client); }
     f.client = client; client.fish = f; client.send(wire.welcome(this, f, client.proto)); const named = [...this.fish.values()].filter(x => x.name); if (named.length) client.send(wire.names(named)); const high = [...this.fish.values()].filter(x => x.level); if (high.length) client.send(wire.levels(high)); if (this.over) client.send(wire.podium(this.podium, this.podium.of.get(f.id))); this.boardIn = 0; return f;
   }
+  /** Takes typed names away; the phones go back to the name they make themselves. */
+  unname(bad) { const hit = []; for (const f of this.fish.values()) if (f.name && bad(f.name)) { f.name = ''; hit.push(f); } if (hit.length) this.cast(wire.names(hit)); for (const f of this.podium?.top ?? []) if (bad(f.name)) f.name = ''; }
   /** Somebody went up a level while swimming. */
   ranked(f, level) { f.level = level; this.cast(wire.levels([f])); }
   /** A line that drops leaves the fish swimming by itself for a while, so its owner can come back to it. */

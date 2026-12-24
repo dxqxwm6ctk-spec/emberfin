@@ -130,7 +130,7 @@ namespace Lumivore
 
     public sealed class ArenaLeave : Screen_
     {
-        readonly TextMeshProUGUI code; public ArenaLeave(App a, Transform p) : base(a, p, "ArenaLeave") { Scrim(.45f); var c = Panel(Ui.CC, 0, 0, 760, 640, .98f); Ui.Text(c, "The sea does not pause", 52, Ui.Glow, Ui.TC, 0, -40, 700, 70, TextAlignmentOptions.Center, true); code = Ui.Text(c, "", 32, Ui.Ember, Ui.TC, 0, -118, 660, 44, TextAlignmentOptions.Center); Ui.Button(c, "Keep swimming", Ui.Style.Primary, Ui.TC, 0, -196, 540, 116, Hide); Ui.Button(c, "Settings", Ui.Style.Quiet, Ui.TC, 0, -342, 540, 92, () => app.Settings.Show()); Ui.Button(c, "Leave the sea", Ui.Style.Quiet, Ui.TC, 0, -458, 540, 92, () => app.LeaveArena()); }
+        readonly TextMeshProUGUI code; public ArenaLeave(App a, Transform p) : base(a, p, "ArenaLeave") { Scrim(.45f); var c = Panel(Ui.CC, 0, 0, 760, 756, .98f); Ui.Text(c, "The sea does not pause", 52, Ui.Glow, Ui.TC, 0, -40, 700, 70, TextAlignmentOptions.Center, true); code = Ui.Text(c, "", 32, Ui.Ember, Ui.TC, 0, -118, 660, 44, TextAlignmentOptions.Center); Ui.Button(c, "Keep swimming", Ui.Style.Primary, Ui.TC, 0, -196, 540, 116, Hide); Ui.Button(c, "Settings", Ui.Style.Quiet, Ui.TC, 0, -342, 540, 92, () => app.Settings.Show()); Ui.Button(c, "Leave the sea", Ui.Style.Quiet, Ui.TC, 0, -574, 540, 92, () => app.LeaveArena()); Ui.Button(c, "Players here", Ui.Style.Quiet, Ui.TC, 0, -458, 540, 92, () => app.ArenaPlayers.Show()); }
         public override void Refresh() => code.Say(app.Arena && app.Arena.Code > 0 ? Loc.F("Team code {0}", app.Arena.Code) : "Others can still eat you");
     }
 
@@ -141,9 +141,31 @@ namespace Lumivore
         {
             var s = app.Arena; Ui.Clear(c); if (!s) return; Ui.Text(c, s.EndBy == null ? "You were eaten" : Loc.F("{0} ate you", s.EndBy), 68, Ui.Glow, Ui.TC, 0, -64, 1160, 90, TextAlignmentOptions.Center, true); Ui.Text(c, s.EndRecord ? "A new personal best." : Loc.F("Your best is {0:N0}.", Save.arenaBest), 34, Ui.Foam, Ui.TC, 0, -164, 1000, 50, TextAlignmentOptions.Center);
             Stat(0, s.EndBest.ToString("N0"), "Best score"); Stat(1, s.EndRank.ToString(), "Place"); Stat(2, s.EndEaten.ToString(), "Fish eaten"); Stat(3, Ui.Time(s.EndSeconds), "Time"); var r = Ui.Box(c, "Pearls", Ui.TC, 0, -404, 260, 64); Ui.Icon(r, Cat.pearl, Color.white, Ui.CL, 30, 0, 48); Ui.Text(r, "+" + s.EndPearls, 44, Ui.Glow, Ui.CR, -24, 0, 150, 60, TextAlignmentOptions.Right, true);
-            ProfileScreen.Line(c, Ui.TC, 0, -480, s.EndXp); Ui.Button(c, s.Code > 0 ? "Back to the team" : "Swim again", Ui.Style.Primary, Ui.BC, 0, 56, 500, 124, () => s.Go()); Ui.Button(c, "Leave", Ui.Style.Quiet, Ui.BL, 60, 72, 260, 92, () => app.LeaveArena());
+            ProfileScreen.Line(c, Ui.TC, 0, -480, s.EndXp); Ui.Button(c, s.Code > 0 ? "Back to the team" : "Swim again", Ui.Style.Primary, Ui.BC, 0, 56, 500, 124, () => s.Go()); Ui.Button(c, "Leave", Ui.Style.Quiet, Ui.BL, 60, 72, 260, 92, () => app.LeaveArena()); Ui.Button(c, "Players here", Ui.Style.Quiet, Ui.BR, -60, 72, 260, 92, () => app.ArenaPlayers.Show());
         }
         void Stat(int i, string v, string n) { float x = (i - 1.5f) * 280; Ui.Text(c, v, 64, Ui.Ember, Ui.TC, x, -246, 270, 80, TextAlignmentOptions.Center, true); Ui.Text(c, n, 28, Ui.Mist, Ui.TC, x, -330, 270, 40, TextAlignmentOptions.Center); }
+    }
+
+    /// <summary>Everyone met here who typed their own name. A name can be hidden on this phone, or reported so it goes for everybody.</summary>
+    public sealed class ArenaPlayers : Screen_
+    {
+        readonly RectTransform list; readonly TextMeshProUGUI none; int count = -1;
+        public ArenaPlayers(App a, Transform p) : base(a, p, "ArenaPlayers")
+        {
+            Scrim(.6f); var c = Panel(Ui.CC, 0, 0, 1180, 880, .99f); Ui.Text(c, "Players here", 56, Ui.Glow, Ui.TL, 60, -40, 700, 70, TextAlignmentOptions.Left, true); Ui.Text(c, "Hide a name on your phone, or report it and it goes for everyone once others report it too.", 28, Ui.Mist, Ui.TL, 60, -116, 1060, 76, TextAlignmentOptions.TopLeft); Ui.Button(c, "Done", Ui.Style.Primary, Ui.TR, -50, -34, 240, 80, Hide);
+            none = Ui.Text(c, "Nobody here has written their own name.", 32, Ui.Foam, Ui.CC, 0, -40, 900, 60, TextAlignmentOptions.Center); list = Scroll.Make(c, Ui.TC, 0, -204, 1080, 640);
+        }
+        public override void Refresh()
+        {
+            Ui.Clear(list); var s = app.Arena; count = s ? s.Met.Count : 0; none.gameObject.SetActive(count == 0); list.sizeDelta = new Vector2(1080, count * 116); list.anchoredPosition = Vector2.zero; if (count == 0) return;
+            for (int i = 0; i < count; i++)
+            {
+                var m = s.Met[i]; bool off = ArenaSession.Hidden(m.name); var r = Ui.Box(list, "Row", Ui.TL, 0, -i * 116, 1080, 104); r.Paint(Ui.Abyss.A(.55f), 34); Ui.Icon(r, Cat.heroes[m.hero].species.portrait, Color.white, Ui.CL, 22, 0, 84); Ui.Text(r, "", 34, off ? Ui.Mist : Ui.Foam, Ui.CL, 128, 0, 420, 50).Say(m.name, true);
+                Ui.Button(r, off ? "Show" : "Hide", Ui.Style.Quiet, Ui.CR, -268, 0, 210, 76, () => { s.Hide(m.name, !off); Redraw(); }); var b = Ui.Button(r, m.reported ? "Reported" : "Report", Ui.Style.Quiet, Ui.CR, -22, 0, 230, 76, () => { s.Report(m); Redraw(); }); if (m.reported) Ui.SetEnabled(b, false);
+            }
+        }
+        void Redraw() { var at = list.anchoredPosition; Refresh(); list.anchoredPosition = at; }
+        public override void Tick() { if (app.Arena && app.Arena.Met.Count != count) Redraw(); }
     }
 
     /// <summary>The prize giving between two rounds: three winners on their steps, and how this player did.</summary>
