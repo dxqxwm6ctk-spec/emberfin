@@ -29,7 +29,7 @@ V vert(A v){ V o; UNITY_SETUP_INSTANCE_ID(v); UNITY_TRANSFER_INSTANCE_ID(v,o); f
 half3 HueShift(half3 c,float h){ const half3 k=.57735; float s,q; sincos(h,s,q); return c*q+cross(k,c)*s+k*dot(k,c)*(1-q); }
 half4 frag(V i,bool ff:SV_IsFrontFace):SV_Target{ UNITY_SETUP_INSTANCE_ID(i); float4 fx=UNITY_ACCESS_INSTANCED_PROP(P,_Fx),hu=UNITY_ACCESS_INSTANCED_PROP(P,_Hue); half4 t=SAMPLE_TEXTURE2D(_MainTex,sampler_MainTex,i.uv); half3 nt=SAMPLE_TEXTURE2D(_NormTex,sampler_NormTex,i.uv).rgb; half gloss=nt.b;
  bool eye=i.uv.x>.5&&i.uv.x<.75&&i.uv.y>.25&&i.uv.y<.5; bool skin=i.uv.y>.5||i.fin>.5; half3 al=t.rgb; if(skin&&(abs(hu.x)>.001||hu.y!=1)){ al=saturate(HueShift(al,hu.x)); al=lerp(dot(al,half3(.3,.6,.1)).xxx,al,hu.y)*hu.z; }
- half3 V_=normalize(GetCameraPositionWS()-i.wp); half3 n=normalize(i.n); if(dot(n,V_)<0) n=-n; half3 T=normalize(i.t-n*dot(i.t,n)); half3 B=cross(n,T); B*=sign(B.y+1e-4); n=normalize(n+(T*(nt.r*2-1)+B*(nt.g*2-1))*.75);
+ half3 V_=normalize(GetCameraPositionWS()-i.wp); half3 n=normalize(i.n); if(dot(n,V_)<0) n=-n; float3 tn=i.t-n*dot(i.t,n); half3 T=tn*rsqrt(max(dot(tn,tn),1e-4)); /* at the nose the tangent runs along the normal: a plain normalize divides by zero there and bloom turns it into a white disc */ half3 B=cross(n,T); B*=sign(B.y+1e-4); n=normalize(n+(T*(nt.r*2-1)+B*(nt.g*2-1))*.75);
  float h=SeaHeight(i.wp.y); half3 L=normalize(half3(.28,.86,-.42)); half ndl=saturate(dot(n,L)*.72+.28); ndl*=ndl; half3 sun=_SunColor.rgb*lerp(.35,1,h); half3 amb=lerp(_SeaDeep.rgb*1.25,_SeaTop.rgb*.85+.10,n.y*.5+.5);
  al=lerp(dot(al,half3(.3,.6,.1)).xxx,al,1.08); half3 lit=al*(amb*.72+.03+sun*ndl*1.45); lit+=al*sun*Caustics(i.wp.xy+i.wp.z*.6)*saturate(n.y*.8+.35)*_SeaBounds.w*lerp(.3,1,h);
  // fins let light through
@@ -40,7 +40,7 @@ half4 frag(V i,bool ff:SV_IsFrontFace):SV_Target{ UNITY_SETUP_INSTANCE_ID(i); fl
  float3 d=_LumiPos.xyz+float3(0,0,-.8)-i.wp; float at=saturate(1-length(d)/max(_LumiPos.w,.01)); at*=at; lit+=(al+.04)*_LumiColor.rgb*_LumiColor.a*at*saturate(dot(n,normalize(d))*.6+.4); lit+=(al+.05)*LureLight(i.wp,n,.35)*1.6;
  half3 gc=UNITY_ACCESS_INSTANCED_PROP(P,_GlowColor).rgb; half pulse=.82+.18*sin(_Time.y*2.6+i.uv.x*9); lit+=gc*t.a*fx.w*pulse*1.9;
  half ed=pow(1-saturate(dot(n,V_)),1.8); lit+=fx.y>0? half3(1,.10,.05)*fx.y*(ed*2.6+.03) : half3(.12,1,.80)*(-fx.y)*ed*1.5;
- lit=lerp(lit,half3(1,1,1)*1.6,fx.x); lit=SeaFog(lit,i.wp,0); lit=lerp(SeaColor(i.wp.y),lit,fx.z); return half4(lit,1); }
+ lit=lerp(lit,half3(1,1,1)*1.6,fx.x); lit=SeaFog(lit,i.wp,0); lit=lerp(SeaColor(i.wp.y),lit,fx.z); return half4(clamp(lit,0,6),1); }
 ENDHLSL }
 Pass{ Name "DepthOnly" Tags{"LightMode"="DepthOnly"} ColorMask 0 Cull Off
 HLSLPROGRAM
