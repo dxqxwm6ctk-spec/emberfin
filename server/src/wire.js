@@ -1,6 +1,6 @@
 // The binary messages. Little-endian throughout; ArenaWire.cs is the other half.
-export const In = { hello: 1, input: 2, ping: 3, go: 4, name: 5, bye: 6, level: 7, report: 8 };
-export const Out = { welcome: 10, snapshot: 11, join: 12, leave: 13, fry: 14, gulp: 15, kill: 16, dead: 17, pong: 18, board: 19, bite: 20, lobby: 21, names: 22, mates: 23, refused: 24, round: 25, podium: 26, levels: 27, ranks: 28 };
+export const In = { hello: 1, input: 2, ping: 3, go: 4, name: 5, bye: 6, level: 7, report: 8, laws: 9 };
+export const Out = { welcome: 10, snapshot: 11, join: 12, leave: 13, fry: 14, gulp: 15, kill: 16, dead: 17, pong: 18, board: 19, bite: 20, lobby: 21, names: 22, mates: 23, refused: 24, round: 25, podium: 26, levels: 27, ranks: 28, laws: 29 };
 const q = v => Math.max(-32767, Math.min(32767, Math.round(v * 100)));
 
 /** How a player arrives: alone, opening a team, joining one by code, or coming back after a dropped line. */
@@ -39,6 +39,9 @@ export const mates = party => { const w = new Writer(128).u8(Out.mates).u8(party
 /** Players' levels, by fish; computer fish have none. Older phones skip both messages. */
 export const levels = fish => { const w = new Writer(128).u8(Out.levels).u8(fish.length); for (const f of fish) w.u16(f.id).u8(f.level); return w.done(); };
 export const ranks = party => { const w = new Writer(16).u8(Out.ranks).u8(party.members.size); for (const c of party.members) w.u8(c.who.level); return w.done(); };
+const lawBits = l => (l.own ? 1 : 0) | (l.friends ? 2 : 0) | (l.calm ? 4 : 0);
+/** The team's rules now, those on their way (the same when none are), the seconds until then, and 1 when no sea of their own is free. Phones offer the rules only after hearing this. */
+export const laws = (p, busy = false, now = Date.now()) => { const n = p.next ?? p.laws; return Buffer.from([Out.laws, lawBits(p.laws), p.laws.round, lawBits(n), n.round, p.next ? Math.max(1, Math.ceil((p.nextAt - now) / 1000)) : 0, busy ? 1 : 0]); };
 /** The clock of the round and where the king is. Phase 0 is swimming, 1 is the prize giving; king 0 means nobody has earned the crown yet. */
 export const round = r => new Writer(16).u8(Out.round).u8(r.over ? 1 : 0).u16(Math.max(0, Math.ceil(r.left * 10))).u16(r.number).u16(r.king?.id ?? 0).pos(r.king?.x ?? 0).pos(r.king?.y ?? 0).done();
 /** Who won, and how the reader did: place 0 for somebody who was not in the water when the bell rang. */
@@ -63,6 +66,7 @@ export function read(b) {
     case In.name: return b.length <= 121 ? { t: In.name, name: b.toString('utf8', 1) } : null;
     case In.level: return b.length === 2 ? { t: In.level, level: Math.min(99, b[1]) } : null;
     case In.report: return b.length === 3 ? { t: In.report, id: b.readUInt16LE(1) } : null;
+    case In.laws: return b.length === 3 && b[1] < 8 && b[2] < 3 ? { t: In.laws, own: (b[1] & 1) !== 0, friends: (b[1] & 2) !== 0, calm: (b[1] & 4) !== 0, round: b[2] } : null;
     case In.bye: return b.length === 1 ? { t: In.bye } : null;
     default: return null;
   }

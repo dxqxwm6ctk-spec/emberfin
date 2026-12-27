@@ -16,7 +16,8 @@ namespace Lumivore
 
         public static IEnumerator Run(App app, string to, string mode)
         {
-            dir = to; bool bait = PlaytestBot.Arg("bait") == "1"; string team = PlaytestBot.Arg("team", "solo"), file = PlaytestBot.Arg("codefile"); float secs = float.Parse(PlaytestBot.Arg("seconds", "40")); Vector2 wander = Vector2.zero; float turn = 0; ArenaNames.Type(PlaytestBot.Arg("name")); if (PlaytestBot.Arg("hero") != null) SaveService.Data.hero = int.Parse(PlaytestBot.Arg("hero")); bool rounds = PlaytestBot.Arg("rounds") == "1", crowned = false, far = false, late = false; int rung = 0, crownsHad = SaveService.Data.arenaCrowns; yield return Wait(1.5f); Shot("home"); yield return Wait(.4f); app.GateArena(); yield return Wait(1); Shot("gate"); yield return Wait(.4f);
+            UnityEngine.UI.Button Switch(int row) { int n = 0; foreach (Transform t in GameObject.Find("ArenaLawBook").transform.Find("Panel")) if (t.gameObject.activeSelf && t.name == "Row" && n++ == row) return t.Find("Toggle").GetComponent<UnityEngine.UI.Button>(); return null; }
+            dir = to; bool laws = PlaytestBot.Arg("laws") == "1"; bool bait = PlaytestBot.Arg("bait") == "1"; string team = PlaytestBot.Arg("team", "solo"), file = PlaytestBot.Arg("codefile"); float secs = float.Parse(PlaytestBot.Arg("seconds", "40")); Vector2 wander = Vector2.zero; float turn = 0; ArenaNames.Type(PlaytestBot.Arg("name")); if (PlaytestBot.Arg("hero") != null) SaveService.Data.hero = int.Parse(PlaytestBot.Arg("hero")); bool rounds = PlaytestBot.Arg("rounds") == "1", crowned = false, far = false, late = false; int rung = 0, crownsHad = SaveService.Data.arenaCrowns; yield return Wait(1.5f); Shot("home"); yield return Wait(.4f); app.GateArena(); yield return Wait(1); Shot("gate"); yield return Wait(.4f);
             if (mode == "arenaui")
             {
                 // a real finger on the name button, through the same path as the phone
@@ -30,7 +31,15 @@ namespace Lumivore
             if (mode == "arenaui") { app.Open(app.ArenaCode); foreach (var k in "427") { app.ArenaCode.Press(k.ToString()); yield return Wait(.1f); } yield return Wait(.5f); Shot("code"); yield return Wait(.3f); app.JoinArena(ArenaMode.Join, 10001); float asked = Time.unscaledTime; yield return Until(() => app.ArenaGate.Open, 30); Check($"the answer came after {Time.unscaledTime - asked:0.0} s", Time.unscaledTime - asked < 6); yield return Wait(.6f); Check("a wrong code comes back with a reason", app.ArenaGate.Note != null); Shot("wrong"); yield return Wait(.3f); }
             int code = 0; if (team == "join") { yield return Until(() => File.Exists(file), 40); yield return Wait(.3f); code = int.Parse(File.ReadAllText(file)); }
             app.JoinArena(team == "create" ? ArenaMode.Create : team == "join" ? ArenaMode.Join : ArenaMode.Solo, code); var s = app.Arena; if (mode == "arenawake") { yield return Wait(7); Shot("wait"); }
-            if (team != "solo") { yield return Until(() => app.ArenaTeam.Open, 20); Check("the team room opens", app.ArenaTeam.Open); if (team == "create") { File.WriteAllText(file, s.Code.ToString()); yield return Until(() => s.Mates.Count > 1, 60); Check($"a friend came with the code: {s.Mates.Count} in the room", s.Mates.Count > 1); } yield return Wait(1.5f); Shot("team"); yield return Wait(.5f); if (team == "create") s.Go(); }
+            if (team != "solo") { yield return Until(() => app.ArenaTeam.Open, 20); Check("the team room opens", app.ArenaTeam.Open); if (team == "create") { File.WriteAllText(file, s.Code.ToString()); yield return Until(() => s.Mates.Count > 1, 60); Check($"a friend came with the code: {s.Mates.Count} in the room", s.Mates.Count > 1); } yield return Wait(1.5f); Shot("team"); yield return Wait(.5f);
+                if (laws)
+                {
+                    Check($"the rules are offered, leader {s.Leader}", s.HasLaws && s.Leader == (team == "create")); app.ArenaLawBook.Show(); yield return Wait(.6f); Shot("laws_first"); yield return Wait(.3f);
+                    if (team == "create") { Check("the last two wait for a sea of our own", Switch(2) == null && Switch(1) != null); Switch(1).onClick.Invoke(); yield return Until(() => s.Laws.own, 4); Switch(0).onClick.Invoke(); yield return Until(() => s.Laws.friends, 4); Switch(2).onClick.Invoke(); yield return Until(() => s.Laws.calm, 4); yield return Wait(.3f); Shot("laws_set"); yield return Wait(.3f); Check("all three were set", s.Laws.own && s.Laws.friends && s.Laws.calm); }
+                    else { Check("nobody but the leader has a switch", Switch(0) == null && Switch(1) == null && Switch(2) == null); yield return Until(() => s.Laws.own && s.Laws.friends && s.Laws.calm, 15); Check("the leader's rules reach a friend", s.Laws.own && s.Laws.friends && s.Laws.calm); yield return Wait(.3f); Shot("laws_seen"); yield return Wait(.3f); }
+                    app.ArenaLawBook.Hide(); yield return Wait(.4f); Shot("team_laws"); yield return Wait(team == "create" ? 3 : .3f);
+                }
+                if (team == "create") s.Go(); }
             yield return Until(() => s.InSea && s.Me?.body, 110); Check("in the water", s.InSea && s.Me?.body); if (!s.InSea) { Done(); yield break; }
             var g = app.Game; Vector2 Steer()
             {
@@ -47,7 +56,7 @@ namespace Lumivore
                 if (rounds && !late && s.HasRounds && !s.Bell && s.Left is > 1 and < 8) { late = true; Shot("late"); }
                 if (rounds && app.ArenaPodium.Open)
                 {
-                    rung++; int was = s.Round, had = s.Winners.Count; int place = s.BellPlace, pearls = SaveService.Data.pearls; yield return Wait(2.2f); Shot("podium" + rung); if (deaths > 0 || place == 0) log.AppendLine($"     at the bell: {s.State}, place {place}"); Check($"bell {rung}: round {was}, place {place} of {s.BellTotal}, {had} winners, +{s.BellPearls}, next in {s.Left:0.0}", had == 3 && s.Left > 2 && (place is 0 or > 3 || s.BellPearls > 0)); if (place == 1) Check("a crown is kept", SaveService.Data.arenaCrowns > crownsHad); crownsHad = SaveService.Data.arenaCrowns;
+                    rung++; int was = s.Round, had = s.Winners.Count; int place = s.BellPlace, pearls = SaveService.Data.pearls; yield return Wait(2.2f); Shot("podium" + rung); if (deaths > 0 || place == 0) log.AppendLine($"     at the bell: {s.State}, place {place}"); Check($"bell {rung}: round {was}, place {place} of {s.BellTotal}, {had} winners, +{s.BellPearls}, next in {s.Left:0.0}", had == 3 && s.Left > 2 && (place is 0 or > 3 || s.Laws.own || s.BellPearls > 0)); if (place == 1) Check("a crown is kept", SaveService.Data.arenaCrowns > crownsHad); crownsHad = SaveService.Data.arenaCrowns;
                     yield return Until(() => !app.ArenaPodium.Open, 20); yield return Until(() => s.State == ArenaState.Swimming && s.Me?.body && app.ArenaHud.Open, 5); yield return Wait(1.2f); Check($"round {s.Round} begins small: score {s.Score}, {s.Left:0} s", s.Round == was + 1 && s.Score < 260 && app.ArenaHud.Open && s.State == ArenaState.Swimming && SaveService.Data.pearls == pearls); Shot("again" + rung); last = s.Me?.pos ?? last; next += 15;
                 }
                 if (s.State == ArenaState.Dead && app.ArenaEnd.Open && PlaytestBot.Arg("linger") == "1") { if (deaths == 0) { deaths = 1; yield return Wait(.6f); Shot("end"); } }
@@ -55,6 +64,10 @@ namespace Lumivore
                 yield return null;
             }
             Check($"grew: score {s.Score}, {s.Fed} small fish and {s.Eaten} rivals eaten, {deaths} deaths, {leaps} leaps", bait || s.Fed > 4); if (rounds) Check($"the bell rang {rung} times, clock seen {late}", rung > 0 && late); Check($"own fish stays close to the server: {s.Corrections} nudges, {s.Snaps} snaps, worst {s.WorstPull:0.0} m, rtt {s.Rtt:0} ms", s.Snaps <= (slowLine ? 2 : 1)); if (bait) Check("was eaten and saw the end card", deaths > 0); log.AppendLine($"     most visible {seen}, humans {s.Humans}, {frames / secs:0} fps, longest frame {gap * 1000:0} ms, fastest move {jump:0.0} m/s"); if (team != "solo") Check($"team mates seen: {mates}", mates > 0);
+            if (laws && s.InSea && team == "create")
+            {
+                app.ArenaLeave.Show(); yield return Wait(.6f); Shot("leave_laws"); yield return Wait(.3f); app.ArenaLawBook.Show(); yield return Wait(.5f); Check("only friends of the switches moves the sea once inside", Switch(1) == null && Switch(0) != null); Switch(0).onClick.Invoke(); yield return Until(() => s.LawsIn > 0, 4); Check($"a change waits {s.LawsIn} s", s.LawsIn > 5 && s.Laws.friends); yield return Wait(.3f); Shot("laws_wait"); yield return Until(() => !s.Laws.friends, 14); Check("and then counts", !s.Laws.friends && s.LawsIn == 0); app.ArenaLawBook.Hide(); app.ArenaLeave.Hide(); yield return Wait(.6f);
+            }
             if (mode == "arenaui") { app.ArenaLeave.Show(); yield return Wait(.6f); Shot("leave"); yield return Wait(.3f); app.ArenaPlayers.Show(); yield return Wait(.6f); Shot("players"); yield return Wait(.3f); }
             if (mode == "arenaui" && PlaytestBot.Arg("other") is { } them)
             {

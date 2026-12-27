@@ -55,8 +55,7 @@ music('mus_n_vent',[[37,44,49,52],[45,49,52,57],[42,49,54,57],[44,51,56,60]],[61
 music('mus_n_dawn',[[55,62,66,71],[52,59,67,71],[57,64,69,72],[50,57,66,69]],[71,74,76,78,79,81,83,86],74,1400,.62,.35,4.2,29)
 T=lambda d:np.arange(int(d*R))/R; N=lambda d:rng.standard_normal(int(d*R))
 def sweep(f0,f1,d): t=T(d); return np.sin(2*np.pi*np.cumsum(f0*(f1/f0)**(t/d))/R)
-for i in range(3): t=T(.2); save(f'eat_{i}',(sweep(230+i*50,720+i*90,.2)*np.exp(-t*16)+.55*filt(N(.2),500,3200)*np.exp(-t*42)+.4*sweep(110,60,.2)*np.exp(-t*20))*np.clip(t*500,0,1))
-t=T(.42); save('eat_big',sweep(150,52,.42)*np.exp(-t*7)+.8*filt(N(.42),250,2400)*np.exp(-t*24)+.5*np.roll(filt(N(.42),900,5000)*np.exp(-t*30),2600))
+# eat_0..2 and eat_big are recordings: see eat_audio.py
 for i,m in enumerate([72,74,76,79,81,84,86,88]): save(f'chain_{i}',verb(np.r_[bell(m,.9,5),np.zeros(6000)],.8,.25))
 t=T(.45); save('dash',filt(N(.45),220,1800)*np.sin(np.pi*np.clip(t/.45,0,1)**.45)+.2*sweep(180,420,.45)*np.exp(-t*8))
 t=T(.6); save('hurt',sweep(320,70,.6)*np.exp(-t*6)+.7*filt(N(.6),80,900)*np.exp(-t*10))

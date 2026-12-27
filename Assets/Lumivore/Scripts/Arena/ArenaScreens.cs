@@ -65,16 +65,16 @@ namespace Lumivore
     /// <summary>The waiting room of a team: the code to pass on, who has come, and the leader's button that takes everyone in together.</summary>
     public sealed class ArenaTeam : Screen_
     {
-        readonly TextMeshProUGUI code, line; readonly RectTransform seats; readonly Button go, copy; readonly TextMeshProUGUI copyText; const int Seats = 6;
+        readonly TextMeshProUGUI code, line; readonly RectTransform seats; readonly Button go, copy; readonly TextMeshProUGUI copyText; readonly GameObject laws; const int Seats = 6;
         public ArenaTeam(App a, Transform p) : base(a, p, "ArenaTeam")
         {
             Scrim(.5f); Ui.Round(Root, Cat.back, Ui.TL, 48, -40, 96, () => app.LeaveArena()); Ui.Text(Root, "Your team", 64, Ui.Glow, Ui.TC, 0, -50, 900, 84, TextAlignmentOptions.Center, true);
-            var b = Ui.Box(Root, "Code", Ui.TC, 0, -154, 860, 230); b.Paint(Ui.Abyss.A(.80f), 48); Ui.Text(b, "Send this code to your friends", 30, Ui.Lume, Ui.TC, 0, -22, 800, 40, TextAlignmentOptions.Center); code = Ui.Text(b, "", 124, Ui.Ember, Ui.CC, -110, -26, 560, 140, TextAlignmentOptions.Center, true); copy = Ui.Button(b, "Copy", Ui.Style.Quiet, Ui.CR, -44, -26, 210, 92, () => { GUIUtility.systemCopyBuffer = app.Arena.Code.ToString(); copyText.Say("Copied"); Tweens.Run("copied", 1.6f, _ => { }, 0, () => { if (copyText) copyText.Say("Copy"); }); }); copyText = copy.GetComponentInChildren<TextMeshProUGUI>();
+            var b = Ui.Box(Root, "Code", Ui.TC, 0, -154, 860, 230); b.Paint(Ui.Abyss.A(.80f), 48); Ui.Text(b, "Send this code to your friends", 30, Ui.Lume, Ui.TC, 0, -22, 800, 40, TextAlignmentOptions.Center); code = Ui.Text(b, "", 124, Ui.Ember, Ui.CC, -110, -26, 560, 140, TextAlignmentOptions.Center, true); copy = Ui.Button(b, "Copy", Ui.Style.Quiet, Ui.CR, -44, -26, 210, 92, () => { GUIUtility.systemCopyBuffer = app.Arena.Code.ToString(); copyText.Say("Copied"); Tweens.Run("copied", 1.6f, _ => { }, 0, () => { if (copyText) copyText.Say("Copy"); }); }); copyText = copy.GetComponentInChildren<TextMeshProUGUI>(); laws = Ui.Button(Root, "Sea rules", Ui.Style.Quiet, Ui.TR, -48, -44, 300, 88, () => app.ArenaLawBook.Show()).gameObject;
             seats = Ui.Box(Root, "Seats", Ui.TC, 0, -424, 1500, 330); go = Ui.Button(Root, "Everyone in", Ui.Style.Primary, Ui.BC, 0, 118, 460, 124, () => app.Arena.Go()); line = Ui.Text(Root, "", 32, Ui.Foam, Ui.BC, 0, 52, 1200, 46, TextAlignmentOptions.Center);
         }
         public override void Refresh()
         {
-            var s = app.Arena; if (!s) return; code.Say(s.Code.ToString()); bool may = s.Leader || s.TeamStarted; go.gameObject.SetActive(may); line.Say(s.Leader && !s.TeamStarted ? s.Mates.Count > 1 ? "You all dive together and never eat each other." : "You can wait for them, or they can follow you in." : s.TeamStarted ? "Your team is already swimming." : "The leader takes everyone in."); go.GetComponentInChildren<TextMeshProUGUI>().Say(s.TeamStarted ? "Swim" : "Everyone in");
+            var s = app.Arena; if (!s) return; code.Say(s.Code.ToString()); bool may = s.Leader || s.TeamStarted; go.gameObject.SetActive(may); laws.SetActive(s.HasLaws); line.Say(s.OwnFull ? "Every private sea is taken. Try again soon, or swim with everyone." : s.Laws.friends && !s.TeamStarted && s.Mates.Count > 1 ? "Careful: friends can eat each other." : s.Leader && !s.TeamStarted ? s.Mates.Count > 1 ? "You all dive together and never eat each other." : "You can wait for them, or they can follow you in." : s.TeamStarted ? "Your team is already swimming." : "The leader takes everyone in."); go.GetComponentInChildren<TextMeshProUGUI>().Say(s.TeamStarted ? "Swim" : "Everyone in");
             Ui.Clear(seats); for (int i = 0; i < Seats; i++)
             {
                 var r = Ui.Box(seats, "Seat", Ui.TL, i * 252, 0, 240, 300); bool on = i < s.Mates.Count; r.Paint(Ui.Trench.A(on ? .88f : .42f), 36); if (!on) { Ui.Text(r, "+", 90, Ui.Mist.A(.6f), Ui.CC, 0, 0, 200, 120, TextAlignmentOptions.Center); continue; }
@@ -130,8 +130,8 @@ namespace Lumivore
 
     public sealed class ArenaLeave : Screen_
     {
-        readonly TextMeshProUGUI code; public ArenaLeave(App a, Transform p) : base(a, p, "ArenaLeave") { Scrim(.45f); var c = Panel(Ui.CC, 0, 0, 760, 756, .98f); Ui.Text(c, "The sea does not pause", 52, Ui.Glow, Ui.TC, 0, -40, 700, 70, TextAlignmentOptions.Center, true); code = Ui.Text(c, "", 32, Ui.Ember, Ui.TC, 0, -118, 660, 44, TextAlignmentOptions.Center); Ui.Button(c, "Keep swimming", Ui.Style.Primary, Ui.TC, 0, -196, 540, 116, Hide); Ui.Button(c, "Settings", Ui.Style.Quiet, Ui.TC, 0, -342, 540, 92, () => app.Settings.Show()); Ui.Button(c, "Leave the sea", Ui.Style.Quiet, Ui.TC, 0, -574, 540, 92, () => app.LeaveArena()); Ui.Button(c, "Players here", Ui.Style.Quiet, Ui.TC, 0, -458, 540, 92, () => app.ArenaPlayers.Show()); }
-        public override void Refresh() => code.Say(app.Arena && app.Arena.Code > 0 ? Loc.F("Team code {0}", app.Arena.Code) : "Others can still eat you");
+        readonly TextMeshProUGUI code; readonly RectTransform c; readonly GameObject laws; public ArenaLeave(App a, Transform p) : base(a, p, "ArenaLeave") { Scrim(.45f); c = Panel(Ui.CC, 0, 0, 760, 756, .98f); Ui.Text(c, "The sea does not pause", 52, Ui.Glow, Ui.TC, 0, -40, 700, 70, TextAlignmentOptions.Center, true); code = Ui.Text(c, "", 32, Ui.Ember, Ui.TC, 0, -118, 660, 44, TextAlignmentOptions.Center); Ui.Button(c, "Keep swimming", Ui.Style.Primary, Ui.TC, 0, -196, 540, 116, Hide); Ui.Button(c, "Settings", Ui.Style.Quiet, Ui.TC, 0, -342, 540, 92, () => app.Settings.Show()); laws = Ui.Button(c, "Sea rules", Ui.Style.Quiet, Ui.TC, 0, -574, 540, 92, () => app.ArenaLawBook.Show()).gameObject; Ui.Button(c, "Leave the sea", Ui.Style.Quiet, Ui.BC, 0, 90, 540, 92, () => app.LeaveArena()); Ui.Button(c, "Players here", Ui.Style.Quiet, Ui.TC, 0, -458, 540, 92, () => app.ArenaPlayers.Show()); }
+        public override void Refresh() { bool on = app.Arena && app.Arena.Code > 0 && app.Arena.HasLaws; laws.SetActive(on); c.sizeDelta = new Vector2(760, on ? 872 : 756); code.Say(app.Arena && app.Arena.Code > 0 ? Loc.F("Team code {0}", app.Arena.Code) : "Others can still eat you"); }
     }
 
     public sealed class ArenaEnd : Screen_
@@ -139,11 +139,32 @@ namespace Lumivore
         readonly RectTransform c; public ArenaEnd(App a, Transform p) : base(a, p, "ArenaEnd") { Scrim(.55f); c = Panel(Ui.CC, 0, 0, 1240, 720, .97f); }
         public override void Refresh()
         {
-            var s = app.Arena; Ui.Clear(c); if (!s) return; Ui.Text(c, s.EndBy == null ? "You were eaten" : Loc.F("{0} ate you", s.EndBy), 68, Ui.Glow, Ui.TC, 0, -64, 1160, 90, TextAlignmentOptions.Center, true); Ui.Text(c, s.EndRecord ? "A new personal best." : Loc.F("Your best is {0:N0}.", Save.arenaBest), 34, Ui.Foam, Ui.TC, 0, -164, 1000, 50, TextAlignmentOptions.Center);
+            var s = app.Arena; Ui.Clear(c); if (!s) return; Ui.Text(c, s.EndBy == null ? "You were eaten" : Loc.F("{0} ate you", s.EndBy), 68, Ui.Glow, Ui.TC, 0, -64, 1160, 90, TextAlignmentOptions.Center, true); Ui.Text(c, s.Laws.own ? "No crowns or records in a private sea." : s.EndRecord ? "A new personal best." : Loc.F("Your best is {0:N0}.", Save.arenaBest), 34, Ui.Foam, Ui.TC, 0, -164, 1000, 50, TextAlignmentOptions.Center);
             Stat(0, s.EndBest.ToString("N0"), "Best score"); Stat(1, s.EndRank.ToString(), "Place"); Stat(2, s.EndEaten.ToString(), "Fish eaten"); Stat(3, Ui.Time(s.EndSeconds), "Time"); var r = Ui.Box(c, "Pearls", Ui.TC, 0, -404, 260, 64); Ui.Icon(r, Cat.pearl, Color.white, Ui.CL, 30, 0, 48); Ui.Text(r, "+" + s.EndPearls, 44, Ui.Glow, Ui.CR, -24, 0, 150, 60, TextAlignmentOptions.Right, true);
             ProfileScreen.Line(c, Ui.TC, 0, -480, s.EndXp); Ui.Button(c, s.Code > 0 ? "Back to the team" : "Swim again", Ui.Style.Primary, Ui.BC, 0, 56, 500, 124, () => s.Go()); Ui.Button(c, "Leave", Ui.Style.Quiet, Ui.BL, 60, 72, 260, 92, () => app.LeaveArena()); Ui.Button(c, "Players here", Ui.Style.Quiet, Ui.BR, -60, 72, 260, 92, () => app.ArenaPlayers.Show());
         }
         void Stat(int i, string v, string n) { float x = (i - 1.5f) * 280; Ui.Text(c, v, 64, Ui.Ember, Ui.TC, x, -246, 270, 80, TextAlignmentOptions.Center, true); Ui.Text(c, n, 28, Ui.Mist, Ui.TC, x, -330, 270, 40, TextAlignmentOptions.Center); }
+    }
+
+    /// <summary>The rules of a team's sea. The leader changes them here; everyone else reads them. Nothing counts until the server says so.</summary>
+    public sealed class ArenaLawBook : Screen_
+    {
+        readonly RectTransform c; TextMeshProUGUI note; public ArenaLawBook(App a, Transform p) : base(a, p, "ArenaLawBook") { Scrim(.6f); c = Panel(Ui.CC, 0, 0, 1180, 900, .99f); }
+        public override void Refresh()
+        {
+            Ui.Clear(c); note = null; var s = app.Arena; if (!s) return; var l = s.NextLaws; bool may = s.Leader, dry = !s.TeamStarted; Ui.Text(c, "Sea rules", 56, Ui.Glow, Ui.TL, 60, -40, 700, 70, TextAlignmentOptions.Left, true); Ui.Button(c, "Done", Ui.Style.Primary, Ui.TR, -50, -34, 240, 80, Hide); note = Ui.Text(c, "", 28, Ui.Mist, Ui.TL, 60, -122, 1060, 44, TextAlignmentOptions.Left); Tick();
+            Row(0, "Friends eat each other", "Team mates can eat and bite one another.", l.friends, may, v => { l.friends = v; s.Ask(l); });
+            Row(1, "A sea of our own", dry ? "Only your team and computer fish. No crowns here." : "This is settled before the team dives.", l.own, may && dry, v => { l.own = v; s.Ask(l); });
+            Row(2, "Computer fish hunt you", l.own ? "Turn it off and they leave your team alone." : "Only in a sea of your own.", !l.calm, may && l.own, v => { l.calm = !v; s.Ask(l); });
+            var r = Line(3, "Round length", l.own ? "Counts from the next round." : "Only in a sea of your own.", may && l.own); var b = Ui.Box(r, "Lengths", Ui.CR, -28, 0, 456, 76); b.Paint(Ui.Abyss.A(.7f), 38);
+            for (int i = 0; i < 3; i++) { int n = i; bool on = l.round == i; var k = Ui.Box(b, "Choice", Ui.CL, 6 + i * 148, 0, 148, 64); k.Paint(on ? Ui.Tide : new Color(0, 0, 0, 0), 32, null, true); Ui.Text(k, Loc.F("{0} min", i == 0 ? 3 : i == 1 ? 5 : 10), 28, on ? Ui.Glow : Ui.Mist, Ui.CC, 0, 0, 146, 50, TextAlignmentOptions.Center); if (!on && may && l.own) Ui.Tappable(k, () => { l.round = n; s.Ask(l); }); }
+        }
+        RectTransform Line(int i, string name, string what, bool on) { var r = Ui.Box(c, "Row", Ui.TC, 0, -190 - i * 168, 1080, 152); r.Paint(Ui.Abyss.A(.55f), 40); Ui.Text(r, name, 36, on ? Ui.Foam : Ui.Mist, Ui.TL, 40, -26, 540, 50); Ui.Text(r, what, 26, Ui.Mist, Ui.TL, 40, -82, i == 3 ? 520 : 780, 40); return r; }
+        void Row(int i, string name, string what, bool v, bool on, System.Action<bool> set)
+        {
+            var r = Line(i, name, what, on); var t = Ui.Box(r, "Toggle", Ui.CR, -36, 0, 124, 64); t.Paint((v ? Ui.Tide : Ui.Abyss).A(on ? 1 : .5f), 32, null, true); Ui.Box(t, "Knob", v ? Ui.CR : Ui.CL, v ? -6 : 6, 0, 52, 52).Paint((v ? Ui.Glow : Ui.Mist).A(on ? 1 : .5f), 0, Cat.disc); Ui.Text(r, v ? "On" : "Off", 26, Ui.Mist, Ui.CR, -176, 0, 90, 60, TextAlignmentOptions.Right); if (on) Ui.Tappable(t, () => set(!v));
+        }
+        public override void Tick() { var s = app.Arena; if (!s || !note) return; note.color = s.LawsIn > 0 ? Ui.Ember : Ui.Mist; note.Say(s.LawsIn > 0 ? Loc.F("The rules change in {0} seconds", s.LawsIn) : !s.Leader ? "Only the leader can change these." : s.TeamStarted ? "Everyone is told, and a change counts ten seconds later." : "You lead the team, so you set the rules."); }
     }
 
     /// <summary>Everyone met here who typed their own name. A name can be hidden on this phone, or reported so it goes for everybody.</summary>

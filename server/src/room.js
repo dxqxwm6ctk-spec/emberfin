@@ -3,27 +3,30 @@ import { randomInt } from 'node:crypto';
 import { think, newMind, BOT_GROWTH, SHIELD } from './bots.js';
 import { Fry } from './fry.js';
 import * as wire from './wire.js';
+import { LENGTHS } from './laws.js';
 
 export const MAX_HUMANS = 30, FISH_WANTED = 18, HEROES = 5, SKINS = 11, BOUGHT = 5 /* the rest are earned by level, so computer fish never wear them */, SAFE = 2.5, SIGHT = 36, GHOST = 15;
 /** Seconds a round lasts, seconds the winners are shown, and how big the first fish must be to wear the crown. */
-export const ROUND = Number(process.env.ROUND) || 300, PODIUM = 12, CROWN = START_MASS * 2;
+export const ROUND = LENGTHS[1], PODIUM = 12, CROWN = START_MASS * 2;
 
 /** One sea. Humans send a direction and a dash; everything else is decided here. */
 export class Room {
-  constructor(id, rng = Math.random) {
-    this.id = id; this.rng = rng; this.world = World; this.biome = Math.floor(rng() * 6); this.seed = Math.floor(rng() * 65535); this.fish = new Map(); this.clients = new Set();
-    this.time = 0; this.nextFish = 1; this.gone = []; this.fryIn = 0; this.boardIn = 0; this.empty = 0; this.sizes = []; this.left = ROUND; this.over = false; this.number = 1; this.king = null; this.podium = null; this.named = new Map(); // typed names by fish, also of those who just left, so they can be reported
+  /** With laws the sea belongs to one team, and their leader's rules hold in it. */
+  constructor(id, rng = Math.random, laws = null) {
+    this.id = id; this.laws = laws; this.rng = rng; this.world = World; this.biome = Math.floor(rng() * 6); this.seed = Math.floor(rng() * 65535); this.fish = new Map(); this.clients = new Set();
+    this.time = 0; this.nextFish = 1; this.gone = []; this.fryIn = 0; this.boardIn = 0; this.empty = 0; this.sizes = []; this.left = this.long; this.over = false; this.number = 1; this.king = null; this.podium = null; this.named = new Map(); // typed names by fish, also of those who just left, so they can be reported
     this.fry = new Fry(this); this.fillBots(true);
   }
+  get long() { return this.laws ? LENGTHS[this.laws.round] : ROUND; }
   get humans() { return this.clients.size; }
   anyX() { return (this.rng() * 2 - 1) * (World.halfWidth - 2); }
   anyY() { return World.bottom + 1 + this.rng() * (World.top - World.bottom - 2); }
 
   spawn(who, mass = START_MASS) {
     let id = this.nextFish; while (this.fish.has(id) || id === 0) id = (id + 1) & 65535; this.nextFish = (id + 1) & 65535; const size = sizeOf(mass); let x = 0, y = 0, best = -1; const food = who.token ? this.fry.shoals.filter(s => s.kind < 2 && s.left) : []; // people start beside something they can eat
-    const mate = who.party ? [...this.fish.values()].find(o => o.party === who.party && !o.ghost) : null;
+    const mate = who.party && !who.laws?.friends ? [...this.fish.values()].find(o => o.party === who.party && !o.ghost) : null;
     for (let i = 0; i < 12; i++) { const by = food.length ? food[Math.floor(this.rng() * food.length)] : null, px = mate ? clampX(mate.x + (this.rng() - 0.5) * 14, size) : by ? clampX(by.x + (this.rng() < 0.5 ? -5 : 5), size) : this.anyX(), py = by && !mate ? clampY(by.y, size) : this.anyY(); let near = 1e9; for (const o of this.fish.values()) if (canEat(o.size, size)) near = Math.min(near, Math.hypot(o.x - px, o.y - py) - o.size); if (near > best) { best = near; x = px; y = py; } }
-    const f = { id, hero: who.hero % HEROES, skin: who.skin % SKINS, nameA: who.nameA, nameB: who.nameB, num: who.num % 100, name: who.name ?? '', level: who.level ?? 0, party: who.party ?? 0, token: who.token ?? 0, ghost: 0, x, y, vx: 0, vy: 0, fx: x > 0 ? -1 : 1, fy: 0, dx: 0, dy: 0, ddx: 0, ddy: 0, mass, size, light: 1, dashT: 0, leap: 0, leapT: 0, leapRest: 0, wantDash: false, safe: SAFE, bitten: 0, seq: 0, eaten: 0, best: mass, born: this.time, ai: null, client: null };
+    const f = { id, hero: who.hero % HEROES, skin: who.skin % SKINS, nameA: who.nameA, nameB: who.nameB, num: who.num % 100, name: who.name ?? '', level: who.level ?? 0, party: who.party ?? 0, laws: who.laws ?? null, token: who.token ?? 0, ghost: 0, x, y, vx: 0, vy: 0, fx: x > 0 ? -1 : 1, fy: 0, dx: 0, dy: 0, ddx: 0, ddy: 0, mass, size, light: 1, dashT: 0, leap: 0, leapT: 0, leapRest: 0, wantDash: false, safe: SAFE, bitten: 0, seq: 0, eaten: 0, best: mass, born: this.time, ai: null, client: null };
     this.fish.set(id, f); this.named.delete(id); if (f.name) { this.named.set(id, f.name); if (this.named.size > 200) this.named.delete(this.named.keys().next().value); } return f;
   }
   fillBots(first = false) {
@@ -56,7 +59,7 @@ export class Room {
   }
   /** Everyone starts small again where they are, so the next round is open to all. */
   restart() {
-    this.over = false; this.left = ROUND; this.number = this.number % 65535 + 1; this.king = null; this.podium = null; this.boardIn = 0;
+    this.over = false; this.left = this.long; this.number = this.number % 65535 + 1; this.king = null; this.podium = null; this.boardIn = 0;
     for (const f of this.fish.values()) { f.mass = f.bot ? this.botMass() : START_MASS; f.best = f.mass; f.eaten = 0; f.born = this.time; f.safe = SAFE; f.bitten = 0; f.light = 1; if (f.bot) f.ai = newMind(this.rng); }
   }
   botMass() { return START_MASS * (0.6 + Math.pow(this.rng(), 3) * 8); }
@@ -76,7 +79,7 @@ export class Room {
   }
 
   contact(f, o) {
-    if (this.over || f.leap || o.leap || f.safe > 0 || o.safe > 0 || f.party && f.party === o.party) return; const mx = f.x + f.fx * f.size * 0.4, my = f.y + f.fy * f.size * 0.4;
+    if (this.over || f.leap || o.leap || f.safe > 0 || o.safe > 0 || f.party && f.party === o.party && !f.laws?.friends || this.laws?.calm && f.bot && !o.bot) return; const mx = f.x + f.fx * f.size * 0.4, my = f.y + f.fy * f.size * 0.4;
     if (canEat(f.size, o.size)) { if (f.bot && o.client && this.time - o.born < SHIELD) return; if (Math.hypot(o.x - mx, o.y - my) < f.size * 0.3 + o.size * 0.26) this.swallow(f, o); return; }
     // A small fish that dashes into a big one's tail tears a bite out of it.
     if (f.dashT <= 0 || o.bitten > 0) return; const tx = o.x - o.fx * o.size * 0.36, ty = o.y - o.fy * o.size * 0.36; if (Math.hypot(tx - mx, ty - my) > f.size * 0.3 + o.size * 0.2) return;

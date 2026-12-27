@@ -7,6 +7,13 @@ namespace Lumivore
 {
     public enum ArenaState { Off, Connecting, Waiting, Swimming, Dead }
     public enum ArenaMode : byte { Solo, Create, Join, Back }
+    /// <summary>What the leader of a team decides. The server holds the real ones and listens to the leader only; the phone just asks and shows.</summary>
+    public struct ArenaLaws
+    {
+        public bool own, friends, calm; public int round;
+        public static ArenaLaws Read(BinaryReader r) { int b = r.ReadByte(); return new ArenaLaws { own = (b & 1) != 0, friends = (b & 2) != 0, calm = (b & 4) != 0, round = r.ReadByte() }; }
+        public byte[] Ask => new byte[] { 9, (byte)((own ? 1 : 0) | (friends ? 2 : 0) | (calm ? 4 : 0)), (byte)round };
+    }
     public sealed class ArenaMet { public int id, hero; public string name; public bool reported; }
     public struct ArenaWinner { public int id, hero, score; public string name; }
     public struct ArenaMate { public int hero, skin; public int level; public string name; public bool leader, me, swimming; }
@@ -26,6 +33,8 @@ namespace Lumivore
         public int EndRank, EndBest, EndEaten, EndSeconds, EndPearls; public int EndXp, BellXp; public string EndBy; public bool EndRecord; public int Snaps, Corrections, Eaten, Fed, Reconnects; public float WorstPull; // counted for the playtest
         /// <summary>The round: its clock, who wears the crown and where, and the last prize giving.</summary>
         public bool HasRounds { get; private set; } public bool Bell { get; private set; } public int Round { get; private set; } public int King { get; private set; } public Vector2 KingAt { get; private set; } public float Left => Mathf.Max(0, bellAt - Time.unscaledTime); public readonly List<ArenaWinner> Winners = new(); public int BellPlace, BellTotal, BellScore, BellPearls; float bellAt, crownSaid, lifeAt; int prized; SpriteRenderer crown;
+        /// <summary>The team's rules now, and those on their way; an older server sends none, and then they are not offered.</summary>
+        public ArenaLaws Laws { get; private set; } public ArenaLaws NextLaws { get; private set; } public bool HasLaws { get; private set; } public bool OwnFull { get; private set; } float lawsAt; public int LawsIn => lawsAt > 0 ? Mathf.Max(1, Mathf.CeilToInt(lawsAt - Time.unscaledTime)) : 0;
         App app; GameSession g; ArenaLink link; ArenaMode mode; uint token; float retryAt, heardAt, pingAt, sendAt, clock, clockSet, alertCool, gulpSound; int seq, killer, chain, sea = -1; byte[] pendingWelcome; readonly Dictionary<int, Fry> fry = new(); readonly Vector2[] was = new Vector2[128]; readonly int[] wasSeq = new int[128]; bool placed, holding; Vector2 ease; float leapOdds, refuseAt; bool told; Transform root; readonly Stack<FishBody> spare = new(); readonly Stack<TextMeshPro> spareText = new(); LeapClip roll, flip; Vector2 look; readonly List<int> gone = new();
         const float Delay = .13f, Patience = 110;
 
@@ -43,7 +52,7 @@ namespace Lumivore
             var typed = System.Text.Encoding.UTF8.GetBytes(s.arenaName ?? ""); var named = new byte[typed.Length + 1]; named[0] = 5; typed.CopyTo(named, 1); /* sent even when empty: it tells the server we can read names */ mateNames.Clear(); sentLevel = Profile.Level; link = new ArenaLink(Address, named, new byte[] { 7, (byte)sentLevel }, w.ToArray()); heardAt = pingAt = Time.unscaledTime; retryAt = 0;
         }
         /// <summary>Leaves for good: the line, the team and every fish.</summary>
-        public void Stop() { link?.Leave(); link = null; State = ArenaState.Off; Lost = false; pendingWelcome = null; Code = 0; token = 0; Mates.Clear(); Clear(); InSea = false; lifeAt = 0; sea = -1; HasRounds = Bell = false; King = 0; Met.Clear(); }
+        public void Stop() { link?.Leave(); link = null; State = ArenaState.Off; Lost = false; pendingWelcome = null; Code = 0; token = 0; Mates.Clear(); Clear(); InSea = false; lifeAt = 0; sea = -1; HasRounds = Bell = false; King = 0; Met.Clear(); Laws = NextLaws = default; HasLaws = OwnFull = false; lawsAt = 0; }
         int sentLevel; void TellLevel() { int l = Profile.Level; if (l == sentLevel || link == null) return; sentLevel = l; link.Send(new byte[] { 7, (byte)l }); }
         /// <summary>One life or one round, written into the player's numbers. The caller writes the save.</summary>
         int Count(int best, int eaten, int place) { var s = SaveService.Data; s.AddStat("arena"); s.AddStat("arena_eaten", eaten); if (lifeAt > 0) s.AddStat("arena_secs", Mathf.Min(3600, Mathf.RoundToInt(Time.unscaledTime - lifeAt))); lifeAt = 0; if (place is > 0 and < 4) s.AddStat("arena_top3"); int xp = Rules.ArenaXp(best, eaten, place); Profile.Gain(xp); TellLevel(); return xp; }
@@ -68,7 +77,7 @@ namespace Lumivore
         static float P(BinaryReader r) => r.ReadInt16() * .01f; static Vector2 V(BinaryReader r) { float x = P(r); return new Vector2(x, P(r)); }
         void Read(byte[] m)
         {
-            if (pendingWelcome != null && m[0] is not (10 or 18 or 21 or 23 or 28)) { early.Add(m); return; } using var r = new BinaryReader(new MemoryStream(m)); switch (r.ReadByte())
+            if (pendingWelcome != null && m[0] is not (10 or 18 or 21 or 23 or 28 or 29)) { early.Add(m); return; } using var r = new BinaryReader(new MemoryStream(m)); switch (r.ReadByte())
             {
                 case 10: Welcome(m); break;
                 case 11: if (InSea) Snapshot(r); break;
@@ -87,6 +96,7 @@ namespace Lumivore
                 case 22: for (int n = r.ReadByte(); n > 0; n--) { int id = r.ReadUInt16(); string s = Typed(r); if (!All.TryGetValue(id, out var f)) continue; if (s == "") Met.RemoveAll(x => x.id == id && !x.reported); else if (f != Me) { Met.RemoveAll(x => x.id == id || x.name == s); Met.Insert(0, new ArenaMet { id = id, hero = f.hero, name = s }); if (Met.Count > 30) Met.RemoveAt(30); } f.typed = s != ""; f.wrote = s; Call(f); } break;
                 case 27: for (int n = r.ReadByte(); n > 0; n--) { int id = r.ReadUInt16(), l = r.ReadByte(); if (All.TryGetValue(id, out var f)) { f.level = l; ShowLevel(f); } } break;
                 case 28: mateLevels.Clear(); for (int n = r.ReadByte(); n > 0; n--) mateLevels.Add(r.ReadByte()); break;
+                case 29: Rules_(r); break;
                 case 23: mateNames.Clear(); for (int n = r.ReadByte(); n > 0; n--) { string s = Typed(r); mateNames.Add(Hidden(s) ? "" : s); } break;
             }
         }
@@ -97,6 +107,13 @@ namespace Lumivore
         public static bool Hidden(string s) => s != "" && SaveService.Data.hiddenNames.Contains(s);
         void Call(Fish f) { f.name = f.wrote == "" || f != Me && Hidden(f.wrote) ? f.made : f.wrote; if (f.label) { f.label.Say(f.name, true); ShowLevel(f); } }
         public void Hide(string s, bool on) { var l = SaveService.Data.hiddenNames; l.Remove(s); if (on) l.Add(s); if (l.Count > 300) l.RemoveAt(0); SaveService.Write(); foreach (var f in All.Values) if (f.wrote == s) Call(f); }
+        public void Ask(ArenaLaws l) { if (Leader && HasLaws) link?.Send(l.Ask); }
+        void Rules_(BinaryReader r)
+        {
+            var was = Laws; bool first = !HasLaws, waiting = lawsAt > 0; Laws = ArenaLaws.Read(r); NextLaws = ArenaLaws.Read(r); int left = r.ReadByte(); OwnFull = r.ReadByte() == 1; lawsAt = left > 0 ? Time.unscaledTime + left : 0; HasLaws = true; app.ArenaLawsChanged(); if (first || !InSea) return;
+            if (left > 0) { app.ArenaHud.Say(Loc.F("The rules change in {0} seconds", left)); return; } if (was.friends != Laws.friends) { app.ArenaHud.Say(Loc.T(Laws.friends ? "Friends can eat each other now" : "Friends are safe from each other now")); AudioDirector.Play(Laws.friends ? "alert" : "bloom", .5f); }
+            if (was.calm != Laws.calm) app.ArenaHud.Say(Loc.T(Laws.calm ? "Computer fish leave you alone now" : "Computer fish are hunting again")); if (waiting && was.round != Laws.round) app.ArenaHud.Say(Loc.T("The next round has a new length"));
+        }
         /// <summary>Tells the server, which takes the name away for everyone once enough people have said so. It is hidden here at once.</summary>
         public void Report(ArenaMet m) { m.reported = true; link?.Send(new byte[] { 8, (byte)m.id, (byte)(m.id >> 8) }); Hide(m.name, true); }
         /// <summary>The server kept its own name for us, because it does not allow the typed one.</summary>
@@ -162,7 +179,7 @@ namespace Lumivore
         {
             int number = r.ReadUInt16(); BellTotal = r.ReadByte(); BellPlace = r.ReadByte(); BellScore = (int)r.ReadUInt32(); int best = (int)r.ReadUInt32(), eaten = r.ReadUInt16(); Winners.Clear();
             for (int n = r.ReadByte(); n > 0; n--) { int id = r.ReadUInt16(), h = r.ReadByte(); r.ReadByte(); int a = r.ReadByte(), b = r.ReadByte(), num = r.ReadByte(); r.ReadUInt16(); int score = (int)r.ReadUInt32(); string typed = Typed(r); Winners.Add(new ArenaWinner { id = id, hero = h % Ui.Cat.heroes.Length, score = score, name = typed != "" && (id == Me?.id || !Hidden(typed)) ? typed : ArenaNames.Of(a, b, num) }); }
-            if (Winners.Count > 0) King = Winners[0].id; if (prized != number) { prized = number; BellPearls = BellXp = 0; if (BellPlace > 0) { BellPearls = Mathf.Min(80, best / 150 + eaten * 4) + (BellPlace switch { 1 => 60, 2 => 40, 3 => 25, _ => 0 }); var s = SaveService.Data; s.pearls += BellPearls; s.arenaBest = Mathf.Max(s.arenaBest, best); if (BellPlace == 1) s.arenaCrowns++; BellXp = Count(best, eaten, BellPlace); SaveService.Write(); } AudioDirector.Play(BellPlace is > 0 and < 4 ? "win" : "evolve", .8f); }
+            if (Winners.Count > 0) King = Winners[0].id; if (prized != number) { prized = number; BellPearls = BellXp = 0; if (BellPlace > 0) { BellPearls = Mathf.Min(80, best / 150 + eaten * 4) + (Laws.own ? 0 : BellPlace switch { 1 => 60, 2 => 40, 3 => 25, _ => 0 }); /* a sea with rules of its own gives no prizes, crowns or records */ var s = SaveService.Data; s.pearls += BellPearls; if (!Laws.own) { s.arenaBest = Mathf.Max(s.arenaBest, best); if (BellPlace == 1) s.arenaCrowns++; } BellXp = Count(best, eaten, Laws.own ? 0 : BellPlace); SaveService.Write(); } AudioDirector.Play(BellPlace is > 0 and < 4 ? "win" : "evolve", .8f); }
             app.ArenaBell();
         }
         /// <summary>How high a crown sits, as a share of the body: the point on the head above the eyes.</summary>
@@ -176,7 +193,7 @@ namespace Lumivore
 
         // ---- what happens in the water
         float Loud(Vector2 at) => Mathf.Clamp01(1.15f - (at - look).magnitude / 26);
-        void Gulp(Fry f) { Me.body?.Pulse(.10f); Me.body?.SnapJaw(); g.Fx.Bubbles(f.pos, 5); Self.Light = Mathf.Min(1, Self.Light + .05f); if (Time.unscaledTime < gulpSound) return; chain = Time.unscaledTime - gulpSound < 1.4f ? Mathf.Min(chain + 1, 7) : 0; gulpSound = Time.unscaledTime + .07f; AudioDirector.Play("chain_" + chain, .3f); Haptics.Tap(8); }
+        void Gulp(Fry f) { Me.body?.Pulse(.10f); Me.body?.SnapJaw(); g.Fx.Bubbles(f.pos, 5); Self.Light = Mathf.Min(1, Self.Light + .05f); if (Time.unscaledTime < gulpSound) return; chain = Time.unscaledTime - gulpSound < 1.4f ? Mathf.Min(chain + 1, 7) : 0; gulpSound = Time.unscaledTime + .07f; AudioDirector.Play("eat_" + Random.Range(0, 3), .65f, Random.Range(.95f, 1.05f) + chain * .02f); Haptics.Tap(8); }
         void Killed(int v, int k, Vector2 at)
         {
             if (!InSea) return; All.TryGetValue(v, out var f); All.TryGetValue(k, out var by); var c = f?.body ? f.body.GlowColor : Color.white; float s = f?.size ?? 1; if (f != null && f.shown) { g.Fx.Ring(at, s * 1.6f, c, .5f); g.Fx.Bubbles(at, 18); } by?.body?.SnapJaw(); by?.body?.Pulse(.2f);
@@ -186,14 +203,18 @@ namespace Lumivore
         }
         void Bitten(int v, int k, Vector2 at)
         {
-            if (!InSea) return; g.Fx.Ring(at, 1.4f, new Color(1, .7f, .3f), .35f); g.Fx.Bubbles(at, 8); if (All.TryGetValue(v, out var f) && f.body) f.body.Hit = 1; if (Me == null) return; if (k == Me.id) { Self.DashT = 0; Self.Vel = -Self.Face * 7; Self.Light = Mathf.Min(1, Self.Light + ArenaRules.DashCost); AudioDirector.Play("eat_1", .8f); Haptics.Tap(20); g.Rig.Punch(.15f); app.ArenaHud.Say(Loc.T("You took a bite")); }
+            if (!InSea) return; g.Fx.Ring(at, 1.4f, new Color(1, .7f, .3f), .35f); g.Fx.Bubbles(at, 8); if (All.TryGetValue(v, out var f) && f.body) f.body.Hit = 1; if (Me == null) return; if (k == Me.id) { Self.DashT = 0; Self.Vel = -Self.Face * 7; Self.Light = Mathf.Min(1, Self.Light + ArenaRules.DashCost); AudioDirector.Play("eat_big", .55f, 1.2f); Haptics.Tap(20); g.Rig.Punch(.15f); app.ArenaHud.Say(Loc.T("You took a bite")); }
             else if (v == Me.id) { AudioDirector.Play("hurt", .6f, 1.25f); Haptics.Tap(40); g.Rig.Shake(.5f); app.ArenaHud.Flash(); app.ArenaHud.Say(Loc.T("Something bit your tail")); }
         }
         void Dead(BinaryReader r)
         {
-            r.ReadUInt16(); EndRank = r.ReadByte(); EndBest = (int)r.ReadUInt32(); EndEaten = r.ReadUInt16(); EndSeconds = r.ReadUInt16(); State = ArenaState.Dead; token = 0; Self.Leap = 0; var s = SaveService.Data; EndRecord = EndBest > s.arenaBest; s.arenaBest = Mathf.Max(s.arenaBest, EndBest); EndPearls = Mathf.Min(80, EndBest / 150 + EndEaten * 4); s.pearls += EndPearls; EndXp = Count(EndBest, EndEaten, 0); SaveService.Write(); app.ArenaDied();
+            r.ReadUInt16(); EndRank = r.ReadByte(); EndBest = (int)r.ReadUInt32(); EndEaten = r.ReadUInt16(); EndSeconds = r.ReadUInt16(); State = ArenaState.Dead; token = 0; Self.Leap = 0; var s = SaveService.Data; EndRecord = !Laws.own && EndBest > s.arenaBest; if (!Laws.own) s.arenaBest = Mathf.Max(s.arenaBest, EndBest); EndPearls = Mathf.Min(80, EndBest / 150 + EndEaten * 4); s.pearls += EndPearls; EndXp = Count(EndBest, EndEaten, 0); SaveService.Write(); app.ArenaDied();
         }
         public bool Mate(Fish f) => f != null && Me != null && f != Me && f.party != 0 && f.party == Me.party;
+
+        /// <summary>Whether one fish may ever eat the other: friends only if their leader allows it, and computer fish in a calm sea leave people alone.</summary>
+        bool Fair(Fish eater, Fish prey) => eater.party != 0 && eater.party == prey.party ? Laws.friends : !(Laws.own && Laws.calm && eater.party == 0 && prey.party != 0);
+        public bool Fair(Fish other, bool eats) => Me != null && other != null && (eats ? Fair(other, Me) : Fair(Me, other));
 
         void Swim(float dt)
         {
@@ -241,8 +262,8 @@ namespace Lumivore
         {
             float worst = 0; foreach (var f in All.Values)
             {
-                if (!f.shown || !f.body) continue; float jaw = 0; if (f.leap == 0) foreach (var o in All.Values) { if (o == f || !o.shown || o.leap != 0 || f.party != 0 && o.party == f.party || !ArenaRules.CanEat(f.size, o.size)) continue; float r = f.size * 1.15f + o.size * .4f; var d = o.pos - f.body.Mouth; if (d.sqrMagnitude < r * r && Vector2.Dot(d, f.body.Forward) > -.1f) jaw = Mathf.Max(jaw, 1.15f - d.magnitude / r); } if (f == Me) jaw = Mathf.Max(jaw, bite); f.body.JawTarget = Mathf.Clamp01(jaw * 1.7f);
-                bool safe = f.past.Count > 0 && (f.past[^1].flags & 8) != 0; float want = 0; if (f == Me) want = safe && Mathf.Sin(Time.time * 26) > 0 ? -.8f : 0; else if (Me != null && !Mate(f)) { if (ArenaRules.CanEat(Self.Size, f.size)) want = -.55f; else if (ArenaRules.CanEat(f.size, Self.Size)) { float near = Mathf.Clamp01(1.6f - (f.pos - Self.Pos).magnitude / (f.size * 2 + 5)); want = Mathf.Lerp(.34f, 1, near); worst = Mathf.Max(worst, near); } }
+                if (!f.shown || !f.body) continue; float jaw = 0; if (f.leap == 0) foreach (var o in All.Values) { if (o == f || !o.shown || o.leap != 0 || !ArenaRules.CanEat(f.size, o.size) || !Fair(f, o)) continue; float r = f.size * 1.15f + o.size * .4f; var d = o.pos - f.body.Mouth; if (d.sqrMagnitude < r * r && Vector2.Dot(d, f.body.Forward) > -.1f) jaw = Mathf.Max(jaw, 1.15f - d.magnitude / r); } if (f == Me) jaw = Mathf.Max(jaw, bite); f.body.JawTarget = Mathf.Clamp01(jaw * 1.7f);
+                bool safe = f.past.Count > 0 && (f.past[^1].flags & 8) != 0; float want = 0; if (f == Me) want = safe && Mathf.Sin(Time.time * 26) > 0 ? -.8f : 0; else if (Me != null) { if (ArenaRules.CanEat(Self.Size, f.size) && Fair(Me, f)) want = -.55f; else if (ArenaRules.CanEat(f.size, Self.Size) && Fair(f, Me)) { float near = Mathf.Clamp01(1.6f - (f.pos - Self.Pos).magnitude / (f.size * 2 + 5)); want = Mathf.Lerp(.34f, 1, near); worst = Mathf.Max(worst, near); } }
                 f.body.Threat = f == Me ? want : Mathf.MoveTowards(f.body.Threat, want, Time.unscaledDeltaTime * 3);
             }
             danger = worst > .5f ? .55f : 0; if (worst > .6f && Time.unscaledTime > alertCool) { alertCool = Time.unscaledTime + 5; AudioDirector.Play("alert", .4f); }

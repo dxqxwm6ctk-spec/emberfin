@@ -12,7 +12,7 @@ export function think(b, room) {
   ai.after = 0; let danger = null, dd = 1e9, prey = null, pd = 1e9;
   for (const o of room.fish.values()) {
     if (o === b || o.leap || o.safe > 0 || b.party && o.party === b.party) continue; const d = Math.hypot(o.x - b.x, o.y - b.y) - (o.size + b.size) * 0.4;
-    if (canEat(o.size, b.size)) { if (d < dd) { dd = d; danger = o; } } else if (d < pd && canEat(b.size, o.size) && o.size > b.size * 0.4 && !(o.client && (room.time - o.born < MERCY || busy(o)))) { pd = d; prey = o; }
+    if (canEat(o.size, b.size)) { if (d < dd) { dd = d; danger = o; } } else if (d < pd && canEat(b.size, o.size) && o.size > b.size * 0.4 && !(o.client && (room.time - o.born < MERCY || busy(o))) && !(room.laws?.calm && !o.bot)) { pd = d; prey = o; }
   }
   const go = (x, y, pace = ai.pace) => { const l = Math.hypot(x, y) || 1; b.dx = x / l * pace; b.dy = y / l * pace; };
   if (danger && dd < ai.fear) {
