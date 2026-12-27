@@ -22,11 +22,12 @@ AUTH=(-allowProvisioningUpdates
       -authenticationKeyIssuerID "$ASC_ISSUER_ID")
 ARCHIVE="$RUNNER_TEMP/App.xcarchive"
 
+# Not signed here: signing an archive makes a new development certificate on every fresh machine, until the account has no room
+# for more. The export below signs everything once, with the distribution certificate Apple keeps. (The app has no entitlements.)
 echo "::group::Archive $SCHEME"
 xcodebuild "${SRC[@]}" -scheme "$SCHEME" -configuration Release \
   -destination 'generic/platform=iOS' -archivePath "$ARCHIVE" \
-  "${AUTH[@]}" \
-  DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic "$@" \
+  DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic CODE_SIGNING_ALLOWED=NO "$@" \
   archive
 echo "::endgroup::"
 
