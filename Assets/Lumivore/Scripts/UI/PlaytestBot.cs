@@ -30,6 +30,14 @@ namespace Lumivore
             if (mode == "filmdeep") { yield return Film.Deep(app, dir); Application.Quit(); yield break; }
 #endif
             if (mode.StartsWith("deep")) { yield return DeepBot.Run(app, dir, mode, seconds); Application.Quit(); yield break; }
+#if UNITY_STANDALONE
+            if (mode == "desk")
+            {
+                InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus; var kb = InputSystem.AddDevice<Keyboard>("BotKeys"); kb.MakeCurrent(); string log = ""; yield return Wait(1.5f); app.Open(app.Settings);
+                foreach (var how in new[] { "F11", "F11", "switch", "switch" }) { bool was = Desk.Full; if (how == "F11") { InputSystem.QueueStateEvent(kb, new UnityEngine.InputSystem.LowLevel.KeyboardState(Key.F11)); yield return Wait(.1f); InputSystem.QueueStateEvent(kb, new UnityEngine.InputSystem.LowLevel.KeyboardState()); } else Desk.Full = !was; yield return Wait(1.5f); log += $"{(Desk.Full != was && app.Settings.Full == Desk.Full ? "ok  " : "FAIL")} {how}: full {was} to {Desk.Full}, {Screen.width}x{Screen.height}\n"; }
+                File.WriteAllText(Path.Combine(dir, "Ldesk.txt"), log); Desk.Quit(); yield break;
+            }
+#endif
             if (mode.StartsWith("arena")) { yield return ArenaBot.Run(app, dir, mode); Application.Quit(); yield break; }
             if (mode == "splash") { yield return Opening(); Application.Quit(); yield break; }
             var s = SaveService.Data; s.pearls = 860; s.stars = new int[Ui.Cat.levels.Length]; int until = mode == "menus" ? 20 : level; for (int i = 0; i < until; i++) s.stars[i] = 3 - i % 2; for (int i = until; i < level; i++) s.stars[i] = 1; if (mode != "menus") for (int i = 0; i < level; i++) s.stars[i] = 3; s.heroes.Add(1); s.AddStat("eat", 412); s.AddStat("eat_sprat", 100); Missions.Roll(); if (mode == "menus") yield return Menus(); else if (mode == "adflow") yield return AdFlow(); else if (mode == "hands") yield return HandsOn(); else if (mode == "leap") yield return Leaps(); else if (mode == "balance") yield return Balance(); else yield return Play(); Application.Quit(); }

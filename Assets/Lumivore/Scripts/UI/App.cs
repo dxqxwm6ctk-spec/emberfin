@@ -39,6 +39,9 @@ namespace Lumivore
         }
         void Update()
         {
+#if UNITY_STANDALONE
+            Desk.Switched(); if (Settings.Open && Settings.Full != Desk.Full) Settings.Refresh();
+#endif
             if (Screen.safeArea != lastSafe) { lastSafe = Screen.safeArea; safe.anchorMin = new Vector2(lastSafe.xMin / Screen.width, 0); safe.anchorMax = new Vector2(lastSafe.xMax / Screen.width, 1); } foreach (var s in all) if (s.Open) s.Tick(); Coach(); Screen_ front = null; if (!veil.raycastTarget) foreach (var s in all) if (s.Open && s != Hud && s != DeepHud && s != ArenaHud) front = s; focus.Tick(front); toast.Tick(front != null); if (!Splash.Showing && (Controls.Back || Controls.Close && Game.State != SessionState.Playing && !(Deep && Deep.State == DeepState.Diving) && !(ArenaHud.Open && !ArenaLeave.Open))) { Controls.Use(); Back(); }
         }
         void Back() { if (Licences.Open) { Licences.Hide(); return; } if (!Settings.Open && ArenaBack()) return; if (Deep && Deep.gameObject.activeSelf && !Settings.Open) { if (DeepPhoto.Open) DeepPhoto.Close(); else if (DeepPage.Open) DeepPage.Close(); else if (DeepShop.Open) Open(DeepGate); else if (DeepBook.Open && DeepBook.Viewing) DeepBook.Leave(); else if (DeepPause.Open) DeepPause.Resume(); else if (Deep.State == DeepState.Diving) PauseDeep(); else if (DeepBook.Open || DeepEnd.Open) GateDeep(); else if (DeepGate.Open) LeaveDeep(); return; } if (Brief.Open) Brief.Go(); else if (Settings.Open) Settings.Hide(); else if (Game.State == SessionState.Playing) PauseGame(); else if (Pause.Open) { Pause.Hide(); Game.Pause(false); } else if (current is not HomeScreen && Game.State == SessionState.Attract) Home_(); }

@@ -152,7 +152,7 @@ namespace Lumivore
         readonly RectTransform list; readonly TextMeshProUGUI none; int count = -1;
         public ArenaPlayers(App a, Transform p) : base(a, p, "ArenaPlayers")
         {
-            Scrim(.6f); var c = Panel(Ui.CC, 0, 0, 1180, 880, .99f); Ui.Text(c, "Players here", 56, Ui.Glow, Ui.TL, 60, -40, 700, 70, TextAlignmentOptions.Left, true); Ui.Text(c, "Hide a name on your phone, or report it and it goes for everyone once others report it too.", 28, Ui.Mist, Ui.TL, 60, -116, 1060, 76, TextAlignmentOptions.TopLeft); Ui.Button(c, "Done", Ui.Style.Primary, Ui.TR, -50, -34, 240, 80, Hide);
+            Scrim(.6f); var c = Panel(Ui.CC, 0, 0, 1180, 880, .99f); Ui.Text(c, "Players here", 56, Ui.Glow, Ui.TL, 60, -40, 700, 70, TextAlignmentOptions.Left, true); Ui.Text(c, "Hide a name for yourself, or report it and it goes for everyone once others report it too.", 28, Ui.Mist, Ui.TL, 60, -116, 1060, 76, TextAlignmentOptions.TopLeft); Ui.Button(c, "Done", Ui.Style.Primary, Ui.TR, -50, -34, 240, 80, Hide);
             none = Ui.Text(c, "Nobody here has written their own name.", 32, Ui.Foam, Ui.CC, 0, -40, 900, 60, TextAlignmentOptions.Center); list = Scroll.Make(c, Ui.TC, 0, -204, 1080, 640);
         }
         public override void Refresh()

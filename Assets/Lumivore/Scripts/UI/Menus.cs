@@ -24,6 +24,9 @@ namespace Lumivore
             Ui.Text(c, "Emberfin", 168, Ui.Glow, Ui.TL, -6, 0, 900, 180, TextAlignmentOptions.Left, true); next = Ui.Text(c, "", 44, Ui.Foam, Ui.TL, 0, -214, 860, 56, TextAlignmentOptions.Left, true); goal = Ui.Text(c, "", 32, Ui.Foam, Ui.TL, 0, -274, 860, 44);
             Ui.Button(c, "Dive", Ui.Style.Primary, Ui.TL, 0, -370, 400, 124, () => app.Dive(app.NextLevel)); Ui.Button(c, "The Deep", Ui.Style.Quiet, Ui.TL, 424, -386, 274, 92, () => app.GateDeep()); Ui.Button(c, "Open sea, online", Ui.Style.Quiet, Ui.TL, 0, -520, 698, 92, () => app.GateArena()); Ui.Button(c, "Map", Ui.Style.Quiet, Ui.TL, 0, -638, 200, 92, () => app.Open(app.Map)); Ui.Button(c, "Fish", Ui.Style.Quiet, Ui.TL, 224, -638, 200, 92, () => app.Open(app.Fish));
             var m = Ui.Button(c, "Missions", Ui.Style.Quiet, Ui.TL, 448, -638, 250, 92, () => app.Open(app.Missions)); var d = Ui.Box(m.transform, "New", Ui.TR, 2, 2, 26, 26); d.Paint(Ui.Ember, 0, Cat.disc); dot = d.gameObject;
+#if UNITY_STANDALONE
+            if (!Ads.Offered) Ui.Button(Root, "Quit", Ui.Style.Quiet, Ui.BR, -56, 64, 240, 92, Desk.Quit); // where phones have the ad
+#endif
         }
         public override void Refresh() { Offer.Reset(); chip.Refresh(); var l = app.NextLevel; next.Say(Loc.F("{0}, dive {1}", Loc.T(l.biome.displayName), l.Number)); goal.Say(l.Describe()); dot.SetActive(Missions.AnyClaimable()); }
         public override void Tick() { purse.Tick(); Offer.Tick(); }
@@ -163,11 +166,17 @@ namespace Lumivore
 
     public sealed class SettingsScreen : Screen_
     {
-        readonly RectTransform panel; public Action Back; bool failed;
+        readonly RectTransform panel; public Action Back; bool failed; public bool Full { get; private set; }
         public SettingsScreen(App a, Transform p) : base(a, p, "Settings") { Scrim(); panel = Panel(Ui.CC, 0, 0, 920, 840, .98f); }
         public override void Refresh()
         {
-            bool choice = Ads.CanChoose; if (!choice) Ads.CheckChoice(() => { if (Open) Refresh(); }); panel.sizeDelta = new Vector2(920, choice ? 946 : 840); Ui.Clear(panel); Ui.Text(panel, "Settings", 64, Ui.Glow, Ui.TL, 60, -48, 600, 76, TextAlignmentOptions.Left, true); Slide(-168, "Music", Save.music, v => Save.music = v); Slide(-268, "Sound", Save.sfx, v => Save.sfx = v); Toggle(-368, "Vibration", Save.haptics, v => Save.haptics = v); Toggle(-468, "Less camera motion", Save.reducedMotion, v => Save.reducedMotion = v); Languages(-576);
+            bool choice = Ads.CanChoose; if (!choice) Ads.CheckChoice(() => { if (Open) Refresh(); }); panel.sizeDelta = new Vector2(920, choice ? 946 : 840); Ui.Clear(panel); Ui.Text(panel, "Settings", 64, Ui.Glow, Ui.TL, 60, -48, 600, 76, TextAlignmentOptions.Left, true); Slide(-168, "Music", Save.music, v => Save.music = v); Slide(-268, "Sound", Save.sfx, v => Save.sfx = v); 
+#if UNITY_STANDALONE
+            Full = Desk.Full; Toggle(-368, "Full screen", Full, v => Desk.Full = v); // a computer has nothing to vibrate
+#else
+            Toggle(-368, "Vibration", Save.haptics, v => Save.haptics = v);
+#endif
+            Toggle(-468, "Less camera motion", Save.reducedMotion, v => Save.reducedMotion = v); Languages(-576);
             if (choice) { Ui.Text(panel, "Ad privacy choices", 34, Ui.Foam, Ui.TL, 60, -682, 400, 72, TextAlignmentOptions.Left); Ui.Button(panel, failed ? "Try again" : "Change", Ui.Style.Quiet, Ui.TR, -60, -680, 300, 76, () => Ads.Choose(ok => { failed = !ok; if (Open) Refresh(); })); }
             Ui.Button(panel, "Privacy policy", Ui.Style.Quiet, Ui.BC, -286, 52, 270, 92, () => Application.OpenURL("https://dxqxwm6ctk-spec.github.io/emberfin/privacy.html")); Ui.Button(panel, "Licences", Ui.Style.Quiet, Ui.BC, 0, 52, 270, 92, () => app.Licences.Show()); Ui.Button(panel, "Done", Ui.Style.Primary, Ui.BC, 286, 44, 270, 108, () => { SaveService.Write(); Hide(); Back?.Invoke(); });
         }

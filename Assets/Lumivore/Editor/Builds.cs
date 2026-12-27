@@ -45,7 +45,7 @@ namespace Lumivore.EditorTools
         {
             bool was = PlayerSettings.resizableWindow; PlayerSettings.resizableWindow = true;
             try { Make("Build/Desktop/Emberfin.exe", BuildTarget.StandaloneWindows64, BuildOptions.None); } finally { PlayerSettings.resizableWindow = was; }
-            System.IO.File.WriteAllText("Build/Desktop/Play against yourself.bat", "@echo off\r\ncd /d \"%~dp0\"\r\nstart \"\" Emberfin.exe -screen-fullscreen 0 -seat 0\r\nstart \"\" Emberfin.exe -screen-fullscreen 0 -seat 1\r\n");
+            System.IO.File.WriteAllText("Build/Desktop/Play against yourself.bat", "@echo off\r\ncd /d \"%~dp0\"\r\nstart \"\" Emberfin.exe -screen-fullscreen 0 -seat 0\r\nstart \"\" Emberfin.exe -screen-fullscreen 0 -seat 1\r\n"); if (Directory.Exists("Build/Desktop/Emberfin_BurstDebugInformation_DoNotShip")) Directory.Delete("Build/Desktop/Emberfin_BurstDebugInformation_DoNotShip", true);
         }
         public static void DesktopAndPlaytest() { Desktop(); Playtest(); }
         /// <summary>Tells Google's ad package who this game is on each store. The IDs are public; they ship inside the app.</summary>
