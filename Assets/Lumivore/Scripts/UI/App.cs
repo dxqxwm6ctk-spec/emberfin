@@ -66,7 +66,7 @@ namespace Lumivore
         public void DiveDeep(bool bell = false) => Fade(() =>
         {
             Deep.Lobby(); Deep.Begin(bell); Open(DeepHud); DeepHud.Banner(bell ? "The captain's bell" : "The Deep", bell ? "Swim out below. It hunts by sound" : "Follow the cliff down"); if (bell) return; var h = Controls.Last;
-            DeepHud.Hint("deep_swim", h == Hands.Pad ? "Left stick swims, right stick looks. X sends a pulse of light." : h == Hands.Keys ? "W swims where you look. Click to dash, F for a pulse of light." : "Left thumb swims, right thumb looks around.", 7); DeepHud.Hint("deep_log", DeepStory.Lead, 7);
+            DeepHud.Hint("deep_swim", h == Hands.Pad ? "Left stick swims, right stick looks. X sends a pulse of light." : h == Hands.Keys ? "W swims where you look. Right click to dash, left click for a pulse of light." : "Left thumb swims, right thumb looks around.", 7); DeepHud.Hint("deep_log", DeepStory.Lead, 7);
         });
         // ---- The open sea: other people, over the network
         public void GateArena(string note = null) { ArenaGate.Note = note; Open(ArenaGate); }
@@ -101,7 +101,7 @@ namespace Lumivore
         }
 
         // First dives teach by doing: one line at a time, each cleared by the action it asks for.
-        void StartCoach(LevelDef l) { coachAt = 0; coachT = 2.6f; var h = Controls.Last; coach = SaveService.Data.seenHints.Contains("coach") || l.index != 0 ? null : new[] { h == Hands.Pad ? "Move the left stick to swim" : h == Hands.Keys ? "Hold the mouse or use the arrow keys to swim" : "Drag your left thumb to swim", "Eat fish edged in teal. They are smaller than you.", "Stay away from anything edged in red. It can eat you.", h == Hands.Pad ? "Press the bottom button to dash. It spends your light." : h == Hands.Keys ? "Space to dash. It spends your light." : "Tap the right side to dash. It spends your light." }; }
+        void StartCoach(LevelDef l) { coachAt = 0; coachT = 2.6f; var h = Controls.Last; coach = SaveService.Data.seenHints.Contains("coach") || l.index != 0 ? null : new[] { h == Hands.Pad ? "Move the left stick to swim" : h == Hands.Keys ? "Hold the mouse or use the arrow keys to swim" : "Drag your left thumb to swim", "Eat fish edged in teal. They are smaller than you.", "Stay away from anything edged in red. It can eat you.", h == Hands.Pad ? "Press the bottom button to dash. It spends your light." : h == Hands.Keys ? "Right click or Space to dash. It spends your light." : "Tap the right side to dash. It spends your light." }; }
         void Coach() { if (coach == null || Game.State != SessionState.Playing) return; if ((coachT -= Time.unscaledDeltaTime) > 0) return; if (coachAt >= coach.Length) { SaveService.Data.seenHints.Add("coach"); coach = null; return; } Hud.Hint(null, coach[coachAt++], 4.6f); coachT = 6.5f; }
     }
 

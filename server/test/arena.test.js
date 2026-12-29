@@ -5,10 +5,11 @@ import { start } from '../src/index.js';
 import { Room, SAFE, ROUND, PODIUM } from '../src/room.js';
 import { think, newMind, MERCY } from '../src/bots.js';
 import { World, sizeOf, START_MASS, TICK, LEAP_ROLL } from '../src/rules.js';
-import { Mode, Out } from '../src/wire.js';
+import { Mode, Out, read, laws } from '../src/wire.js';
 import { clean } from '../src/names.js';
 import { Reports, KEEP_MS } from '../src/reports.js';
-import { LENGTHS, NOTICE, plain } from '../src/laws.js';
+import { LENGTHS, NOTICE, plain, same, allowed } from '../src/laws.js';
+import { BOOSTS, worth } from '../src/boosts.js';
 import { FRY_WANTED, FRY_MAX, KINDS } from '../src/fry.js';
 
 const seeded = (s = 1) => () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -31,6 +32,18 @@ test('equal fish cannot eat each other', () => { const r = quiet(), a = put(r, 2
 test('team mates neither eat nor bite each other', () => { const r = quiet(), a = put(r, 60, 0, 0, { party: 4 }), b = put(r, 10, 0.4, 0, { party: 4 }); b.dashT = 0.2; r.contact(a, b); r.contact(b, a); assert.equal(r.fish.size, 2); assert.equal(a.mass, 60); });
 test('friends eat each other only when their own team allows it', () => { const r = quiet(), laws = plain(), a = put(r, 60, 0, 0, { party: 4, laws }), b = put(r, 10, 0.4, 0, { party: 4, laws }); r.contact(a, b); assert.ok(r.fish.has(b.id)); laws.friends = true; r.contact(a, b); assert.ok(!r.fish.has(b.id)); assert.equal(a.eaten, 1);
   const c = put(r, 60, 20, 0, { party: 5, laws: plain() }), d = put(r, 10, 20.4, 0, { party: 5, laws: c.laws }); r.contact(c, d); assert.ok(r.fish.has(d.id), 'another team keeps its peace'); });
+test('hidden friends start apart, and anyone may ask for it in the open sea', () => { const l = { ...plain(), hidden: true }; assert.equal(allowed(l, plain(), false).hidden, true); assert.equal(allowed(l, plain(), true).hidden, true); assert.equal(allowed({}, plain(), false).hidden, false); assert.equal(same(l, plain()), false); assert.deepEqual([...laws({ laws: l, next: null })].slice(0, 5), [29, 8, 1, 8, 1]); assert.equal(read(Buffer.from([9, 8, 1])).hidden, true); assert.equal(read(Buffer.from([9, 32, 1])), null);
+  const near = hidden => { let n = 0; for (let i = 0; i < 40; i++) { const r = quiet(), w = { party: 4, laws: { ...plain(), hidden } }, a = r.spawn({ hero: 0, skin: 0, nameA: 0, nameB: 0, num: 0, ...w }), b = r.spawn({ hero: 0, skin: 0, nameA: 0, nameB: 0, num: 0, ...w }); if (Math.abs(a.x - b.x) < 8) n++; } return n; }; assert.equal(near(false), 40); assert.ok(near(true) < 25); });
+test('two sides of one team hunt each other, and the heavier side wins', () => { assert.deepEqual([allowed({ versus: true }, plain(), false).own, allowed({ versus: true }, plain(), true).versus], [true, false]); const r = quiet(), laws = { ...plain(), own: true, versus: true }; r.laws = laws; const a = put(r, 60, 0, 0, { party: 4, laws }), b = put(r, 10, 0.4, 0, { party: 4, laws }), c = put(r, 10, 0.4, 0, { party: 5, laws }); r.contact(a, b); assert.ok(r.fish.has(b.id)); assert.deepEqual(r.weigh(), [700, 100]); r.contact(a, c); assert.ok(!r.fish.has(c.id)); r.finish(); assert.equal(r.sides[1], 0); assert.ok(r.sides[0] > 700); });
+test('multipliers grow a fish faster, the high ones are rarer and shorter, and computer fish leave them', () => {
+  for (let i = 1; i < BOOSTS.length; i++) assert.ok(BOOSTS[i].times > BOOSTS[i - 1].times && BOOSTS[i].odds < BOOSTS[i - 1].odds && BOOSTS[i].secs < BOOSTS[i - 1].secs); assert.equal(BOOSTS.reduce((n, b) => n + b.odds, 0), 100);
+  const r = quiet(), f = put(r, 10, 0, 0), bot = put(r, 10, 30, 0); bot.bot = true; r.boosts.all = []; r.boosts.wait = 1e9; const said = []; f.client = { fish: f, send: m => { if (m[0] === Out.boost) said.push([m[1], m.readUInt16LE(2)]); } };
+  r.boosts.add(BOOSTS[2], 0, 0); r.boosts.add(BOOSTS[0], 30, 0); r.boosts.step(0.05, [f, bot]); assert.equal(f.times, 5); assert.equal(bot.times, 1); assert.equal(r.boosts.all.length, 1); assert.deepEqual(said, [[5, 90]]);
+  r.boosts.add(BOOSTS[0], 0, 0); r.boosts.step(0.05, [f]); assert.equal(f.times, 5, 'a small one does not replace it'); assert.equal(r.boosts.all.length, 2);
+  r.boosts.all = []; bot.x = 70; f.mass = 10; const s = r.fry.shoals.find(s => s.kind === 0), o = r.fry.add(s, f.x + 0.4, f.y); o.scare = 0; const before = f.mass; for (let i = 0; i < 40 && r.fry.all.has(o.id); i++) r.step(); assert.ok(!r.fry.all.has(o.id)); assert.ok(f.mass - before > 3, 'five times a sprat'); for (let i = 0; i < 200; i++) r.step(); assert.equal(f.times, 1); assert.deepEqual(said.at(-1), [1, 0]); });
+test('a multiplier is worth less to a big fish', () => { assert.equal(worth({ times: 10, mass: 20 }), 10); assert.equal(worth({ times: 10, mass: 600 }), 1.9); assert.equal(worth({ times: 1, mass: 600 }), 1); });
+test('a big fish draws little fish in, a small one frightens them', () => { const after = mass => { const r = quiet(), f = put(r, mass, 0, 0), s = r.fry.shoals.find(s => s.kind === 0); s.x = 3; s.y = 0; s.dx = s.dy = 0; const o = r.fry.add(s, f.size * 0.4 + 1.6, 0); for (let i = 0; i < 6; i++) r.fry.step(0.05, [f]); return o.x - f.size * 0.4; }; assert.ok(after(200) < 1.2); assert.ok(after(12) > 1.5); });
+test('a big fish has to be on a player to eat them', () => { const r = quiet(), a = put(r, 400, 0, 0), b = put(r, 20, 0, 0), reach = a.size * 0.17 + b.size * 0.24; b.x = a.size * 0.4 + reach + 0.1; r.contact(a, b); assert.ok(r.fish.has(b.id)); b.x -= 0.2; r.contact(a, b); assert.ok(!r.fish.has(b.id)); });
 test('in a calm sea computer fish neither chase nor eat people, but still eat each other', () => { const r = quiet(); r.laws = { ...plain(), own: true, calm: true, round: 2 }; r.time = 1000; const b = put(r, 60, 0, 0), h = put(r, 14, 0.6, 0); h.born = 0; h.client = {}; b.bot = true; b.ai = { ...newMind(r.rng), greed: 12 }; r.contact(b, h); assert.ok(r.fish.has(h.id)); h.x = 4; think(b, r); assert.equal(b.ai.after, 0); const o = put(r, 14, 0.6, 0); o.bot = true; o.ai = newMind(r.rng); r.contact(b, o); assert.ok(!r.fish.has(o.id)); r.restart(); assert.equal(r.left, LENGTHS[2]); });
 test('a small fish that dashes into a big tail tears a bite out of it', () => { const r = quiet(), big = put(r, 200, 0, 0), s = put(r, 12, -big.size * 0.36 - 0.4, 0); s.dashT = 0.2; r.contact(s, big); assert.ok(big.mass < 200); assert.ok(s.mass > 12); assert.ok(r.fry.all.size > 0); assert.ok(r.fish.has(s.id)); });
 test('nothing can touch a fish in the air, and it comes back down', () => {
@@ -94,7 +107,7 @@ test('over the wire', async t => {
     say(a, 2, 1); await until(() => law(b)[5] > 0, 'announced'); assert.equal(law(b)[1], 5); assert.equal(law(b)[3], 3, 'the sea itself cannot change now'); assert.ok(law(b)[5] <= NOTICE); assert.equal(p.laws.friends, false); p.nextAt = Date.now(); await until(() => law(b)[1] === 3 && law(b)[5] === 0, 'in force'); assert.equal(room.fish.get(b.id).laws.friends, true); say(a, 1); await until(() => law(b)[5] > 0, 'announced again'); say(a, 3); await until(() => law(b)[5] === 0, 'taken back'); assert.equal(p.laws.friends, true);
     const token = a.token; a.ws.terminate(); await until(() => leads(b), 'the next one leads'); const back = player(s.port, Mode.back, p.code, token); await until(() => back.id && back.members === 2, 'back'); assert.ok(leads(back) && !leads(b), 'the leader leads again'); const liar = player(s.port, Mode.back, p.code, 12345); await until(() => liar.id, 'liar'); assert.ok(!leads(liar)); say(liar, 1); await pause(100); assert.equal(p.next, null);
     const lead = [1, 2].map(() => player(s.port, Mode.create)); await until(() => lead.every(x => x.code), 'codes'); for (const x of lead) say(x, 1); await pause(80); lead[0].go(); await until(() => lead[0].id, 'second sea'); lead[1].go(); await until(() => law(lead[1])[6] === 1, 'none left'); assert.equal(lead[1].closed, null); say(lead[1], 0); await pause(60); lead[1].go(); await until(() => lead[1].id, 'swims with everyone');
-    for (const bad of [[9], [9, 8, 1], [9, 1, 3], [9, 1, 1, 1]]) { const x = player(s.port, Mode.solo); await until(() => x.id, 'in'); x.ws.send(Buffer.from(bad)); await until(() => x.closed, 'closed'); assert.equal(x.closed, 4000); }
+    for (const bad of [[9], [9, 32, 1], [9, 1, 3], [9, 1, 1, 1]]) { const x = player(s.port, Mode.solo); await until(() => x.id, 'in'); x.ws.send(Buffer.from(bad)); await until(() => x.closed, 'closed'); assert.equal(x.closed, 4000); }
     for (const x of [b, back, liar, alone, ...more, ...lead]) x.ws.close(1000); await pause(100);
   });
   await t.test('wrong codes, full teams, old versions and rubbish are turned away', async () => {
@@ -104,4 +117,15 @@ test('over the wire', async t => {
     const f = player(s.port, Mode.solo); await until(() => f.id, 'in'); for (let i = 0; i < 90; i++) f.steer(1, 0); await until(() => f.closed, 'flood closed'); assert.equal(f.closed, 4009);
   });
   await s.stop();
+});
+
+test('a team of four plays two against two', async () => {
+  const s = await start(0, '127.0.0.1'), a = player(s.port, Mode.create); await until(() => a.code, 'code'); const rest = []; for (let i = 0; i < 3; i++) { rest.push(player(s.port, Mode.join, a.code)); await until(() => a.members === i + 2, 'joined'); }
+  const all = [a, ...rest], p = s.parties.byCode.get(a.code), sides = () => [...p.members].map(c => c.side), mine = x => { const l = x.got[Out.lobby]; for (let i = 0; i < l[6]; i++) if (l[12 + i * 6] & 2) return l[12 + i * 6] >> 3 & 1; }, cross = x => x.ws.send(Buffer.from([10])), pause = ms => new Promise(r => setTimeout(r, ms));
+  assert.deepEqual(sides(), [0, 1, 0, 1]); cross(rest[0]); await pause(60); assert.deepEqual(sides(), [0, 1, 0, 1], 'no sides to change before the match is on');
+  a.ws.send(Buffer.from([9, 16, 1])); await until(() => rest[2].got[Out.laws]?.[1] === 17, 'a match brings its own sea'); cross(rest[0]); await until(() => mine(rest[0]) === 0, 'crossed'); cross(rest[2]); await pause(60); assert.equal(mine(rest[2]), 1, 'three is a full side'); cross(rest[0]); await until(() => mine(rest[0]) === 1, 'back again');
+  a.go(); await until(() => all.every(x => x.id), 'all in'); const room = p.room, party = x => room.fish.get(x.id).party; assert.equal(party(a), p.id); assert.equal(party(rest[0]), p.id + 1); assert.equal(party(rest[1]), p.id); assert.equal(party(rest[2]), p.id + 1);
+  await until(() => rest[1].got[Out.sides], 'sides weighed'); assert.equal(rest[1].got[Out.sides].length, 9); cross(a); await pause(60); assert.equal(party(a), p.id);
+  const token = rest[0].token, id = rest[0].id; rest[0].ws.terminate(); await until(() => a.members === 3, 'dropped'); const back = player(s.port, Mode.back, a.code, token); await until(() => back.id, 'back'); assert.equal(back.id, id); assert.equal(mine(back), 1); assert.equal(party(back), p.id + 1);
+  const other = player(s.port, Mode.create); await until(() => other.code, 'another team'); assert.equal(s.parties.byCode.get(other.code).id, p.id + 2, 'numbers of two teams never touch'); await s.stop();
 });

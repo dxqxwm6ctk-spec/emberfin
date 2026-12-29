@@ -8,6 +8,8 @@ export const KINDS = [
   { name: 'mackerel', lo: 1.5, hi: 1.72, mass: 6, cruise: 2.3, flee: 4.6, shoals: 8, count: 5, spread: 2.8 },
 ];
 export const FRY_WANTED = KINDS.reduce((n, k) => n + k.shoals * k.count, 0), FRY_MAX = 640, CELL = 4;
+/** From this size on a player's fish draws the little ones to its mouth, from further away the bigger it is. */
+export const PULL_SIZE = 1.9, pullOf = size => Math.min(6, 1.5 + size);
 const CELLS = Math.ceil(World.halfWidth * 2 / CELL), cell = x => clamp(Math.floor((x + World.halfWidth) / CELL), 0, CELLS - 1);
 export const fryScale = (kind, id) => KINDS[kind].lo + (id % 8) / 7 * (KINDS[kind].hi - KINDS[kind].lo);
 
@@ -33,10 +35,11 @@ export class Fry {
       s.x += s.dx * k.cruise * 0.7 * dt; s.y += s.dy * k.cruise * 0.7 * dt; if (Math.abs(s.x) > World.halfWidth - 5) s.dx = -Math.sign(s.x) * Math.abs(s.dx); if (s.y > World.top - 2.5) s.dy = -Math.abs(s.dy); if (s.y < World.bottom + 2.5) s.dy = Math.abs(s.dy);
     }
     for (const g of this.grid) g.length = 0; for (const f of this.all.values()) { f.from = null; f.near = 1e9; this.grid[cell(f.x)].push(f); }
-    for (const o of eaters) { if (o.leap) continue; const mx = o.x + o.fx * o.size * 0.4, my = o.y + o.fy * o.size * 0.4, reach = 1.5 + o.size * 0.6; this.near(mx, reach, f => { const d = Math.hypot(mx - f.x, my - f.y); if (d < reach && d < f.near && canEat(o.size, f.size)) { f.near = d; f.from = o; } }); }
+    for (const o of eaters) { if (o.leap) continue; const mx = o.x + o.fx * o.size * 0.4, my = o.y + o.fy * o.size * 0.4, pull = o.pulls = !o.bot && !o.ghost && o.size >= PULL_SIZE ? pullOf(o.size) : 0, reach = pull || 1.5 + o.size * 0.6; this.near(mx, reach, f => { const d = Math.hypot(mx - f.x, my - f.y); if (d < reach && d < f.near && canEat(o.size, f.size)) { f.near = d; f.from = o; } }); }
     for (const f of this.all.values()) {
       const k = KINDS[f.kind]; let wx = f.shoal.x + f.ox - f.x, wy = f.shoal.y + f.oy - f.y, l = Math.hypot(wx, wy) || 1, v = Math.min(k.cruise * 1.25, l * 0.9); wx = wx / l * v; wy = wy / l * v;
       if (f.scare > 0) { f.scare -= dt; wx = f.vx; wy = f.vy; }
+      else if (f.from?.pulls) { const o = f.from, ax = o.x + o.fx * o.size * 0.4 - f.x, ay = o.y + o.fy * o.size * 0.4 - f.y, al = Math.hypot(ax, ay) || 1, v = 3.5 + o.size + 4 * (1 - al / o.pulls); wx = ax / al * v; wy = ay / al * v; }
       else if (f.from) { const ax = f.x - f.from.x, ay = f.y - f.from.y, al = Math.hypot(ax, ay) || 1; wx = ax / al * k.flee; wy = ay / al * k.flee; }
       f.vx += (wx - f.vx) * ease; f.vy += (wy - f.vy) * ease; f.x = clampX(f.x + f.vx * dt, f.size); f.y = clamp(f.y + f.vy * dt, World.bottom + 0.6, World.top - 0.9);
     }

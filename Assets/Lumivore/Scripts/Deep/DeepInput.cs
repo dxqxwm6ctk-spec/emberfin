@@ -32,7 +32,7 @@ namespace Lumivore
                 else if (t.touchId == lookId) { Look += t.delta * turn; if (t.ended) lookId = -1; }
             }
             if (touched) return; stickId = lookId = -1; if (m == null || Application.isMobilePlatform) return;
-            if (Cursor.lockState == CursorLockMode.Locked) { Look += m.delta.ReadValue() * .085f; if (m.leftButton.wasPressedThisFrame) Dash = true; if (m.rightButton.wasPressedThisFrame) Pulse = true; }
+            if (Cursor.lockState == CursorLockMode.Locked) { Look += m.delta.ReadValue() * .085f; if (m.rightButton.wasPressedThisFrame) Dash = true; if (m.leftButton.wasPressedThisFrame) Pulse = true; }
         }
     }
 }

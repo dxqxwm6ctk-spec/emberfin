@@ -28,10 +28,10 @@ namespace Lumivore
         }
         /// <summary>A real mouse: hold left to swim toward it, right to dash.</summary>
         void Click(Camera cam, Vector2 player) { var m = Mouse.current; if (m == null) return; if (m.leftButton.isPressed && !(EventSystem.current && EventSystem.current.IsPointerOverGameObject())) Toward(cam, player, m.position.ReadValue()); if (m.rightButton.wasPressedThisFrame) Dash = true; }
-        /// <summary>A mouse that arrives as a finger: hold to swim toward it, click twice to dash.</summary>
+        /// <summary>A mouse that arrives as a finger: hold to swim toward it, click right, or twice, to dash.</summary>
         void Pointer(Camera cam, Vector2 player)
         {
-            if (Touch.activeTouches.Count == 0) { stickId = -1; Click(cam, player); return; } var t = Touch.activeTouches[0]; if (t.began) { if (EventSystem.current && EventSystem.current.IsPointerOverGameObject(t.touchId)) return; stickId = t.touchId; if (Time.unscaledTime - clickAt < .3f) Dash = true; clickAt = Time.unscaledTime; }
+            if (Touch.activeTouches.Count == 0) { stickId = -1; Click(cam, player); return; } var t = Touch.activeTouches[0]; if (Mouse.current != null && Mouse.current.rightButton.wasPressedThisFrame) Dash = true; if (t.began) { if (EventSystem.current && EventSystem.current.IsPointerOverGameObject(t.touchId)) return; stickId = t.touchId; if (Time.unscaledTime - clickAt < .3f) Dash = true; clickAt = Time.unscaledTime; }
             if (t.touchId == stickId) Toward(cam, player, t.screenPosition);
         }
         void Toward(Camera cam, Vector2 player, Vector2 p) { Vector2 w = cam.ScreenToWorldPoint(new Vector3(p.x, p.y, -cam.transform.position.z)); Stick = Vector2.ClampMagnitude((w - player) * .55f, 1); }
