@@ -1,6 +1,19 @@
 # Emberfin gallery
 
-Pictures made while building Emberfin: Eat & Grow. This branch holds pictures only, no game code.
+Pictures made while building Emberfin: Eat & Grow. This branch holds pictures and videos only, no game code.
+
+## Videos · الفيديوهات
+
+- [App Store Connect preview, 30 s · فيديو App Store](videos/app-store-preview-iphone.mp4)
+- [Google Play trailer, 32 s · فيديو Google Play](videos/google-play-trailer.mp4)
+- [King ad, Arabic, vertical · إعلان الملك](videos/Emberfin-king-ar-9x16.mp4)
+- [King ad, Arabic, post](videos/Emberfin-king-ar-4x5.mp4)
+- [King ad, English, vertical](videos/Emberfin-king-en-9x16.mp4)
+- [King ad, English, post](videos/Emberfin-king-en-4x5.mp4)
+- [First ad, wide · الإعلان الأول](videos/first-ad-16x9.mp4)
+- [First ad, vertical](videos/first-ad-9x16.mp4)
+- [First ad, post](videos/first-ad-4x5.mp4)
+- [The Deep, 2 min · الأعماق](videos/the-deep.mp4)
 
 ## Posters · صور العرض
 
